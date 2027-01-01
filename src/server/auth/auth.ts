@@ -19,7 +19,8 @@ export const LOGIN_LINK_MINUTES = 15;
 
 /**
  * İkinci adım eklentisi kendiliğinden yalnız parolalı girişi durdurur. Buradaki tek giriş yolu e-posta bağlantısı
- * olduğu için aynı denetim bağlantı doğrulamasına bağlanır: kod girilmeden oturum açılmaz.
+ * olduğu için aynı denetim bağlantı doğrulamasına bağlanır: adımı açmış kullanıcı kod girmeden oturum açamaz.
+ * Adım varsayılan olarak kapalıdır; her kullanıcı Ayarlar → Güvenlik ekranından açar.
  */
 function secondFactor() {
   const plugin = twoFactor({ issuer: "EasyGo Vervoer", allowPasswordless: true });
@@ -28,7 +29,7 @@ function secondFactor() {
   return plugin;
 }
 
-/** Davet kabulü kullanıcıyı açar ve aynı istekte oturum çerezini yazar. Bu oturum ikinci adım kurulana kadar yetkisizdir. */
+/** Davet kabulü kullanıcıyı açar ve aynı istekte oturum çerezini yazar. */
 const staffInvitations = (db: Db) =>
   ({
     id: "staff-invitations",
@@ -45,7 +46,7 @@ const staffInvitations = (db: Db) =>
           const session = user && (await ctx.context.internalAdapter.createSession(user.id));
           if (!session) throw new APIError("UNAUTHORIZED", { code: "SIGN_IN_REQUIRED", message: "SIGN_IN_REQUIRED" });
           await setSessionCookie(ctx, { session, user });
-          return ctx.json({ ok: true });
+          return ctx.json({ userId: user.id });
         },
       ),
     },

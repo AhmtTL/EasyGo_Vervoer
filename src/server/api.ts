@@ -27,11 +27,13 @@ function failure(error: unknown, requestId: string): Response {
   return json({ error: { code: "UNEXPECTED", requestId } }, 500);
 }
 
-async function readBody<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
+/** fields: hatalı bütün alanlar, form hepsini birlikte işaretler. */
+export async function readBody<T>(request: Request, schema: z.ZodType<T>, status = 400): Promise<T> {
   const raw: unknown = await request.json().catch(() => undefined);
   const result = schema.safeParse(raw);
   if (result.success) return result.data;
-  throw new ApiError(400, "INVALID_INPUT", { field: String(result.error.issues[0]?.path[0] ?? "") });
+  const fields = [...new Set(result.error.issues.map((issue) => issue.path.join(".")))];
+  throw new ApiError(status, "INVALID_INPUT", { field: fields[0]?.split(".")[0] ?? "", fields });
 }
 
 /** Oturum çereziyle yazan her istek kendi sitemizden gelmelidir. */
@@ -90,11 +92,11 @@ interface WriteCall<T> {
 }
 
 /** Panel yazmaları: kaynak, yetki, tekillik anahtarı ve doğrulama tek yerde. Yanıt etkilenen kaydın kimliğidir. */
-export const writeRoute = <T>(access: Access, action: string, schema: z.ZodType<T> | null, run: (call: WriteCall<T>) => Promise<string>, status = 200) =>
+export const writeRoute = <T>(access: Access, action: string, schema: z.ZodType<T> | null, run: (call: WriteCall<T>) => Promise<string>, status = 200, invalidStatus = 400) =>
   staffRoute(access, async ({ request, db, params, requestId, staff }) => {
     const key = request.headers.get("idempotency-key");
     if (!key || key.length > 200) throw new ApiError(400, "IDEMPOTENCY_KEY_REQUIRED");
-    const body = schema ? await readBody(request, schema) : (undefined as T);
+    const body = schema ? await readBody(request, schema, invalidStatus) : (undefined as T);
     const id = params.id ?? "";
     const revision = request.headers.get("if-match");
     const result = await writeOnce(db, { actorKey: staff.id, action, key, body: { id, revision, body } }, (tx) =>

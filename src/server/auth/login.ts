@@ -54,13 +54,14 @@ export async function requestLoginLink(db: Db, auth: Auth, baseURL: string, requ
   if (user) await callAuth(auth, baseURL, request, "/sign-in/magic-link", { email });
 }
 
-export type NextStep = "admin" | "setup" | "two-factor" | "login";
+export type NextStep = "admin" | "security" | "two-factor" | "login";
 
 const codes: Record<string, [number, string]> = {
   INVALID_CODE: [422, "CODE_INVALID"],
   INVALID_BACKUP_CODE: [422, "CODE_INVALID"],
   INVALID_TWO_FACTOR_COOKIE: [401, "SIGN_IN_REQUIRED"],
   TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: [401, "SIGN_IN_REQUIRED"],
+  TOTP_NOT_ENABLED: [409, "TWO_FACTOR_INACTIVE"],
   TOTP_ALREADY_ENABLED: [409, "TWO_FACTOR_ACTIVE"],
   INVITATION_INVALID: [410, "INVITATION_INVALID"],
   EMAIL_IN_USE: [409, "EMAIL_IN_USE"],

@@ -22,6 +22,10 @@ const optionalPhone = z
 const locale = z.enum(["NL", "EN", "TR"]);
 const staffRole = z.enum(["OWNER", "ADMIN"]);
 const date = z.iso.date();
+const cents = z.int().min(0).max(10_000_000);
+const factor = z.int().min(10_000).max(100_000);
+const bps = z.int().min(0).max(10_000);
+const minute = z.int().min(0).max(1439);
 
 export const schemas = {
   loginLink: z.object({ email }),
@@ -44,5 +48,77 @@ export const schemas = {
   ]),
   block: z.object({ resourceId: z.uuid(), dateFrom: date, dateTo: date, reason: text(300) }),
   customer: z.object({ name: text(120), email, phone, companyName: optionalText(160), locale, internalNote: optionalText(2000) }),
+  /** Kapalı kalemin değeri de doğrulanır; yeniden açıldığında geçersiz değer yayına girmez. */
+  tariff: z
+    .object({
+      perKmCents: cents,
+      minimumCents: cents,
+      insideBaseCents: cents.min(1).nullable(),
+      startEnabled: z.boolean(),
+      startCents: cents,
+      perMinuteEnabled: z.boolean(),
+      perMinuteCents: cents,
+      perStopEnabled: z.boolean(),
+      perStopCents: cents,
+      waitingEnabled: z.boolean(),
+      waitingPerMinuteCents: cents,
+      nightEnabled: z.boolean(),
+      nightMultiplierBps: factor,
+      nightStartMinute: minute,
+      nightEndMinute: minute,
+      weekendEnabled: z.boolean(),
+      weekendMultiplierBps: factor,
+      holidayEnabled: z.boolean(),
+      holidayMultiplierBps: factor,
+      outOfRegionEnabled: z.boolean(),
+      outOfRegionCents: cents,
+      emptyDriveEnabled: z.boolean(),
+      emptyDrivePerKmCents: cents,
+      returnDiscountEnabled: z.boolean(),
+      returnDiscountBps: bps,
+      effectiveDate: date,
+    })
+    // Diğer alanlar hatalıyken de denetlenir; form bütün hataları birlikte gösterir.
+    .refine((value) => value.nightStartMinute !== value.nightEndMinute, { path: ["nightEndMinute"], when: ({ value }) => Boolean(value && typeof value === "object") }),
+  route: z
+    .object({
+      originAreaId: z.uuid(),
+      destinationAreaId: z.uuid(),
+      direction: z.enum(["ONE_WAY", "BOTH"]),
+      priceCents: cents.min(1).nullable(),
+      active: z.boolean(),
+      validFrom: date.nullable(),
+      validTo: date.nullable(),
+    })
+    .refine((value) => !value.validFrom || !value.validTo || value.validFrom <= value.validTo, { path: ["validTo"] }),
+  holidays: z
+    .object({ holidays: z.array(z.object({ date, name: text(80), active: z.boolean() })).max(200) })
+    .refine(({ holidays }) => new Set(holidays.map((day) => day.date)).size === holidays.length, { path: ["date"] }),
+  pricePreview: z.object({ metres: z.int().min(1).max(2_000_000), minutes: z.int().min(0).max(2880), pickupDate: date, pickupTime: z.iso.time({ precision: -1 }), originAreaId: z.uuid().nullable(), destinationAreaId: z.uuid().nullable() }),
+  policy: z.object({ enabled: z.boolean(), freeMinutes: z.int().min(0).max(43_200), rateBps: bps, capsCents: z.tuple([cents, cents, cents, cents]) }),
+  policyPreview: z.object({ grossCents: cents, netLossCents: cents }),
+  costs: z.object({ perKmCents: cents.nullable(), perHourCents: cents.nullable(), extraPerRideCents: cents.nullable() }),
+  area: z.object({
+    name: text(80),
+    isCore: z.boolean(),
+    active: z.boolean(),
+    settlements: z
+      .array(z.object({ code: z.string().trim().regex(/^\d{4}$/), name: text(80) }))
+      .max(50)
+      .refine((items) => new Set(items.map((item) => item.code)).size === items.length),
+  }),
+  place: z
+    .object({
+      address: text(200),
+      latitude: z.number().min(50.7).max(53.7).nullable(),
+      longitude: z.number().min(3.2).max(7.3).nullable(),
+      active: z.boolean(),
+      names: z.object({ NL: text(60), EN: text(60), TR: text(60) }),
+      meetingPoints: z.object({ NL: optionalText(160), EN: optionalText(160), TR: optionalText(160) }),
+    })
+    .refine((value) => (value.latitude === null) === (value.longitude === null), { path: ["longitude"] })
+    .refine((value) => !value.active || value.latitude !== null, { path: ["latitude"] }),
+  move: z.object({ direction: z.enum(["up", "down"]) }),
+  review: z.object({ reviewOutOfRegion: z.boolean() }),
   preferences: z.object({ locale, theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }),
 };

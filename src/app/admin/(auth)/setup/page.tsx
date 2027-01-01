@@ -8,6 +8,6 @@ export const generateMetadata = titled("auth.setup.title");
 export default async function SetupPage() {
   const staff = await currentStaff();
   if (!staff) redirect("/admin/login");
-  if (staff.twoFactorEnabled) redirect("/admin");
+  if (staff.twoFactorEnabled) redirect("/admin/settings/security");
   return <SetupForm />;
 }

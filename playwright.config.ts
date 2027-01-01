@@ -25,6 +25,9 @@ export default defineConfig({
   projects: [
     { name: "giriş", testMatch: "sign-in.setup.ts" },
     { name: "panel", testMatch: "admin.spec.ts", dependencies: ["giriş"], use: { storageState: ownerState } },
+    { name: "tarife", testMatch: "fares.spec.ts", dependencies: ["giriş"], use: { storageState: ownerState } },
+    // Ekranlar açık taslak ister; yayın akışları bittikten sonra paralel koşar.
+    { name: "tarife ekranları", testMatch: "fares-screens.spec.ts", dependencies: ["tarife"], use: { storageState: ownerState } },
     { name: "ortak", testMatch: ["components.spec.ts", "visual.spec.ts"] },
   ],
   webServer: {

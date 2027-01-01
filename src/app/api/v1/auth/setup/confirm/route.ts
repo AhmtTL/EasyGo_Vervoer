@@ -1,12 +1,13 @@
 import { json, staffRoute } from "@/server/api";
 import { ApiError } from "@/server/api-error";
-import { callAuth, completeLogin, cookiesOf, getAuth, readAuth } from "@/server/auth/login";
+import { callAuth, cookiesOf, getAuth, readAuth, type NextStep } from "@/server/auth/login";
 import { getEnv } from "@/server/env";
 import { schemas } from "@/server/schemas";
-import { findStaff } from "@/server/auth/staff";
+import { audit } from "@/server/audit";
+import { actorOf, findStaff } from "@/server/auth/staff";
 import { revokeOtherSessions } from "@/server/users";
 
-export const POST = staffRoute("pending", async ({ request, db, staff }) => {
+export const POST = staffRoute("staff", async ({ request, db, staff, requestId }) => {
   if (staff.twoFactorEnabled) throw new ApiError(409, "TWO_FACTOR_ACTIVE");
   const input = schemas.code.safeParse(await request.json().catch(() => undefined));
   if (!input.success) throw new ApiError(400, "INVALID_INPUT", { field: "code" });
@@ -18,6 +19,6 @@ export const POST = staffRoute("pending", async ({ request, db, staff }) => {
   const renewed = await findStaff(getAuth(), new Headers({ cookie }));
   if (!renewed) throw new ApiError(401, "SIGN_IN_REQUIRED");
   await revokeOtherSessions(db, staff.id, renewed.sessionToken);
-  await completeLogin(db, staff.id, headers);
-  return json({ next: "admin" }, 200, headers);
+  await audit(db, actorOf(staff, requestId), { action: "user.two_step_on", targetType: "user", targetId: staff.id });
+  return json({ next: "security" satisfies NextStep }, 200, headers);
 });

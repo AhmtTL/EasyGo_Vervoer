@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import * as link from "@/app/api/v1/auth/link/route";
 import * as setup from "@/app/api/v1/auth/setup/route";
+import * as disable from "@/app/api/v1/auth/setup/disable/route";
 import * as signOut from "@/app/api/v1/auth/sign-out/route";
 import * as twoFactor from "@/app/api/v1/auth/two-factor/route";
 import * as verify from "@/app/api/v1/auth/verify/route";
@@ -27,9 +28,13 @@ it("bilinmeyen, müşteri ve kapalı hesap aynı yanıtı alır; ileti ve kayıt
   expect(await db.user.count()).toBe(2);
 });
 
-it("e-posta bağlantısı tek başına panele sokmaz; TOTP veya tek kullanımlık kurtarma kodu gerekir", async () => {
-  const { db, call, tokenFor, staff } = panel;
-  const owner = await staff("OWNER", "Anna");
+it("iki adımlı giriş varsayılan kapalıdır; açılınca TOTP veya tek kullanımlık kurtarma kodu gerekir, kod ile kapatılır", async () => {
+  const { db, call, tokenFor, staff, enableSecondStep } = panel;
+  const signedIn = await staff("OWNER", "Anna");
+  // İkinci adım açılmadan bağlantı yeterlidir.
+  expect((await call(customers.GET, "GET", { as: signedIn.client })).status).toBe(200);
+  expect((await call(disable.POST, "POST", { as: signedIn.client, body: { code: "123456" } })).body.error?.code).toBe("TWO_FACTOR_INACTIVE");
+  const owner = { ...signedIn, ...(await enableSecondStep(signedIn.client)) };
   expect((await call(customers.GET, "GET", { as: owner.client })).status).toBe(200);
 
   const open = async () => {
@@ -61,6 +66,14 @@ it("e-posta bağlantısı tek başına panele sokmaz; TOTP veya tek kullanımlı
   const code = owner.backupCodes[0]!;
   expect((await call(twoFactor.POST, "POST", { as: await open(), body: { code, backup: true } })).status).toBe(200);
   expect((await call(twoFactor.POST, "POST", { as: await open(), body: { code, backup: true } })).body.error?.code).toBe("CODE_INVALID");
+
+  const off = (code: string) => call(disable.POST, "POST", { as: client, body: { code, backup: true } });
+  expect((await off("yanlis-kod")).body.error?.code).toBe("CODE_INVALID");
+  expect((await off(owner.backupCodes[1]!)).status).toBe(200);
+  expect(await db.twoFactor.count({ where: { userId: owner.id } })).toBe(0);
+  const again = newClient();
+  await call(link.POST, "POST", { as: again, body: { email: owner.email } });
+  expect((await call<{ next: string }>(verify.POST, "POST", { as: again, body: { token: await tokenFor(owner.email) } })).body).toEqual({ next: "admin" });
 
   const copy = { ...client, cookies: new Map(client.cookies) };
   expect((await call(signOut.POST, "POST", { as: client })).status).toBe(200);

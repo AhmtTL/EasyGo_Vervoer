@@ -17,12 +17,12 @@ const noSubscribe = () => () => undefined;
 /** Anahtar adresin # bölümündedir ve sunucuya kendiliğinden gitmez. null: sayfa henüz tarayıcıda açılmadı. */
 const useToken = () => useSyncExternalStore(noSubscribe, () => window.location.hash.slice(1), () => null);
 
-const onSubmit = (run: () => unknown) => (event: FormEvent) => {
+export const onSubmit = (run: () => unknown) => (event: FormEvent) => {
   event.preventDefault();
   run();
 };
 
-function Heading({ title, children }: { title: string; children?: ReactNode }) {
+export function Heading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div>
       <h1 className="text-heading">{title}</h1>
@@ -31,7 +31,7 @@ function Heading({ title, children }: { title: string; children?: ReactNode }) {
   );
 }
 
-const Problem = ({ children }: { children: ReactNode }) => (children ? <Alert tone="danger" live title={children} /> : null);
+export const Problem = ({ children }: { children: ReactNode }) => (children ? <Alert tone="danger" live title={children} /> : null);
 
 export function LoginForm() {
   const t = useTranslations("auth");
@@ -88,7 +88,7 @@ export function VerifyLink() {
   );
 }
 
-const codeInput = { inputMode: "numeric", autoComplete: "one-time-code", maxLength: 7 } as const;
+export const codeInput = { inputMode: "numeric", autoComplete: "one-time-code", maxLength: 7 } as const;
 
 export function CodeForm() {
   const t = useTranslations("auth");
@@ -165,9 +165,14 @@ export function SetupForm() {
       <Heading title={t("title")}>{t("text")}</Heading>
       {!wrong && <Problem>{form.message}</Problem>}
       {!setup ? (
-        <Button type="submit" block loading={form.pending}>
-          {t("start")}
-        </Button>
+        <>
+          <Button type="submit" block loading={form.pending}>
+            {t("start")}
+          </Button>
+          <ButtonLink href="/admin/settings/security" variant="quiet" block>
+            {t("notNow")}
+          </ButtonLink>
+        </>
       ) : (
         <>
           <section className="grid gap-3">
@@ -216,6 +221,7 @@ export function InvitationForm() {
       active = false;
     };
   }, [token]);
+  const retry = async () => setInvitation(await preview.submit({ method: "POST", path: "/staff/invitations/preview", body: { token } }));
   const accept = async () => {
     const result = await form.submit<{ next: NextStep }>({ method: "POST", path: "/staff/invitations/accept", body: { token, name } });
     if (result) go(result);
@@ -225,8 +231,15 @@ export function InvitationForm() {
       <div className="grid gap-5">
         <Heading title={t("auth.invitation.title")} />
         {preview.error ? (
-          // Eksik veya bozuk bağlantı da geçersiz davettir.
-          <Problem>{preview.error.code === "INVALID_INPUT" ? t("errors.INVITATION_INVALID") : preview.message}</Problem>
+          <>
+            {/* Eksik veya bozuk bağlantı da geçersiz davettir. */}
+            <Problem>{preview.error.code === "INVALID_INPUT" ? t("errors.INVITATION_INVALID") : preview.message}</Problem>
+            {["UNEXPECTED", "OFFLINE"].includes(preview.error.code) && (
+              <Button block onClick={retry}>
+                {t("common.retry")}
+              </Button>
+            )}
+          </>
         ) : (
           <p role="status" className="flex items-center gap-3 text-muted">
             <Spinner />

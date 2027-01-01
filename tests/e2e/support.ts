@@ -21,6 +21,8 @@ export function collectErrors(page: Page) {
 /** Verilen genişliklerde yatay taşma ve küçük dokunma alanı, 390 ve 1440'ta ayrıca axe denetimi. */
 export async function inspect(page: Page, widths: number[]) {
   const problems: unknown[] = [];
+  // Yükleme iskeleti değil, gerçek sayfa ölçülür.
+  await page.locator("h1").first().waitFor({ state: "visible" });
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     // Boyut değişiminden hemen sonra eski yerleşim ölçülebilir; yerleşince de süren taşma gerçektir.

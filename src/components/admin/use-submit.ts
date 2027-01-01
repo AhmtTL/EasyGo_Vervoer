@@ -7,8 +7,11 @@ import type { AffectedRide } from "@/server/resources";
 export interface SubmitError {
   code: string;
   field?: string;
+  fields?: string[];
   rides?: AffectedRide[];
   matches?: { id: string; name: string }[];
+  /** Çakışan sabit rota. */
+  route?: { id: string; label: string; priceCents: number; from: string | null; to: string | null };
 }
 interface Request {
   method: "POST" | "PUT" | "DELETE";
@@ -63,7 +66,7 @@ export function useSubmit() {
     /** Formun üstünde gösterilecek genel hata. */
     message: error && text(error.code),
     fieldError(field: string) {
-      if (error?.field !== field) return undefined;
+      if (!error || (error.field !== field && !error.fields?.includes(field))) return undefined;
       return error.code === "INVALID_INPUT" && known(field) ? t(`fields.${field}` as "fields.name") : text(error.code);
     },
   };

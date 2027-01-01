@@ -2,15 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { DataTable, FilterChip } from "@/components/ui/controls";
-import { useRecent } from "@/i18n/use-format";
+import { useFormat, useRecent } from "@/i18n/use-format";
 import type { AuditGroup, AuditRow } from "@/server/audit-view";
+import { clock } from "./fares";
 import { RecordCard, TableFrame } from "./record-card";
 import { useQuery } from "./search-field";
 
 export function AuditFilters() {
   const t = useTranslations("audit.groups");
   const { get, set } = useQuery();
-  const groups: (AuditGroup | "all")[] = ["all", "rights", "resources", "customers"];
+  const groups: (AuditGroup | "all")[] = ["all", "rights", "resources", "customers", "fares", "region"];
   return (
     <div className="flex flex-wrap gap-2">
       {groups.map((group) => (
@@ -25,10 +26,18 @@ export function AuditFilters() {
 export function AuditTable({ rows }: { rows: AuditRow[] }) {
   const t = useTranslations();
   const recent = useRecent();
+  const format = useFormat();
   const text = (key: string, value: AuditRow["changes"][number]["after"]): string => {
     if (value === null) return "";
     if (Array.isArray(value)) return value.map((field) => t(`audit.fields.${field}` as "audit.fields.name")).join(", ");
     if (typeof value === "boolean") return t(value ? "forms.on" : "forms.off");
+    if (typeof value === "number") {
+      if (key.endsWith("Cents")) return format.money(value);
+      if (key.endsWith("MultiplierBps")) return `× ${format.number(value / 10_000, 2)}`;
+      if (key.endsWith("Bps")) return `${format.number(value / 100, value % 100 ? 2 : 0)}%`;
+      if (/^night(Start|End)Minute$/.test(key)) return clock(value);
+      if (key === "freeMinutes") return t("audit.perPeriod", { value });
+    }
     if (key === "role") return t(`users.roles.${value}` as "users.roles.OWNER");
     if (key === "passengerCapacity") return t("audit.seats", { count: value });
     if (key === "status") {
