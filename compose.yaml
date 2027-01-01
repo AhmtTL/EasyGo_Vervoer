@@ -1,0 +1,104 @@
+# Yalnız EasyGo Vervoer'e ait konteyner, ağ ve volume'ler. Portlar 47xxx aralığında ve 127.0.0.1'e bağlıdır.
+name: easygo-vervoer
+
+x-app: &app
+  image: easygo-vervoer-app:local
+  environment: &app-env
+    APP_ENV: ${APP_ENV:-development}
+    APP_URL: ${APP_URL:-http://localhost:47300}
+    DATABASE_URL: postgresql://easygo:${POSTGRES_PASSWORD}@postgres:5432/easygo
+    BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+    ROUTING_MODE: fixture
+    PAYMENT_MODE: fake
+    MAIL_MODE: mailpit
+    SMTP_URL: smtp://mailpit:1025
+    MAIL_FROM: ${MAIL_FROM:-EasyGo Vervoer <ritten@easygo.test>}
+    MAIL_REPLY_TO: ${MAIL_REPLY_TO:-info@easygo.test}
+    PUSH_ENABLED: "false"
+    DOCUMENT_ROOT: /data/documents
+    WORKER_HEALTH_HOST: 0.0.0.0
+    WORKER_HEALTH_PORT: "47301"
+  networks: [internal]
+
+services:
+  postgres:
+    image: postgres:18.7-alpine3.25
+    environment:
+      POSTGRES_USER: easygo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Once "npm run setup:env" calistirin}
+      POSTGRES_DB: easygo
+    ports: ["127.0.0.1:47432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U easygo -d easygo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:47025:1025", "127.0.0.1:47825:8025"]
+    networks: [internal]
+
+  # Test veritabanı bellekte çalışır; durdurulunca içeriği kaybolur.
+  postgres-test:
+    profiles: [test]
+    image: postgres:18.7-alpine3.25
+    command: ["postgres", "-c", "fsync=off", "-c", "full_page_writes=off", "-c", "synchronous_commit=off"]
+    environment:
+      POSTGRES_USER: easygo_test
+      POSTGRES_PASSWORD: easygo_test
+      POSTGRES_DB: postgres
+    ports: ["127.0.0.1:47433:5432"]
+    tmpfs: ["/var/lib/postgresql"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U easygo_test -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Şema değişikliğini yalnız bu tek seferlik adım uygular; web ve worker uygulamaz.
+  # İmajı da yalnız bu servis derler; web ve worker aynı imajı kullanır.
+  migrate:
+    <<: *app
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    profiles: [app]
+    command: ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/seed.mjs"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    <<: *app
+    profiles: [app]
+    command: ["node_modules/.bin/next", "start", "-H", "0.0.0.0", "-p", "47300"]
+    ports: ["127.0.0.1:47300:47300"]
+    volumes: ["./storage/documents:/data/documents"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck: &health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:47300/api/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  worker:
+    <<: *app
+    profiles: [app]
+    command: ["node", "dist/worker.mjs"]
+    ports: ["127.0.0.1:47301:47301"]
+    volumes: ["./storage/documents:/data/documents"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:47301/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+
+networks:
+  internal:
+
+volumes:
+  postgres-data:
