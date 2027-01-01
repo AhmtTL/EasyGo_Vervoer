@@ -1,8 +1,11 @@
 import { defineConfig } from "@playwright/test";
 
+// Her koşu kendi alıcısını kullanır; Mailpit'teki eski iletiler karışmaz.
+process.env.E2E_RUN ??= Date.now().toString(36);
+export const ownerState = "test-results/owner.json";
 const url = "http://127.0.0.1:47302";
 
-// Üretim derlemesini ayrı portta açar; 47300'deki konteynere dokunmaz. Önce `npm run build` gerekir.
+// Üretim derlemesini ayrı portta açar; 47300'deki konteynere dokunmaz. Önce `npm run build` ve `npm run test:services` gerekir.
 export default defineConfig({
   testDir: "tests/e2e",
   outputDir: "test-results",
@@ -19,8 +22,13 @@ export default defineConfig({
     reducedMotion: "reduce",
     viewport: { width: 1440, height: 900 },
   },
+  projects: [
+    { name: "giriş", testMatch: "sign-in.setup.ts" },
+    { name: "panel", testMatch: "admin.spec.ts", dependencies: ["giriş"], use: { storageState: ownerState } },
+    { name: "ortak", testMatch: ["components.spec.ts", "visual.spec.ts"] },
+  ],
   webServer: {
-    command: "node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 47302",
+    command: "node node_modules/tsx/dist/cli.mjs tests/e2e/server.ts",
     url,
     reuseExistingServer: false,
     timeout: 60_000,

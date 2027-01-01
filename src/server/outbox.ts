@@ -12,6 +12,9 @@ export interface ClaimedEvent {
   attempts: number;
 }
 
+/** Tek kullanımlık bağlantı iş bitince kuyrukta kalmaz. */
+const clearSealed = { sealedPayload: null, sealedExpiresAt: null };
+
 /** Yeniden denenmeyecek hata; olay panelde incelenmek üzere FAILED kalır. */
 export class PermanentError extends Error {
   constructor(readonly code: string) {
@@ -50,7 +53,7 @@ export async function claimNext(db: Db, workerId: string): Promise<ClaimedEvent 
 export async function finish(db: Db, workerId: string, eventId: string): Promise<void> {
   await db.outboxEvent.updateMany({
     where: { id: eventId, status: "PROCESSING", lockedBy: workerId },
-    data: { status: "DONE", processedAt: new Date(), lockedAt: null, lockedBy: null, lastErrorCode: null },
+    data: { status: "DONE", processedAt: new Date(), lockedAt: null, lockedBy: null, lastErrorCode: null, ...clearSealed },
   });
 }
 
@@ -67,6 +70,7 @@ export async function fail(db: Db, workerId: string, event: ClaimedEvent, error:
       lastErrorCode: code,
       lockedAt: null,
       lockedBy: null,
+      ...(giveUp && clearSealed),
     },
   });
 }

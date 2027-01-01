@@ -21,7 +21,18 @@
     "km": "{value} km",
     "minutes": "{value} dk",
     "localOnly": "Yerel geliştirme ortamı",
-    "components": "Bileşenleri gör"
+    "components": "Bileşenleri gör",
+    "open": "Aç",
+    "action": "İşlem",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "optional": "İsteğe bağlı",
+    "none": "Henüz yok",
+    "yes": "Evet",
+    "no": "Hayır",
+    "todayAt": "bugün {time}",
+    "yesterdayAt": "dün {time}",
+    "rangeNewest": "{total} kayıttan {from}–{to}, en yeni önce"
   },
   "actions": {
     "calculate": "Ücreti hesapla",
@@ -361,5 +372,314 @@
     "correctionText": "Özgün faturaya aittir",
     "refunded": "{amount} iade",
     "download": "{name} indir"
+  },
+  "auth": {
+    "login": {
+      "title": "Yönetici girişi",
+      "text": "Size 15 dakika geçerli bir bağlantı göndeririz.",
+      "submit": "Giriş bağlantısı gönder",
+      "noAccess": "Erişiminiz yok mu? Başka bir yöneticiden davet isteyin."
+    },
+    "sent": {
+      "title": "E-postanızı kontrol edin",
+      "text": "{email} adresinin erişimi varsa bağlantı birkaç saniye içinde gelen kutunuzda olur.",
+      "again": "Başka e-posta adresi kullan"
+    },
+    "verify": {
+      "title": "Giriş yapmak üzeresiniz",
+      "text": "Devam etmek için düğmeye basın. Bağlantı bir kez çalışır.",
+      "submit": "Girişe devam et",
+      "newLink": "Yeni bağlantı iste"
+    },
+    "code": {
+      "title": "Kodunuzu girin",
+      "text": "Kimlik doğrulama uygulamanızı açın ve 6 haneli kodu girin.",
+      "label": "6 haneli kod",
+      "submit": "Giriş yap",
+      "useBackup": "Kurtarma kodu kullan",
+      "useApp": "Uygulamadaki kodu kullan",
+      "backupText": "Sakladığınız kurtarma kodlarından birini girin. Her kod bir kez çalışır.",
+      "backupLabel": "Kurtarma kodu"
+    },
+    "setup": {
+      "title": "İki adımlı girişi kurun",
+      "text": "Yöneticiler için zorunludur. Telefonunuzda bir kimlik doğrulama uygulaması gerekir.",
+      "start": "Kuruluma başla",
+      "scan": "1. Bu kodu uygulamanızla tarayın",
+      "manual": "Tarayamıyor musunuz? Bu anahtarı girin:",
+      "backup": "2. Kurtarma kodlarınızı saklayın",
+      "backupText": "Telefonunuzu kaybederseniz bunlarla giriş yaparsınız. Yalnız bir kez gösterilir.",
+      "confirm": "3. Uygulamadaki kodu girin",
+      "submit": "Doğrula ve giriş yap",
+      "qr": "Kimlik doğrulama uygulamanız için QR kodu"
+    },
+    "invitation": {
+      "title": "EasyGo Vervoer'e hoş geldiniz",
+      "text": "{email}, {role} olarak erişim alacak.",
+      "submit": "Daveti kabul et",
+      "loading": "Davetiniz kontrol ediliyor"
+    },
+    "toLogin": "Girişe git"
+  },
+  "errors": {
+    "UNEXPECTED": "Bir sorun oluştu. Yeniden deneyin.",
+    "OFFLINE": "Bağlantı yok. Girdiğiniz bilgiler duruyor.",
+    "INVALID_INPUT": "İşaretli alanları kontrol edin.",
+    "RATE_LIMITED": "Çok fazla deneme yapıldı. Birkaç dakika bekleyip yeniden deneyin.",
+    "LINK_INVALID": "Bu bağlantının süresi dolmuş veya kullanılmış. Yenisini isteyin.",
+    "CODE_INVALID": "Kod doğru değil. Kontrol edip yeniden deneyin.",
+    "SIGN_IN_REQUIRED": "Oturumunuzun süresi doldu. Yeniden giriş yapın.",
+    "FORBIDDEN": "Bunun için yetkiniz yok.",
+    "INVITATION_INVALID": "Bu davetin süresi dolmuş, davet geri alınmış veya kullanılmış. Bir işletme sahibinden yenisini isteyin.",
+    "INVITATION_OPEN": "Bu adres için zaten açık bir davet var.",
+    "INVITATION_USED": "Bu davet zaten kabul edilmiş.",
+    "INVITATION_REVOKED": "Bu davet zaten geri alınmış.",
+    "EMAIL_IN_USE": "Bu e-posta adresinin zaten bir hesabı var.",
+    "TWO_FACTOR_ACTIVE": "İki adımlı giriş zaten açık.",
+    "LAST_OWNER": "Bu kişi tek etkin işletme sahibi. Önce başka birini sahip yapın.",
+    "STALE": "Bu kaydı az önce başka biri değiştirdi. Sayfayı yenileyip yeniden deneyin.",
+    "NOT_FOUND": "Bu kayıt artık yok.",
+    "OPEN_RIDES": "Planlanmış yolculuklar var. Önce onları çözün.",
+    "CAPACITY_IN_USE": "Bu sayıdan fazla yolcusu olan planlanmış bir yolculuk var.",
+    "PLATE_IN_USE": "Bu plaka başka bir araca ait.",
+    "POSSIBLE_DUPLICATE": "Bu şoför zaten listede olabilir.",
+    "ALREADY_CLOSED": "Bu dönemde zaten bir kapatma planlanmış.",
+    "INVALID_PERIOD": "Bitiş tarihi başlangıçtan önce veya geçmişte.",
+    "fields": {
+      "name": "Bir ad girin",
+      "email": "Geçerli bir e-posta girin, örneğin ad@example.com",
+      "phone": "Geçerli bir numara girin, örneğin +31 6 12 34 56 78",
+      "code": "Kodun tamamını girin",
+      "reason": "Bir neden girin",
+      "licensePlate": "En fazla 16 karakter"
+    }
+  },
+  "users": {
+    "title": "Kullanıcılar ve yetkiler",
+    "subtitle": "Bunu yalnız işletme sahibi değiştirebilir.",
+    "invite": "Kullanıcı davet et",
+    "role": "Rol",
+    "roles": {
+      "OWNER": "İşletme sahibi",
+      "ADMIN": "Yönetici"
+    },
+    "lastLogin": "Son giriş",
+    "twoStep": "İki adım",
+    "access": "Erişim",
+    "statuses": {
+      "ACTIVE": "Etkin",
+      "DISABLED": "Kapalı"
+    },
+    "search": "Ad veya e-posta",
+    "rights": "Her rol ne yapabilir?",
+    "right": "Yetki",
+    "rightList": {
+      "confirm": "Yolculuk onaylama",
+      "minimum": "Asgari tutarın altında fiyat",
+      "fares": "Tarife yayımlama",
+      "users": "Kullanıcı yönetimi"
+    },
+    "invitations": "Açık davetler",
+    "validUntil": "Geçerlilik",
+    "expired": "Süresi doldu",
+    "renew": "Yeniden gönder",
+    "revoke": "Geri al",
+    "renewed": "Yeni davet gönderildi. Eski bağlantı artık çalışmaz.",
+    "revoked": "Davet geri alındı",
+    "inviteText": "Davet 72 saat geçerlidir. Kullanıcı ardından iki adımlı girişi kurar.",
+    "ownerHint": "Kullanıcı ve tarife yönetimi dahil her şeyi yapabilir",
+    "adminHint": "Müşteri, yolculuk, araç ve şoförlerle çalışır",
+    "emailLanguage": "Davetin dili",
+    "sendInvite": "Daveti gönder",
+    "invited": "Davet {email} adresine gönderildi",
+    "changeAccess": "Rol ve erişim",
+    "reason": "Neden",
+    "reasonHint": "İsteğe bağlı, kayıtta görünür",
+    "signOutHint": "Değişiklikten sonra bu kişi yeniden giriş yapar.",
+    "closeTitle": "{name} için erişim kapatılsın mı?",
+    "closeText": "Bu kişinin oturumu hemen kapanır. Geçmiş kayıtlar korunur.",
+    "closeAction": "Erişimi kapat"
+  },
+  "forbidden": {
+    "title": "Bunun için yetkiniz yok",
+    "text": "Değişiklik için işletme sahibine başvurun.",
+    "back": "Ayarlara dön"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "subtitle": "Kendiniz değiştirebileceğiniz her şey.",
+    "usersText": "Kim ne yapabilir",
+    "security": "Güvenlik",
+    "securityText": "İki adımlı giriş ve cihazlar",
+    "log": "Değişiklik kaydı",
+    "logText": "Kim neyi değiştirdi",
+    "preferences": "Dil ve görünüm",
+    "preferencesText": "Yalnız kendi ekranınız için"
+  },
+  "security": {
+    "subtitle": "Kendi hesabınız için.",
+    "twoStep": "İki adımlı giriş",
+    "required": "Yöneticiler için zorunludur.",
+    "devices": "Giriş yapılmış cihazlar",
+    "computer": "Bilgisayar",
+    "phone": "Telefon",
+    "unknown": "bilinmeyen tarayıcı",
+    "current": "Bu cihaz, şu an etkin",
+    "signOutOthers": "Diğer cihazlardan çıkış yap",
+    "signedOut": "Diğer cihazların oturumu kapatıldı"
+  },
+  "customers": {
+    "subtitle": "Ad, telefon veya e-posta ile arayın.",
+    "add": "Müşteri ekle",
+    "search": "Ad, telefon veya e-posta",
+    "rides": "Yolculuklar",
+    "lastRide": "Son yolculuk",
+    "since": "{year} yılından beri müşteri.",
+    "details": "Bilgiler",
+    "phone": "Telefon",
+    "email": "E-posta",
+    "language": "Dil",
+    "company": "Şirket",
+    "call": "Ara",
+    "edit": "Düzenle",
+    "editTitle": "{name} kaydını düzenle",
+    "note": "İç not",
+    "noteHint": "Müşteri bunu görmez",
+    "editNote": "Notu düzenle",
+    "noNote": "Henüz not yok.",
+    "noRides": "Bu müşterinin henüz yolculuğu yok.",
+    "empty": "Henüz müşteri yok",
+    "emptyText": "İlk müşteriyi ekleyin.",
+    "saved": "Müşteri kaydedildi"
+  },
+  "vehicles": {
+    "title": "Araçlar",
+    "subtitle": "Tek araçla başlayın. Sonra yenilerini ekleyebilirsiniz.",
+    "add": "Araç ekle",
+    "car": "Araç",
+    "name": "Araç adı",
+    "plate": "Plaka",
+    "seats": "Koltuk sayısı",
+    "seatsHint": "Şoför hariç yolcu koltuğu",
+    "status": "Durum",
+    "statuses": {
+      "ACTIVE": "Kullanımda",
+      "MAINTENANCE": "Bakımda",
+      "OUT_OF_SERVICE": "Hizmet dışı"
+    },
+    "statusNote": "Açıklama",
+    "maintenance": "Bakım planla",
+    "maintenanceText": "O dönemdeki yolculukları önce görürsünüz. Kendiliğinden kaybolmazlar.",
+    "takeOut": "Aracı hizmet dışına al",
+    "saved": "Araç kaydedildi"
+  },
+  "drivers": {
+    "subtitle": "Yolculukları kim yapıyor.",
+    "add": "Şoför ekle",
+    "ridesToday": "Bugünkü yolculuklar",
+    "active": "Yolculuk alabilir",
+    "activeHint": "Kapalıysa bu şoföre iş planlanamaz.",
+    "noAccount": "Şoför kaydı bu panele giriş hakkı vermez.",
+    "leave": "İzin planla",
+    "takeOut": "Şoförü izinli yap",
+    "saved": "Şoför kaydedildi",
+    "addAnyway": "Yine de ekle",
+    "duplicate": "Benzer kayıt: {names}. Aynı kişi olup olmadığını kontrol edin."
+  },
+  "resources": {
+    "now": "Şu an",
+    "state": {
+      "free": "Boş",
+      "busy": "Dolu",
+      "closed": "Müsait değil",
+      "inactive": "Hizmet dışı"
+    },
+    "driverFree": "Müsait",
+    "closures": "Planlanan kapatmalar",
+    "noClosures": "Planlanmış kapatma yok.",
+    "reopen": "Kapatmayı kaldır",
+    "reopened": "Bu dönemde yeniden müsait",
+    "closeTitle": "{name} hizmet dışına alınsın",
+    "absentTitle": "{name} izinli yapılsın",
+    "closeText": "İlk ve son günü seçin. İki gün de dahildir.",
+    "from": "İlk gün",
+    "to": "Son gün",
+    "reason": "Neden",
+    "reasonHint": "Örneğin bakım veya izin",
+    "close": "Hizmet dışına al",
+    "absent": "İzinli yap",
+    "closed": "Dönem kapatıldı",
+    "affected": "{count, plural, one {Planlanmış # yolculuk var} other {Planlanmış # yolculuk var}}",
+    "affectedCar": "Başka bir araç seçin veya müşteriyle yeni saat kararlaştırın. Hiçbir şey değişmedi.",
+    "affectedDriver": "Başka bir şoför seçin veya müşteriyle yeni saat kararlaştırın. Hiçbir şey değişmedi."
+  },
+  "audit": {
+    "subtitle": "Son 30 günün değişiklikleri.",
+    "search": "Ad veya kayıt",
+    "groups": {
+      "all": "Tüm işlemler",
+      "rights": "Yetkiler",
+      "resources": "Araç ve şoförler",
+      "customers": "Müşteriler"
+    },
+    "time": "Zaman",
+    "who": "Kim",
+    "what": "Ne",
+    "was": "Eski",
+    "becomes": "Yeni",
+    "empty": "Bu dönemde değişiklik yok.",
+    "actions": {
+      "user": {
+        "disabled": "Erişim kapatıldı",
+        "enabled": "Erişim açıldı",
+        "role_changed": "Rol değişti"
+      },
+      "invitation": {
+        "created": "Davet gönderildi",
+        "revoked": "Davet geri alındı",
+        "accepted": "Davet kabul edildi"
+      },
+      "driver": {
+        "created": "Şoför eklendi",
+        "updated": "Şoför değişti"
+      },
+      "vehicle": {
+        "created": "Araç eklendi",
+        "updated": "Araç değişti"
+      },
+      "block": {
+        "created": "Dönem kapatıldı",
+        "released": "Kapatma kaldırıldı"
+      },
+      "customer": {
+        "created": "Müşteri eklendi",
+        "updated": "Müşteri değişti"
+      }
+    },
+    "fields": {
+      "name": "ad",
+      "email": "e-posta",
+      "phone": "telefon",
+      "companyName": "şirket",
+      "locale": "dil",
+      "internalNote": "not"
+    },
+    "seats": "{count} koltuk"
+  },
+  "mail": {
+    "login": {
+      "subject": "EasyGo Vervoer giriş bağlantınız",
+      "heading": "EasyGo Vervoer'e giriş yapın",
+      "text": "Giriş yapmak için düğmeyi kullanın. Bağlantı bir kez çalışır ve 15 dakika geçerlidir.",
+      "button": "Giriş yap",
+      "note": "Bunu siz istemediyseniz bir şey yapmanız gerekmez."
+    },
+    "invitation": {
+      "subject": "EasyGo Vervoer'e davet edildiniz",
+      "heading": "Davet edildiniz",
+      "text": "Yönetim paneline {role} olarak erişeceksiniz. Kabul ettikten sonra iki adımlı girişi kurarsınız.",
+      "button": "Daveti kabul et",
+      "note": "Davet {until} zamanına kadar geçerlidir ve bir kez çalışır."
+    }
   }
 }

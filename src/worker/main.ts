@@ -18,6 +18,8 @@ const context = {
   mailer: createMailer(env),
   workerId: `${hostname()}-${randomUUID().slice(0, 8)}`,
   checkRecipient: env.MAIL_REPLY_TO,
+  appUrl: env.APP_URL,
+  secret: env.BETTER_AUTH_SECRET,
 };
 const stop = new AbortController();
 let lastSuccess = 0;

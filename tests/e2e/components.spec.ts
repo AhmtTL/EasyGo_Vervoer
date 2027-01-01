@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { collectErrors, locales, prefer, themes } from "./support";
+import { collectErrors, inspect, locales, prefer, themes } from "./support";
 
 const widths = [320, 375, 390, 768, 1024, 1280, 1440, 1920];
 
@@ -13,28 +13,7 @@ for (const theme of themes) {
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 
-      const problems: unknown[] = [];
-      for (const width of widths) {
-        await page.setViewportSize({ width, height: 900 });
-        const found = await page.evaluate(() => {
-          const limit = document.documentElement.clientWidth;
-          const name = (node: Element) => `${node.tagName} ${node.getAttribute("aria-label") ?? node.textContent?.slice(0, 40)}`;
-          const overflow = document.documentElement.scrollWidth > limit ? [...document.querySelectorAll("main *, header *, footer *")].filter((node) => node.getBoundingClientRect().right > limit + 1).slice(0, 5).map(name) : [];
-          const small = [...document.querySelectorAll("button, a, [role=combobox]")]
-            .filter((node) => !node.closest(".eg-calendar") && !node.classList.contains("sr-only"))
-            .filter((node) => {
-              const { width: w, height: h } = node.getBoundingClientRect();
-              return w > 0 && (h < 43.5 || (w < 43.5 && !node.closest("nav, [role=grid]")));
-            })
-            .map(name);
-          return { overflow, small, scroll: document.documentElement.scrollWidth - limit };
-        });
-        if (found.scroll > 0 || found.small.length) problems.push({ width, ...found });
-        if (width === 390 || width === 1440) {
-          const { violations } = await new AxeBuilder({ page }).analyze();
-          problems.push(...violations.map((item) => ({ width, axe: item.id, nodes: item.nodes.slice(0, 4).map((node) => `${node.target.join(" ")} :: ${node.any[0]?.message ?? node.failureSummary}`) })));
-        }
-      }
+      const problems = await inspect(page, widths);
       expect.soft(problems).toEqual([]);
       expect(errors).toEqual([]);
     });

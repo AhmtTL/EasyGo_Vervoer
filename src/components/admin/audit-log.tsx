@@ -1,0 +1,75 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { DataTable, FilterChip } from "@/components/ui/controls";
+import { useRecent } from "@/i18n/use-format";
+import type { AuditGroup, AuditRow } from "@/server/audit-view";
+import { RecordCard, TableFrame } from "./record-card";
+import { useQuery } from "./search-field";
+
+export function AuditFilters() {
+  const t = useTranslations("audit.groups");
+  const { get, set } = useQuery();
+  const groups: (AuditGroup | "all")[] = ["all", "rights", "resources", "customers"];
+  return (
+    <div className="flex flex-wrap gap-2">
+      {groups.map((group) => (
+        <FilterChip key={group} selected={(get("group") || "all") === group} onToggle={() => set({ group: group === "all" ? "" : group, page: "" })}>
+          {t(group)}
+        </FilterChip>
+      ))}
+    </div>
+  );
+}
+
+export function AuditTable({ rows }: { rows: AuditRow[] }) {
+  const t = useTranslations();
+  const recent = useRecent();
+  const text = (key: string, value: AuditRow["changes"][number]["after"]): string => {
+    if (value === null) return "";
+    if (Array.isArray(value)) return value.map((field) => t(`audit.fields.${field}` as "audit.fields.name")).join(", ");
+    if (typeof value === "boolean") return t(value ? "forms.on" : "forms.off");
+    if (key === "role") return t(`users.roles.${value}` as "users.roles.OWNER");
+    if (key === "passengerCapacity") return t("audit.seats", { count: value });
+    if (key === "status") {
+      const name = `vehicles.statuses.${value}`;
+      return t((t.has(name as "vehicles.title") && value !== "ACTIVE" ? name : `users.statuses.${value}`) as "users.title");
+    }
+    return String(value);
+  };
+  const list = (row: AuditRow, side: "before" | "after") => row.changes.map((change) => text(change.key, change[side])).filter(Boolean).join(" · ") || "–";
+  const what = (row: AuditRow) => (
+    <>
+      <span className="block font-semibold">{t(`audit.actions.${row.action}` as "audit.actions.user.disabled")}</span>
+      <span className="block break-words">{row.target}</span>
+      {row.reason && <span className="block text-label break-words text-muted">{row.reason}</span>}
+    </>
+  );
+  return (
+    <TableFrame>
+      <DataTable
+        caption={t("settings.log")}
+        rows={rows}
+        rowKey={(row) => row.id}
+        columns={[
+          { key: "time", header: t("audit.time"), cell: (row) => recent(row.at) },
+          { key: "who", header: t("audit.who"), cell: (row) => row.actor },
+          { key: "what", header: t("audit.what"), cell: what },
+          { key: "was", header: t("audit.was"), cell: (row) => list(row, "before") },
+          { key: "becomes", header: t("audit.becomes"), cell: (row) => list(row, "after") },
+        ]}
+        card={(row) => (
+          <RecordCard
+            title={what(row)}
+            rows={[
+              [t("audit.time"), recent(row.at)],
+              [t("audit.who"), row.actor],
+              [t("audit.was"), list(row, "before")],
+              [t("audit.becomes"), list(row, "after")],
+            ]}
+          />
+        )}
+      />
+    </TableFrame>
+  );
+}

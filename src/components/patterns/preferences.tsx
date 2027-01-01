@@ -14,6 +14,8 @@ const remember = (name: string, value: string) => {
 };
 
 const ThemeContext = createContext<[Theme, (theme: Theme) => void]>(["system", () => undefined]);
+export const useTheme = () => useContext(ThemeContext);
+export const rememberLocale = (locale: Locale) => remember(LOCALE_COOKIE, locale);
 
 /** İlk değer sunucudaki çerezden gelir; sayfa yanlış temayla açılıp değişmez. */
 export function ThemeProvider({ initial, children }: { initial: Theme; children: ReactNode }) {
@@ -30,7 +32,7 @@ const icons = { system: Monitor, light: Sun, dark: Moon };
 
 export function ThemeSwitcher() {
   const t = useTranslations("preferences");
-  const [theme, setTheme] = useContext(ThemeContext);
+  const [theme, setTheme] = useTheme();
   return (
     <Segmented
       label={t("theme")}
@@ -48,7 +50,7 @@ const item =
 /** Üst bölümdeki simge düğmesi. */
 export function ThemeMenu() {
   const t = useTranslations("preferences");
-  const [theme, setTheme] = useContext(ThemeContext);
+  const [theme, setTheme] = useTheme();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -80,7 +82,7 @@ export function LanguageMenu() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const change = (next: Locale) => {
-    remember(LOCALE_COOKIE, next);
+    rememberLocale(next);
     startTransition(() => router.refresh());
   };
   return (
