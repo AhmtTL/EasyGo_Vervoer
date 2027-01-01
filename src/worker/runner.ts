@@ -3,6 +3,7 @@ import type { Db } from "@/server/db";
 import { deliverEmail } from "@/server/email-delivery";
 import { expireProposals } from "@/server/expire-proposals";
 import { claimNext, fail, finish, PermanentError, type ClaimedEvent } from "@/server/outbox";
+import { invitationMail, loginMail } from "@/worker/auth-mail";
 
 export interface WorkerContext {
   db: Db;
@@ -10,6 +11,9 @@ export interface WorkerContext {
   workerId: string;
   /** Yerel posta denemesinin alıcısı. */
   checkRecipient: string;
+  appUrl: string;
+  /** Kuyruktaki tek kullanımlık bağlantıları açan anahtar. */
+  secret: string;
 }
 
 async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void> {
@@ -20,6 +24,10 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
         subject: "EasyGo Vervoer · testbericht",
         text: "Dit is een lokaal testbericht. De wachtrij en de e-mailkoppeling werken.",
       });
+    case "auth.login_link":
+      return deliverEmail(context.db, context.mailer, event.id, await loginMail(context, event));
+    case "staff.invitation":
+      return deliverEmail(context.db, context.mailer, event.id, await invitationMail(context, event));
     default:
       throw new PermanentError("NO_HANDLER");
   }

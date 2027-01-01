@@ -20,6 +20,8 @@ const context = (mailer = recordingMailer() as Parameters<typeof runOnce>[0]["ma
   db: test.db,
   mailer,
   workerId: randomUUID(),
+  appUrl: "http://localhost:47300",
+  secret: "test-secret-test-secret-test-secret-1",
   checkRecipient: recipient,
 });
 const check = (eventKey: string = randomUUID()) => enqueue(test.db, { eventKey, type: "system.mail_check" });

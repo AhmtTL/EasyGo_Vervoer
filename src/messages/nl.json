@@ -21,7 +21,18 @@
     "km": "{value} km",
     "minutes": "{value} min",
     "localOnly": "Lokale ontwikkelomgeving",
-    "components": "Componenten bekijken"
+    "components": "Componenten bekijken",
+    "open": "Openen",
+    "action": "Actie",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "optional": "Niet verplicht",
+    "none": "Nog geen",
+    "yes": "Ja",
+    "no": "Nee",
+    "todayAt": "vandaag {time}",
+    "yesterdayAt": "gisteren {time}",
+    "rangeNewest": "{from}–{to} van {total}, nieuwste eerst"
   },
   "actions": {
     "calculate": "Bereken ritprijs",
@@ -361,5 +372,314 @@
     "correctionText": "Hoort bij de oorspronkelijke factuur",
     "refunded": "{amount} terug",
     "download": "{name} downloaden"
+  },
+  "auth": {
+    "login": {
+      "title": "Inloggen als beheerder",
+      "text": "We sturen u een link die 15 minuten geldig is.",
+      "submit": "Stuur inloglink",
+      "noAccess": "Nog geen toegang? Vraag een andere beheerder om een uitnodiging."
+    },
+    "sent": {
+      "title": "Controleer uw e-mail",
+      "text": "Als {email} toegang heeft, staat de link over een paar seconden in uw inbox.",
+      "again": "Ander e-mailadres gebruiken"
+    },
+    "verify": {
+      "title": "Bijna ingelogd",
+      "text": "Klik op de knop om verder te gaan. De link werkt één keer.",
+      "submit": "Verder met inloggen",
+      "newLink": "Nieuwe link aanvragen"
+    },
+    "code": {
+      "title": "Vul uw code in",
+      "text": "Open uw authenticator-app en neem de code van 6 cijfers over.",
+      "label": "Code van 6 cijfers",
+      "submit": "Inloggen",
+      "useBackup": "Herstelcode gebruiken",
+      "useApp": "Code uit de app gebruiken",
+      "backupText": "Vul één van uw bewaarde herstelcodes in. Elke code werkt één keer.",
+      "backupLabel": "Herstelcode"
+    },
+    "setup": {
+      "title": "Inloggen in twee stappen instellen",
+      "text": "Dit is verplicht voor beheerders. U heeft een authenticator-app op uw telefoon nodig.",
+      "start": "Instellen",
+      "scan": "1. Scan deze code met uw app",
+      "manual": "Lukt scannen niet? Vul deze sleutel in:",
+      "backup": "2. Bewaar uw herstelcodes",
+      "backupText": "Hiermee logt u in als u uw telefoon kwijt bent. We tonen ze maar één keer.",
+      "confirm": "3. Vul de code uit de app in",
+      "submit": "Controleren en inloggen",
+      "qr": "QR-code voor uw authenticator-app"
+    },
+    "invitation": {
+      "title": "Welkom bij EasyGo Vervoer",
+      "text": "{email} krijgt toegang als {role}.",
+      "submit": "Uitnodiging accepteren",
+      "loading": "We controleren uw uitnodiging"
+    },
+    "toLogin": "Naar inloggen"
+  },
+  "errors": {
+    "UNEXPECTED": "Er ging iets mis. Probeer het opnieuw.",
+    "OFFLINE": "Geen verbinding. Uw invoer staat er nog.",
+    "INVALID_INPUT": "Controleer de gemarkeerde velden.",
+    "RATE_LIMITED": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
+    "LINK_INVALID": "Deze link is verlopen of al gebruikt. Vraag een nieuwe aan.",
+    "CODE_INVALID": "Deze code klopt niet. Controleer de code en probeer het opnieuw.",
+    "SIGN_IN_REQUIRED": "Uw sessie is verlopen. Log opnieuw in.",
+    "FORBIDDEN": "U heeft hiervoor geen rechten.",
+    "INVITATION_INVALID": "Deze uitnodiging is verlopen, ingetrokken of al gebruikt. Vraag een eigenaar om een nieuwe.",
+    "INVITATION_OPEN": "Er staat al een uitnodiging open voor dit adres.",
+    "INVITATION_USED": "Deze uitnodiging is al geaccepteerd.",
+    "INVITATION_REVOKED": "Deze uitnodiging is al ingetrokken.",
+    "EMAIL_IN_USE": "Dit e-mailadres heeft al een account.",
+    "TWO_FACTOR_ACTIVE": "Inloggen in twee stappen staat al aan.",
+    "LAST_OWNER": "Dit is de enige actieve eigenaar. Maak eerst iemand anders eigenaar.",
+    "STALE": "Iemand anders heeft dit net gewijzigd. Vernieuw de pagina en probeer het opnieuw.",
+    "NOT_FOUND": "Dit bestaat niet meer.",
+    "OPEN_RIDES": "Er zijn nog ritten gepland. Los die eerst op.",
+    "CAPACITY_IN_USE": "Er staat een rit gepland met meer personen dan dit aantal.",
+    "PLATE_IN_USE": "Dit kenteken hoort al bij een andere auto.",
+    "POSSIBLE_DUPLICATE": "Deze chauffeur staat misschien al in de lijst.",
+    "ALREADY_CLOSED": "In deze periode is al een sluiting gepland.",
+    "INVALID_PERIOD": "De einddatum ligt voor de begindatum of in het verleden.",
+    "fields": {
+      "name": "Vul een naam in",
+      "email": "Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl",
+      "phone": "Vul een geldig nummer in, zoals +31 6 12 34 56 78",
+      "code": "Vul alle tekens van de code in",
+      "reason": "Vul een reden in",
+      "licensePlate": "Maximaal 16 tekens"
+    }
+  },
+  "users": {
+    "title": "Gebruikers en rechten",
+    "subtitle": "Alleen een eigenaar kan dit wijzigen.",
+    "invite": "Gebruiker uitnodigen",
+    "role": "Rol",
+    "roles": {
+      "OWNER": "Eigenaar",
+      "ADMIN": "Beheerder"
+    },
+    "lastLogin": "Laatst ingelogd",
+    "twoStep": "Twee stappen",
+    "access": "Toegang",
+    "statuses": {
+      "ACTIVE": "Actief",
+      "DISABLED": "Gesloten"
+    },
+    "search": "Naam of e-mailadres",
+    "rights": "Wat mag elke rol?",
+    "right": "Recht",
+    "rightList": {
+      "confirm": "Ritten bevestigen",
+      "minimum": "Prijs onder het minimum",
+      "fares": "Tarieven publiceren",
+      "users": "Gebruikers beheren"
+    },
+    "invitations": "Openstaande uitnodigingen",
+    "validUntil": "Geldig tot",
+    "expired": "Verlopen",
+    "renew": "Opnieuw sturen",
+    "revoke": "Intrekken",
+    "renewed": "Nieuwe uitnodiging verstuurd. De oude link werkt niet meer.",
+    "revoked": "Uitnodiging ingetrokken",
+    "inviteText": "De uitnodiging is 72 uur geldig. Daarna stelt de gebruiker inloggen in twee stappen in.",
+    "ownerHint": "Mag alles, ook gebruikers en tarieven beheren",
+    "adminHint": "Werkt met klanten, ritten, auto's en chauffeurs",
+    "emailLanguage": "Taal van de uitnodiging",
+    "sendInvite": "Uitnodiging sturen",
+    "invited": "Uitnodiging verstuurd naar {email}",
+    "changeAccess": "Rol en toegang",
+    "reason": "Reden",
+    "reasonHint": "Niet verplicht, staat in het logboek",
+    "signOutHint": "Na een wijziging moet deze persoon opnieuw inloggen.",
+    "closeTitle": "Toegang van {name} sluiten?",
+    "closeText": "Deze persoon wordt direct uitgelogd. De geschiedenis blijft bewaard.",
+    "closeAction": "Toegang sluiten"
+  },
+  "forbidden": {
+    "title": "U heeft hiervoor geen rechten",
+    "text": "Vraag een eigenaar om dit te wijzigen.",
+    "back": "Terug naar instellingen"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "subtitle": "Alles wat u zelf kunt aanpassen.",
+    "usersText": "Wie wat mag doen",
+    "security": "Beveiliging",
+    "securityText": "Inloggen in twee stappen en apparaten",
+    "log": "Logboek",
+    "logText": "Wie heeft wat gewijzigd",
+    "preferences": "Taal en weergave",
+    "preferencesText": "Alleen voor uw eigen scherm"
+  },
+  "security": {
+    "subtitle": "Voor uw eigen account.",
+    "twoStep": "Inloggen in twee stappen",
+    "required": "Verplicht voor beheerders.",
+    "devices": "Ingelogde apparaten",
+    "computer": "Computer",
+    "phone": "Telefoon",
+    "unknown": "onbekende browser",
+    "current": "Dit apparaat, nu actief",
+    "signOutOthers": "Andere apparaten uitloggen",
+    "signedOut": "Andere apparaten zijn uitgelogd"
+  },
+  "customers": {
+    "subtitle": "Zoek op naam, telefoon of e-mail.",
+    "add": "Klant toevoegen",
+    "search": "Naam, telefoon of e-mail",
+    "rides": "Ritten",
+    "lastRide": "Laatste rit",
+    "since": "Klant sinds {year}.",
+    "details": "Gegevens",
+    "phone": "Telefoon",
+    "email": "E-mail",
+    "language": "Taal",
+    "company": "Bedrijf",
+    "call": "Bellen",
+    "edit": "Wijzigen",
+    "editTitle": "{name} wijzigen",
+    "note": "Interne notitie",
+    "noteHint": "De klant ziet dit niet",
+    "editNote": "Notitie wijzigen",
+    "noNote": "Nog geen notitie.",
+    "noRides": "Deze klant heeft nog geen ritten.",
+    "empty": "Nog geen klanten",
+    "emptyText": "Voeg de eerste klant toe.",
+    "saved": "Klant opgeslagen"
+  },
+  "vehicles": {
+    "title": "Auto's",
+    "subtitle": "Begin met één auto. U kunt er later meer toevoegen.",
+    "add": "Auto toevoegen",
+    "car": "Auto",
+    "name": "Naam van de auto",
+    "plate": "Kenteken",
+    "seats": "Zitplaatsen",
+    "seatsHint": "Plaatsen voor reizigers, zonder de chauffeur",
+    "status": "Status",
+    "statuses": {
+      "ACTIVE": "In gebruik",
+      "MAINTENANCE": "In onderhoud",
+      "OUT_OF_SERVICE": "Uit dienst"
+    },
+    "statusNote": "Toelichting",
+    "maintenance": "Onderhoud plannen",
+    "maintenanceText": "Ritten in die periode ziet u eerst. Ze verdwijnen niet vanzelf.",
+    "takeOut": "Auto uit dienst nemen",
+    "saved": "Auto opgeslagen"
+  },
+  "drivers": {
+    "subtitle": "Wie de ritten rijdt.",
+    "add": "Chauffeur toevoegen",
+    "ridesToday": "Ritten vandaag",
+    "active": "Inzetbaar",
+    "activeHint": "Uit betekent dat u deze chauffeur niet meer kunt inplannen.",
+    "noAccount": "Een chauffeur krijgt geen toegang tot dit beheer.",
+    "leave": "Afwezigheid plannen",
+    "takeOut": "Chauffeur afwezig melden",
+    "saved": "Chauffeur opgeslagen",
+    "addAnyway": "Toch toevoegen",
+    "duplicate": "Lijkt op: {names}. Controleer of het om dezelfde persoon gaat."
+  },
+  "resources": {
+    "now": "Nu",
+    "state": {
+      "free": "Vrij",
+      "busy": "Bezet",
+      "closed": "Niet beschikbaar",
+      "inactive": "Uit dienst"
+    },
+    "driverFree": "Beschikbaar",
+    "closures": "Geplande sluitingen",
+    "noClosures": "Er is niets gepland.",
+    "reopen": "Opheffen",
+    "reopened": "Weer beschikbaar in deze periode",
+    "closeTitle": "{name} uit dienst nemen",
+    "absentTitle": "{name} afwezig melden",
+    "closeText": "Kies de eerste en laatste dag. Beide dagen tellen mee.",
+    "from": "Eerste dag",
+    "to": "Laatste dag",
+    "reason": "Reden",
+    "reasonHint": "Bijvoorbeeld onderhoud of vakantie",
+    "close": "Uit dienst nemen",
+    "absent": "Afwezig melden",
+    "closed": "Periode is gesloten",
+    "affected": "{count, plural, one {# rit staat nog gepland} other {# ritten staan nog gepland}}",
+    "affectedCar": "Kies een andere auto of overleg een nieuwe tijd met de klant. Er is niets gewijzigd.",
+    "affectedDriver": "Kies een andere chauffeur of overleg een nieuwe tijd met de klant. Er is niets gewijzigd."
+  },
+  "audit": {
+    "subtitle": "Wijzigingen van de laatste 30 dagen.",
+    "search": "Naam of onderdeel",
+    "groups": {
+      "all": "Alle acties",
+      "rights": "Rechten",
+      "resources": "Auto's en chauffeurs",
+      "customers": "Klanten"
+    },
+    "time": "Tijd",
+    "who": "Wie",
+    "what": "Wat",
+    "was": "Was",
+    "becomes": "Wordt",
+    "empty": "Er is in deze periode niets gewijzigd.",
+    "actions": {
+      "user": {
+        "disabled": "Toegang gesloten",
+        "enabled": "Toegang geopend",
+        "role_changed": "Rol gewijzigd"
+      },
+      "invitation": {
+        "created": "Uitnodiging verstuurd",
+        "revoked": "Uitnodiging ingetrokken",
+        "accepted": "Uitnodiging geaccepteerd"
+      },
+      "driver": {
+        "created": "Chauffeur toegevoegd",
+        "updated": "Chauffeur gewijzigd"
+      },
+      "vehicle": {
+        "created": "Auto toegevoegd",
+        "updated": "Auto gewijzigd"
+      },
+      "block": {
+        "created": "Periode gesloten",
+        "released": "Sluiting opgeheven"
+      },
+      "customer": {
+        "created": "Klant toegevoegd",
+        "updated": "Klant gewijzigd"
+      }
+    },
+    "fields": {
+      "name": "naam",
+      "email": "e-mail",
+      "phone": "telefoon",
+      "companyName": "bedrijf",
+      "locale": "taal",
+      "internalNote": "notitie"
+    },
+    "seats": "{count} plaatsen"
+  },
+  "mail": {
+    "login": {
+      "subject": "Uw inloglink voor EasyGo Vervoer",
+      "heading": "Inloggen bij EasyGo Vervoer",
+      "text": "Gebruik de knop om in te loggen. De link werkt één keer en is 15 minuten geldig.",
+      "button": "Inloggen",
+      "note": "Heeft u dit niet aangevraagd? Dan hoeft u niets te doen."
+    },
+    "invitation": {
+      "subject": "U bent uitgenodigd voor EasyGo Vervoer",
+      "heading": "U bent uitgenodigd",
+      "text": "U krijgt toegang tot het beheer als {role}. Na het accepteren stelt u inloggen in twee stappen in.",
+      "button": "Uitnodiging accepteren",
+      "note": "De uitnodiging is geldig tot {until} en werkt één keer."
+    }
   }
 }

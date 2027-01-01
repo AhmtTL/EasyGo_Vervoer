@@ -2,7 +2,7 @@
 
 Baarn ve Utrecht merkezli, önceden rezervasyonla çalışan taksi işletmesi için web sitesi, rezervasyon ve yönetim uygulaması. Arayüz dilleri Hollandaca (varsayılan), İngilizce ve Türkçe.
 
-**Durum:** S00 (yerel ortam ve bütün veri modeli) ve S01 (tema, üç dil, ortak bileşenler) tamamlandı. `/` hâlâ geçici bir başlangıç sayfasıdır; bileşenler <http://localhost:47300/design-system> adresinde görülür. Gerçek ekranlar sonraki sprintlerde gelir.
+**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler) ve S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları) tamamlandı. Yönetim paneli <http://localhost:47300/admin> adresindedir. `/` hâlâ geçici bir başlangıç sayfasıdır; genel site S04 ile gelir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
 
 Yerel kurulum dış servise bağlanmaz, gerçek mesaj göndermez ve ödeme almaz.
 
@@ -32,6 +32,20 @@ Deneme: `npm run mail:check` kuyruğa bir ileti bırakır, worker teslim eder, s
 
 Hepsini konteynerde çalıştırmak için dört kurulum adımı yerine `npm run setup:env` ve `npm run app:up` yeterlidir. Migration ve seed bu yolda tek seferlik `migrate` servisiyle uygulanır. Yerel `dev`/`worker` ile aynı anda çalıştırmayın, portlar aynıdır.
 
+## İlk giriş
+
+Sabit parolalı yönetici yoktur. İlk işletme sahibi (Owner) e-posta davetiyle açılır:
+
+```bash
+npm run owner:invite -- ad@voorbeeld.nl
+```
+
+1. Worker çalışırken davet <http://localhost:47825> adresine düşer.
+2. Bağlantıyı açıp adı yazın, sonra QR kodunu bir kimlik doğrulama uygulamasıyla tarayın.
+3. Gösterilen kurtarma kodlarını saklayın; yalnız bir kez görünürler.
+
+Komut, etkin bir Owner varken çalışmaz. Sonraki kişileri Owner, **Instellingen → Gebruikers en rechten** ekranından davet eder. Aynı adrese yeniden çalıştırılırsa eski davet geçersiz olur ve yenisi gider.
+
 ## Portlar
 
 Hepsi yalnız `127.0.0.1` üzerinde açılır. Aralık, bilgisayardaki diğer projelerle çakışmaması için seçildi.
@@ -57,12 +71,12 @@ npm run test:services      # test PostgreSQL'i ve Mailpit
 npm run test:integration   # gerçek PostgreSQL
 npm run build
 npx playwright install chromium   # yalnız ilk kurulumda
-npm run test:e2e           # üretim derlemesini 47302'de açar, önce build gerekir
+npm run test:e2e           # üretim derlemesini 47302'de açar, önce build ve test:services gerekir
 ```
 
 Entegrasyon testleri geliştirme veritabanına dokunmaz. Her dosya 47433 üzerindeki sunucuda kendi veritabanını açar ve siler. Kurgu rezervasyon yalnız `APP_ENV=test` ile çalışan seed'de ve testlerde yüklenir.
 
-Tarayıcı testleri bileşen kataloğunu üç dil ve iki temada açar; erişilebilirlik, klavye, odak, dokunma alanı ve 320–1920 px taşmalarını denetler.
+Tarayıcı testleri kendi boş veritabanını (`e2e_easygo`) kurar, ilk Owner davetini Mailpit'ten açar ve panel ekranlarını dener. Panel ve bileşen kataloğu üç dil ve iki temada açılır; erişilebilirlik, klavye, odak, dokunma alanı ve 320–1920 px taşmalarını denetler.
 
 Aynı komut `visual-report/index.html` raporunu üretir. Rapor, uygulamadaki örnekleri `docs/figma` altındaki onaylı PNG'lerle eşiksiz karşılaştırır. Tek piksel fark da "fark var" yazılır ve testi düşürmez; kararı raporu okuyan verir. PNG'ler yoksa durum "referans bekliyor" olur. Kutu koordinatları [references.ts](tests/e2e/references.ts) içindedir.
 
@@ -72,6 +86,14 @@ Aynı komut `visual-report/index.html` raporunu üretir. Rapor, uygulamadaki ör
 - **Dil:** Seçim `easygo_locale` çerezindedir, adres değişmez. Sözlükler `src/messages` altındadır; üçünde de aynı anahtar bulunmak zorundadır.
 - **Zaman ve para:** Saatler tarayıcının yerinden bağımsız olarak Amsterdam saatidir. Yaz/kış geçişini [local-time.ts](src/domain/local-time.ts), yazımı [format.ts](src/i18n/format.ts) belirler. Tutarlar tam senttir.
 - **Katalog:** `/design-system` kurgusal veri kullanır ve `APP_ENV=production` iken 404 döner.
+
+## Kimlik ve yetki
+
+- **Giriş:** E-posta bağlantısı (15 dakika, tek kullanım) ve ardından TOTP kodu. İkinci adım kurulmadan panel açılmaz. Better Auth bu adımı bağlantıyla girişte kendiliğinden uygulamaz; [auth.ts](src/server/auth/auth.ts) içinde bağlanmıştır ve testlidir.
+- **Bağlantılar:** E-posta kuyruğunda şifreli bekler, gönderilince silinir. Anahtar adresin `#` bölümündedir ve yalnız düğmeyle tüketilir.
+- **Roller:** Owner her şeyi, Admin müşteri, araç ve şoför kayıtlarını yönetir. Şoför kaydı giriş hesabı açmaz. Yetki her API isteğinde veritabanından okunur.
+- **API:** `/api/v1`. Yazmalar kendi kaynağımızdan gelmeli ve `Idempotency-Key` taşımalıdır; güncellemeler `If-Match` ile sürüm bildirir. Ortak katman [api.ts](src/server/api.ts) içindedir.
+- **Kapatma kuralı:** Bağlı işi olan araç veya şoför kapatılamaz; işler listelenir, hiçbiri kendiliğinden iptal edilmez.
 
 ## Yedek ve geri yükleme
 
@@ -104,6 +126,7 @@ Değişkenlerin tamamı [.env.example](.env.example) içindedir. `APP_ENV=produc
 |---|---|
 | `src/app` | Sayfalar ve API girişleri |
 | `src/components/ui` | Temel bileşenler: düğme, form, tablo, diyalog, bildirim |
+| `src/components/admin` | Yönetim paneli ekranlarının parçaları |
 | `src/components/patterns` | Adres, tarih, takvim, yolculuk ve navigasyon desenleri |
 | `src/i18n`, `src/messages`, `src/styles` | Dil, biçimler, sözlükler ve tema |
 | `src/domain` | Saf iş kuralları: Amsterdam saati (diğerleri S03 ile gelir) |

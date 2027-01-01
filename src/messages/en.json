@@ -21,7 +21,18 @@
     "km": "{value} km",
     "minutes": "{value} min",
     "localOnly": "Local development environment",
-    "components": "View components"
+    "components": "View components",
+    "open": "Open",
+    "action": "Action",
+    "save": "Save",
+    "cancel": "Cancel",
+    "optional": "Optional",
+    "none": "None yet",
+    "yes": "Yes",
+    "no": "No",
+    "todayAt": "today {time}",
+    "yesterdayAt": "yesterday {time}",
+    "rangeNewest": "{from}–{to} of {total}, newest first"
   },
   "actions": {
     "calculate": "Calculate fare",
@@ -361,5 +372,314 @@
     "correctionText": "Belongs to the original invoice",
     "refunded": "{amount} refunded",
     "download": "Download {name}"
+  },
+  "auth": {
+    "login": {
+      "title": "Administrator sign-in",
+      "text": "We will send you a link that is valid for 15 minutes.",
+      "submit": "Send sign-in link",
+      "noAccess": "No access yet? Ask another administrator for an invitation."
+    },
+    "sent": {
+      "title": "Check your email",
+      "text": "If {email} has access, the link will arrive in your inbox within a few seconds.",
+      "again": "Use another email address"
+    },
+    "verify": {
+      "title": "Almost signed in",
+      "text": "Press the button to continue. The link works once.",
+      "submit": "Continue signing in",
+      "newLink": "Request a new link"
+    },
+    "code": {
+      "title": "Enter your code",
+      "text": "Open your authenticator app and enter the 6-digit code.",
+      "label": "6-digit code",
+      "submit": "Sign in",
+      "useBackup": "Use a recovery code",
+      "useApp": "Use the code from the app",
+      "backupText": "Enter one of your saved recovery codes. Each code works once.",
+      "backupLabel": "Recovery code"
+    },
+    "setup": {
+      "title": "Set up two-step sign-in",
+      "text": "This is required for administrators. You need an authenticator app on your phone.",
+      "start": "Set up",
+      "scan": "1. Scan this code with your app",
+      "manual": "Cannot scan? Enter this key:",
+      "backup": "2. Save your recovery codes",
+      "backupText": "Use these to sign in if you lose your phone. We show them only once.",
+      "confirm": "3. Enter the code from the app",
+      "submit": "Check and sign in",
+      "qr": "QR code for your authenticator app"
+    },
+    "invitation": {
+      "title": "Welcome to EasyGo Vervoer",
+      "text": "{email} will get access as {role}.",
+      "submit": "Accept invitation",
+      "loading": "We are checking your invitation"
+    },
+    "toLogin": "Go to sign-in"
+  },
+  "errors": {
+    "UNEXPECTED": "Something went wrong. Please try again.",
+    "OFFLINE": "No connection. Your input is still here.",
+    "INVALID_INPUT": "Check the highlighted fields.",
+    "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
+    "LINK_INVALID": "This link has expired or was already used. Request a new one.",
+    "CODE_INVALID": "This code is not correct. Check it and try again.",
+    "SIGN_IN_REQUIRED": "Your session has expired. Sign in again.",
+    "FORBIDDEN": "You do not have permission for this.",
+    "INVITATION_INVALID": "This invitation has expired, was withdrawn or was already used. Ask an owner for a new one.",
+    "INVITATION_OPEN": "There is already an open invitation for this address.",
+    "INVITATION_USED": "This invitation was already accepted.",
+    "INVITATION_REVOKED": "This invitation was already withdrawn.",
+    "EMAIL_IN_USE": "This email address already has an account.",
+    "TWO_FACTOR_ACTIVE": "Two-step sign-in is already on.",
+    "LAST_OWNER": "This is the only active owner. Make someone else an owner first.",
+    "STALE": "Someone else has just changed this. Refresh the page and try again.",
+    "NOT_FOUND": "This no longer exists.",
+    "OPEN_RIDES": "There are still rides planned. Resolve those first.",
+    "CAPACITY_IN_USE": "A ride is planned with more passengers than this.",
+    "PLATE_IN_USE": "This number plate already belongs to another car.",
+    "POSSIBLE_DUPLICATE": "This driver may already be in the list.",
+    "ALREADY_CLOSED": "A closure is already planned in this period.",
+    "INVALID_PERIOD": "The end date is before the start date or in the past.",
+    "fields": {
+      "name": "Enter a name",
+      "email": "Enter a valid email address, such as name@example.com",
+      "phone": "Enter a valid number, such as +31 6 12 34 56 78",
+      "code": "Enter the full code",
+      "reason": "Enter a reason",
+      "licensePlate": "No more than 16 characters"
+    }
+  },
+  "users": {
+    "title": "Users and permissions",
+    "subtitle": "Only an owner can change this.",
+    "invite": "Invite user",
+    "role": "Role",
+    "roles": {
+      "OWNER": "Owner",
+      "ADMIN": "Administrator"
+    },
+    "lastLogin": "Last signed in",
+    "twoStep": "Two steps",
+    "access": "Access",
+    "statuses": {
+      "ACTIVE": "Active",
+      "DISABLED": "Closed"
+    },
+    "search": "Name or email address",
+    "rights": "What can each role do?",
+    "right": "Permission",
+    "rightList": {
+      "confirm": "Confirm rides",
+      "minimum": "Price below the minimum",
+      "fares": "Publish fares",
+      "users": "Manage users"
+    },
+    "invitations": "Open invitations",
+    "validUntil": "Valid until",
+    "expired": "Expired",
+    "renew": "Send again",
+    "revoke": "Withdraw",
+    "renewed": "New invitation sent. The old link no longer works.",
+    "revoked": "Invitation withdrawn",
+    "inviteText": "The invitation is valid for 72 hours. The user then sets up two-step sign-in.",
+    "ownerHint": "Can do everything, including managing users and fares",
+    "adminHint": "Works with customers, rides, cars and drivers",
+    "emailLanguage": "Invitation language",
+    "sendInvite": "Send invitation",
+    "invited": "Invitation sent to {email}",
+    "changeAccess": "Role and access",
+    "reason": "Reason",
+    "reasonHint": "Optional, shown in the log",
+    "signOutHint": "After a change this person has to sign in again.",
+    "closeTitle": "Close access for {name}?",
+    "closeText": "This person is signed out immediately. The history is kept.",
+    "closeAction": "Close access"
+  },
+  "forbidden": {
+    "title": "You do not have permission for this",
+    "text": "Ask an owner to change this.",
+    "back": "Back to settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Everything you can adjust yourself.",
+    "usersText": "Who can do what",
+    "security": "Security",
+    "securityText": "Two-step sign-in and devices",
+    "log": "Change log",
+    "logText": "Who changed what",
+    "preferences": "Language and appearance",
+    "preferencesText": "Only for your own screen"
+  },
+  "security": {
+    "subtitle": "For your own account.",
+    "twoStep": "Two-step sign-in",
+    "required": "Required for administrators.",
+    "devices": "Signed-in devices",
+    "computer": "Computer",
+    "phone": "Phone",
+    "unknown": "unknown browser",
+    "current": "This device, active now",
+    "signOutOthers": "Sign out other devices",
+    "signedOut": "Other devices are signed out"
+  },
+  "customers": {
+    "subtitle": "Search by name, phone or email.",
+    "add": "Add customer",
+    "search": "Name, phone or email",
+    "rides": "Rides",
+    "lastRide": "Last ride",
+    "since": "Customer since {year}.",
+    "details": "Details",
+    "phone": "Phone",
+    "email": "Email",
+    "language": "Language",
+    "company": "Company",
+    "call": "Call",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "note": "Internal note",
+    "noteHint": "The customer does not see this",
+    "editNote": "Edit note",
+    "noNote": "No note yet.",
+    "noRides": "This customer has no rides yet.",
+    "empty": "No customers yet",
+    "emptyText": "Add the first customer.",
+    "saved": "Customer saved"
+  },
+  "vehicles": {
+    "title": "Cars",
+    "subtitle": "Start with one car. You can add more later.",
+    "add": "Add car",
+    "car": "Car",
+    "name": "Car name",
+    "plate": "Number plate",
+    "seats": "Seats",
+    "seatsHint": "Passenger seats, without the driver",
+    "status": "Status",
+    "statuses": {
+      "ACTIVE": "In use",
+      "MAINTENANCE": "In maintenance",
+      "OUT_OF_SERVICE": "Out of service"
+    },
+    "statusNote": "Note",
+    "maintenance": "Plan maintenance",
+    "maintenanceText": "You see the rides in that period first. They do not disappear by themselves.",
+    "takeOut": "Take car out of service",
+    "saved": "Car saved"
+  },
+  "drivers": {
+    "subtitle": "Who drives the rides.",
+    "add": "Add driver",
+    "ridesToday": "Rides today",
+    "active": "Available for rides",
+    "activeHint": "Off means you can no longer schedule this driver.",
+    "noAccount": "A driver does not get access to this admin area.",
+    "leave": "Plan absence",
+    "takeOut": "Mark driver as absent",
+    "saved": "Driver saved",
+    "addAnyway": "Add anyway",
+    "duplicate": "Looks like: {names}. Check whether this is the same person."
+  },
+  "resources": {
+    "now": "Now",
+    "state": {
+      "free": "Free",
+      "busy": "Busy",
+      "closed": "Not available",
+      "inactive": "Out of service"
+    },
+    "driverFree": "Available",
+    "closures": "Planned closures",
+    "noClosures": "Nothing is planned.",
+    "reopen": "Cancel closure",
+    "reopened": "Available again in this period",
+    "closeTitle": "Take {name} out of service",
+    "absentTitle": "Mark {name} as absent",
+    "closeText": "Choose the first and last day. Both days are included.",
+    "from": "First day",
+    "to": "Last day",
+    "reason": "Reason",
+    "reasonHint": "For example maintenance or holiday",
+    "close": "Take out of service",
+    "absent": "Mark as absent",
+    "closed": "Period is closed",
+    "affected": "{count, plural, one {# ride is still planned} other {# rides are still planned}}",
+    "affectedCar": "Choose another car or agree a new time with the customer. Nothing was changed.",
+    "affectedDriver": "Choose another driver or agree a new time with the customer. Nothing was changed."
+  },
+  "audit": {
+    "subtitle": "Changes from the last 30 days.",
+    "search": "Name or item",
+    "groups": {
+      "all": "All actions",
+      "rights": "Permissions",
+      "resources": "Cars and drivers",
+      "customers": "Customers"
+    },
+    "time": "Time",
+    "who": "Who",
+    "what": "What",
+    "was": "Was",
+    "becomes": "Now",
+    "empty": "Nothing was changed in this period.",
+    "actions": {
+      "user": {
+        "disabled": "Access closed",
+        "enabled": "Access opened",
+        "role_changed": "Role changed"
+      },
+      "invitation": {
+        "created": "Invitation sent",
+        "revoked": "Invitation withdrawn",
+        "accepted": "Invitation accepted"
+      },
+      "driver": {
+        "created": "Driver added",
+        "updated": "Driver changed"
+      },
+      "vehicle": {
+        "created": "Car added",
+        "updated": "Car changed"
+      },
+      "block": {
+        "created": "Period closed",
+        "released": "Closure cancelled"
+      },
+      "customer": {
+        "created": "Customer added",
+        "updated": "Customer changed"
+      }
+    },
+    "fields": {
+      "name": "name",
+      "email": "email",
+      "phone": "phone",
+      "companyName": "company",
+      "locale": "language",
+      "internalNote": "note"
+    },
+    "seats": "{count} seats"
+  },
+  "mail": {
+    "login": {
+      "subject": "Your EasyGo Vervoer sign-in link",
+      "heading": "Sign in to EasyGo Vervoer",
+      "text": "Use the button to sign in. The link works once and is valid for 15 minutes.",
+      "button": "Sign in",
+      "note": "Did you not request this? Then you do not need to do anything."
+    },
+    "invitation": {
+      "subject": "You are invited to EasyGo Vervoer",
+      "heading": "You are invited",
+      "text": "You will get access to the admin area as {role}. After accepting you set up two-step sign-in.",
+      "button": "Accept invitation",
+      "note": "The invitation is valid until {until} and works once."
+    }
   }
 }

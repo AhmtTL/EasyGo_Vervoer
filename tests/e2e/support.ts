@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 export const themes = ["light", "dark"] as const;
@@ -15,4 +16,47 @@ export function collectErrors(page: Page) {
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   return errors;
+}
+
+/** Verilen genişliklerde yatay taşma ve küçük dokunma alanı, 390 ve 1440'ta ayrıca axe denetimi. */
+export async function inspect(page: Page, widths: number[]) {
+  const problems: unknown[] = [];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    // Boyut değişiminden hemen sonra eski yerleşim ölçülebilir; yerleşince de süren taşma gerçektir.
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth, undefined, { timeout: 1_000 }).catch(() => undefined);
+    const found = await page.evaluate(() => {
+      const limit = document.documentElement.clientWidth;
+      const name = (node: Element) => `${node.tagName} ${node.getAttribute("aria-label") ?? node.textContent?.slice(0, 40)}`;
+      const overflow = document.documentElement.scrollWidth > limit ? [...document.querySelectorAll("main *, header *, footer *")].filter((node) => node.getBoundingClientRect().right > limit + 1).slice(0, 5).map(name) : [];
+      const small = [...document.querySelectorAll("button, a, [role=combobox]")]
+        .filter((node) => !node.closest(".eg-calendar") && !node.classList.contains("sr-only"))
+        .filter((node) => {
+          const { width: w, height: h } = node.getBoundingClientRect();
+          return w > 0 && (h < 43.5 || (w < 43.5 && !node.closest("nav, [role=grid]")));
+        })
+        .map(name);
+      return { overflow, small, scroll: document.documentElement.scrollWidth - limit };
+    });
+    if (found.scroll > 0 || found.small.length) problems.push({ width, ...found });
+    if (width === 390 || width === 1440) {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      problems.push(...violations.map((item) => ({ width, axe: item.id, nodes: item.nodes.slice(0, 4).map((node) => `${node.target.join(" ")} :: ${node.any[0]?.message ?? node.failureSummary}`) })));
+    }
+  }
+  return problems;
+}
+
+/** Mailpit'te alıcıya giden son iletideki bağlantı. */
+export async function mailLink(page: Page, to: string): Promise<string> {
+  const api = "http://127.0.0.1:47825/api/v1";
+  for (let i = 0; i < 60; i++) {
+    const { messages } = (await (await page.request.get(`${api}/search?query=${encodeURIComponent(`to:${to}`)}`)).json()) as { messages: { ID: string }[] };
+    if (messages[0]) {
+      const { Text } = (await (await page.request.get(`${api}/message/${messages[0].ID}`)).json()) as { Text: string };
+      return Text.match(/https?:\S+/)![0];
+    }
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`${to} için ileti gelmedi`);
 }

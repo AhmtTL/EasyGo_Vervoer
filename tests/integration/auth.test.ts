@@ -1,47 +1,89 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { createAuth } from "@/server/auth";
-import { createTestDatabase, recordingMailer, type TestDatabase } from "./support.ts";
+import * as link from "@/app/api/v1/auth/link/route";
+import * as setup from "@/app/api/v1/auth/setup/route";
+import * as signOut from "@/app/api/v1/auth/sign-out/route";
+import * as twoFactor from "@/app/api/v1/auth/two-factor/route";
+import * as verify from "@/app/api/v1/auth/verify/route";
+import * as customers from "@/app/api/v1/admin/customers/route";
+import { totp } from "../fixtures.ts";
+import { newClient, openPanel, type Panel } from "./panel.ts";
 
-let test: TestDatabase;
-const mailer = recordingMailer();
-const base = "http://localhost:47300";
-const post = (email: string) =>
-  new Request(`${base}/api/auth/sign-in/magic-link`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin: base },
-    body: JSON.stringify({ email }),
-  });
-
+let panel: Panel;
 beforeAll(async () => {
-  test = await createTestDatabase();
+  panel = await openPanel();
 });
-afterAll(() => test?.drop());
+afterAll(() => panel?.test.drop());
 
-it("Better Auth tek migration'daki tablolarla çalışır, kayıt açmaz ve kapalı hesabı almaz", async () => {
-  const { db } = test;
-  const auth = createAuth({ db, mailer, baseURL: base, secret: "test-secret-test-secret-test-secret-1" });
-  const user = await db.user.create({ data: { name: "Test", email: "owner@example.test", role: "OWNER" } });
+it("bilinmeyen, müşteri ve kapalı hesap aynı yanıtı alır; ileti ve kayıt oluşmaz", async () => {
+  const { db, call, mailer, tokenFor } = panel;
+  await db.user.create({ data: { name: "Klant", email: "klant@example.test" } });
+  await db.user.create({ data: { name: "Dicht", email: "dicht@example.test", role: "ADMIN", status: "DISABLED", disabledAt: new Date() } });
+  for (const email of ["onbekend@example.test", "klant@example.test", "dicht@example.test"]) {
+    const response = await call(link.POST, "POST", { as: newClient(), body: { email } });
+    expect([response.status, response.body]).toEqual([202, { status: "sent" }]);
+    expect(await tokenFor(email)).toBeUndefined();
+  }
+  expect(mailer.sent).toHaveLength(0);
+  expect(await db.user.count()).toBe(2);
+});
+
+it("e-posta bağlantısı tek başına panele sokmaz; TOTP veya tek kullanımlık kurtarma kodu gerekir", async () => {
+  const { db, call, tokenFor, staff } = panel;
+  const owner = await staff("OWNER", "Anna");
+  expect((await call(customers.GET, "GET", { as: owner.client })).status).toBe(200);
+
   const open = async () => {
-    expect((await auth.handler(post(user.email))).status).toBe(200);
-    const url = mailer.sent.at(-1)!.text.match(/https?:\S+/)![0];
-    return auth.handler(new Request(url));
+    const client = newClient();
+    await call(link.POST, "POST", { as: client, body: { email: owner.email } });
+    const token = await tokenFor(owner.email);
+    const first = await call<{ next: string }>(verify.POST, "POST", { as: client, body: { token } });
+    expect([first.status, first.body]).toEqual([200, { next: "two-factor" }]);
+    // Bağlantı bir kez çalışır.
+    expect((await call(verify.POST, "POST", { as: newClient(), body: { token } })).body.error?.code).toBe("LINK_INVALID");
+    expect((await call(customers.GET, "GET", { as: client })).status).toBe(401);
+    expect((await call(setup.POST, "POST", { as: client })).status).toBe(401);
+    return client;
   };
 
-  const response = await open();
-  const cookie = response.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
-  const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
-  expect(session?.user).toMatchObject({ id: user.id, role: "OWNER", twoFactorEnabled: false });
-  const verifications = await db.verification.findMany();
-  for (const { identifier } of verifications) expect(mailer.sent[0]!.text).not.toContain(identifier);
+  const sessions = () => db.session.count({ where: { userId: owner.id } });
+  const before = await sessions();
+  const client = await open();
+  expect(await sessions()).toBe(before);
+  const good = totp(owner.secret);
+  const wrong = String((Number(good) + 1) % 1_000_000).padStart(6, "0");
+  expect((await call(twoFactor.POST, "POST", { as: client, body: { code: wrong } })).body.error?.code).toBe("CODE_INVALID");
+  const done = await call(twoFactor.POST, "POST", { as: client, body: { code: totp(owner.secret) } });
+  // Oturum anahtarı gövdede dönmez.
+  expect([done.status, done.body]).toEqual([200, { next: "admin" }]);
+  expect(done.headers.get("cache-control")).toBe("no-store");
+  expect((await call(customers.GET, "GET", { as: client })).status).toBe(200);
 
-  // Bilinmeyen e-posta kullanıcı üretmez.
-  await auth.handler(post("onbekend@example.test"));
-  const unknown = mailer.sent.at(-1)!;
-  if (unknown.to === "onbekend@example.test") await auth.handler(new Request(unknown.text.match(/https?:\S+/)![0]));
-  expect(await db.user.count()).toBe(1);
+  const code = owner.backupCodes[0]!;
+  expect((await call(twoFactor.POST, "POST", { as: await open(), body: { code, backup: true } })).status).toBe(200);
+  expect((await call(twoFactor.POST, "POST", { as: await open(), body: { code, backup: true } })).body.error?.code).toBe("CODE_INVALID");
 
-  await db.session.deleteMany();
-  await db.user.update({ where: { id: user.id }, data: { status: "DISABLED", disabledAt: new Date() } });
-  await open();
-  expect(await db.session.count()).toBe(0);
+  const copy = { ...client, cookies: new Map(client.cookies) };
+  expect((await call(signOut.POST, "POST", { as: client })).status).toBe(200);
+  expect((await call(customers.GET, "GET", { as: copy })).status).toBe(401);
+});
+
+it("bağlantı kuyrukta şifreli bekler ve gönderimden sonra silinir; istek sayısı sınırlıdır", async () => {
+  const { db, call, tokenFor } = panel;
+  const email = "bram@example.test";
+  await db.user.create({ data: { name: "Bram", email, role: "ADMIN", emailVerified: true } });
+  await call(link.POST, "POST", { as: newClient(), body: { email } });
+  const event = await db.outboxEvent.findFirstOrThrow({ where: { type: "auth.login_link", status: "PENDING" } });
+  expect(event.sealedPayload).not.toBeNull();
+  const token = await tokenFor(email);
+  expect(token).toBeTruthy();
+  expect(Buffer.from(event.sealedPayload!).toString("latin1")).not.toContain(token);
+  expect((await db.outboxEvent.findUniqueOrThrow({ where: { id: event.id } })).sealedPayload).toBeNull();
+  const statuses: number[] = [];
+  for (let i = 0; i < 5; i++) statuses.push((await call(link.POST, "POST", { as: newClient(), body: { email } })).status);
+  expect(statuses).toEqual([202, 202, 202, 202, 429]);
+});
+
+it("başka siteden gelen yazma isteğini reddeder", async () => {
+  const response = await panel.call(link.POST, "POST", { origin: "https://evil.example", body: { email: "anna@example.test" } });
+  expect([response.status, response.body.error?.code]).toEqual([403, "BAD_ORIGIN"]);
 });

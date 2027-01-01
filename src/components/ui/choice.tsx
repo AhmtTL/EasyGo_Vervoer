@@ -107,9 +107,11 @@ interface SwitchProps {
   onChange: (checked: boolean) => void;
   disabled?: boolean;
   saving?: boolean;
+  /** Görünür ama değiştirilemez: zorunlu ayar. */
+  readOnly?: boolean;
 }
 
-export function Switch({ label, checked, onChange, disabled, saving }: SwitchProps) {
+export function Switch({ label, checked, onChange, disabled, saving, readOnly }: SwitchProps) {
   const t = useTranslations("forms");
   return (
     <label className={cx("flex min-h-11 items-center gap-3", disabled && "text-on-disabled")}>
@@ -124,7 +126,8 @@ export function Switch({ label, checked, onChange, disabled, saving }: SwitchPro
           checked={checked}
           disabled={disabled}
           aria-busy={saving || undefined}
-          onChange={(event) => !saving && onChange(event.target.checked)}
+          aria-readonly={readOnly || undefined}
+          onChange={(event) => !saving && !readOnly && onChange(event.target.checked)}
           className="peer h-8 w-13 cursor-pointer appearance-none rounded-pill bg-outline transition-colors checked:bg-primary hover:bg-muted checked:hover:bg-primary-hover disabled:cursor-default disabled:bg-disabled"
         />
         <span aria-hidden className="pointer-events-none absolute top-1 left-1 flex size-6 items-center justify-center rounded-pill bg-surface text-primary transition-transform peer-checked:translate-x-5">
