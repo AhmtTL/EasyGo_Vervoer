@@ -5,6 +5,9 @@ node_modules
 .next
 dist
 coverage
+test-results
+playwright-report
+visual-report
 storage
 backups
 docs
