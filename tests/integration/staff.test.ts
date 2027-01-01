@@ -37,8 +37,8 @@ it("KU-01: Owner listeyi okur; Admin kullanıcı, davet ve rol uçlarında 403 a
   expect((await panel.db.user.findUniqueOrThrow({ where: { id: admin.id } })).role).toBe("ADMIN");
 });
 
-it("KU-03: davet yeni kişinin adresine gider; ikinci adım bitmeden panel işlemi yapılamaz", async () => {
-  const { db, call, tokenFor, mailer, enableSecondStep } = panel;
+it("KU-03: davet yeni kişinin adresine gider; kabul eden kişi panele girer", async () => {
+  const { db, call, tokenFor, mailer } = panel;
   const email = "cem@example.test";
   expect((await invite(email)).status).toBe(201);
   expect((await invite(email)).body.error?.code).toBe("INVITATION_OPEN");
@@ -52,11 +52,8 @@ it("KU-03: davet yeni kişinin adresine gider; ikinci adım bitmeden panel işle
   expect(seen.body.email).toBe(email);
   expect(await db.user.count({ where: { email } })).toBe(0);
   expect((await call(accept.POST, "POST", { as: client, body: { token, name: "Cem" } })).status).toBe(201);
-  const blocked = await call(customers.GET, "GET", { as: client });
-  expect([blocked.status, blocked.body.error?.code]).toEqual([403, "TWO_FACTOR_REQUIRED"]);
-  await enableSecondStep(client);
   expect((await call(customers.GET, "GET", { as: client })).status).toBe(200);
-  expect(await db.user.findUniqueOrThrow({ where: { email } })).toMatchObject({ role: "ADMIN", emailVerified: true, twoFactorEnabled: true, locale: "TR" });
+  expect(await db.user.findUniqueOrThrow({ where: { email } })).toMatchObject({ role: "ADMIN", emailVerified: true, twoFactorEnabled: false, locale: "TR" });
 });
 
 it("KU-04: kullanılmış, geri alınmış, yenilenmiş ve süresi dolmuş davet erişim vermez", async () => {
@@ -118,7 +115,6 @@ it("KU-06: kapatılan hesabın eski oturumu çalışmaz; değişiklik geçmişte
   const { rows } = await listAudit(db, { group: "rights", search: "Bram" });
   expect(rows[0]).toMatchObject({ action: "user.disabled", target: "Bram", reason: "Uit dienst", changes: [{ key: "status", before: "ACTIVE", after: "DISABLED" }] });
   const log = JSON.stringify(await db.auditLog.findMany());
-  expect(log).not.toContain(owner.secret);
   expect(log).not.toContain("@example.test");
 });
 

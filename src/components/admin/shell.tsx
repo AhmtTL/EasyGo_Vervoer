@@ -1,6 +1,6 @@
 "use client";
 
-import { CarFront, IdCard, LogOut, Settings, UserRound, Users } from "lucide-react";
+import { CarFront, EuroIcon, IdCard, LogOut, Settings, UserRound, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -20,9 +20,13 @@ export function AdminShell({ name, email, children }: { name: string; email: str
     { href: "/admin/customers", label: t("admin.customers"), icon: Users },
     { href: "/admin/vehicles", label: t("admin.vehicles"), icon: CarFront },
     { href: "/admin/drivers", label: t("admin.drivers"), icon: IdCard },
+    { href: "/admin/fares", label: t("admin.fares"), icon: EuroIcon },
     { href: "/admin/settings", label: t("admin.settings"), icon: Settings },
   ];
   const current = items.find((item) => path === item.href || path.startsWith(`${item.href}/`))?.href ?? "";
+  // Alt çubukta yer dar; tarifelere telefonda Ayarlar üzerinden gidilir.
+  const mobile = items.filter((item) => item.href !== "/admin/fares");
+  const mobileCurrent = current === "/admin/fares" ? "/admin/settings" : current;
   const signOut = async () => {
     if (await submit({ method: "POST", path: "/auth/sign-out" })) go({ next: "login" });
     else toast({ kind: "error", message: t("errors.UNEXPECTED") });
@@ -59,7 +63,7 @@ export function AdminShell({ name, email, children }: { name: string; email: str
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
       <div className="fixed inset-x-0 bottom-0 z-30 md:hidden">
-        <BottomNav label={t("admin.navigation")} items={items} current={current} />
+        <BottomNav label={t("admin.navigation")} items={mobile} current={mobileCurrent} />
       </div>
     </div>
   );

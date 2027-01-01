@@ -1,7 +1,7 @@
 import { Monitor, Smartphone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/admin/page-header";
-import { DeviceTime, SignOutOthers, TwoStepStatus } from "@/components/admin/security";
+import { DeviceTime, SignOutOthers, TwoStep } from "@/components/admin/security";
 import { titled } from "@/components/admin/server";
 import { Card } from "@/components/ui/surface";
 import { requireStaff } from "@/server/auth/staff";
@@ -20,8 +20,7 @@ export default async function SecurityPage() {
       <PageHeader title={settings("security")} subtitle={t("subtitle")} back={{ href: "/admin/settings", label: settings("title") }} />
       <div className="grid gap-5">
         <Card>
-          <TwoStepStatus />
-          <p className="text-muted">{t("required")}</p>
+          <TwoStep enabled={staff.twoFactorEnabled} />
         </Card>
         <Card>
           <h2 className="mb-3 text-section">{t("devices")}</h2>

@@ -8,7 +8,7 @@ export interface Actor {
 
 interface AuditEntry {
   action: string;
-  targetType: "user" | "invitation" | "driver" | "vehicle" | "block" | "customer";
+  targetType: "user" | "invitation" | "driver" | "vehicle" | "block" | "customer" | "pricing" | "policy" | "costs" | "operation" | "area" | "place";
   targetId: string;
   before?: Prisma.InputJsonObject;
   after?: Prisma.InputJsonObject;
@@ -16,5 +16,5 @@ interface AuditEntry {
 }
 
 /** İş kararıyla aynı işlemde yazılır. Anahtar, TOTP sırrı ve müşteri iletişim değeri yazılmaz. */
-export const audit = (tx: Prisma.TransactionClient, actor: Actor, entry: AuditEntry) =>
+export const audit = (tx: Pick<Prisma.TransactionClient, "auditLog">, actor: Actor, entry: AuditEntry) =>
   tx.auditLog.create({ data: { ...entry, actorId: actor.id, actorLabel: actor.label, requestId: actor.requestId } });

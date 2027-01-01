@@ -85,3 +85,6 @@ export function parseMoney(input: string, locale: Locale): number | undefined {
   if (!Number.isSafeInteger(cents)) return undefined;
   return match[1] && cents ? -cents : cents;
 }
+
+/** Form alanının başlangıç metni; parseMoney ile aynı yazımı kullanır. null boş alandır. */
+export const moneyInput = (cents: number | null, locale: Locale): string => (cents === null ? "" : (cents / 100).toFixed(2).replace(".", locale === "en" ? "." : ","));

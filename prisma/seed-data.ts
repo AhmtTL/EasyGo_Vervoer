@@ -29,7 +29,7 @@ const STEPS: Step[] = [
   [
     "001-service-areas",
     async (tx) => {
-      // Yerleşim kodları doğrulanmış adres kaynağından S03/S04'te eklenir; uydurma kod yazılmaz.
+      // Yerleşim kodları 008 adımında eklenir.
       await tx.serviceArea.createMany({
         data: AREAS.map((name) => ({
           code: name.toLowerCase(),
@@ -170,6 +170,18 @@ const STEPS: Step[] = [
           { key: "quote_request", nextValue: 1 },
         ],
       });
+    },
+  ],
+  [
+    "008-area-settlements",
+    async (tx) => {
+      // BAG yerleşim kodları, PDOK Locatieserver'dan okundu (2027-01-01). Yalnız aynı adlı yerleşim; çevresi ayrıca eklenir.
+      const codes = { baarn: "1092", eemnes: "1037", soest: "1013", bilthoven: "2935", hilversum: "1036", utrecht: "3295", amsterdam: "3594", amersfoort: "1664", leusden: "2638", schiphol: "1618" };
+      for (const [code, settlementCode] of Object.entries(codes)) {
+        const area = await tx.serviceArea.findUniqueOrThrow({ where: { code }, include: { settlements: true } });
+        if (area.settlements.length) continue;
+        await tx.serviceAreaSettlement.create({ data: { serviceAreaId: area.id, source: "BAG", settlementCode, name: area.name } });
+      }
     },
   ],
 ];

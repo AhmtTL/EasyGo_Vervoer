@@ -1,4 +1,4 @@
-import { History, Languages, ShieldCheck, UsersRound } from "lucide-react";
+import { Ban, EuroIcon, History, Languages, MapPinned, ShieldCheck, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/admin/page-header";
@@ -11,6 +11,9 @@ export default async function SettingsPage() {
   await requireStaff();
   const t = await getTranslations();
   const cards = [
+    { href: "/admin/fares", icon: EuroIcon, title: t("settings.fares"), text: t("settings.faresText") },
+    { href: "/admin/settings/cancellation", icon: Ban, title: t("settings.cancellation"), text: t("settings.cancellationText") },
+    { href: "/admin/settings/areas", icon: MapPinned, title: t("settings.region"), text: t("settings.regionText") },
     { href: "/admin/settings/users", icon: UsersRound, title: t("users.title"), text: t("settings.usersText") },
     { href: "/admin/settings/security", icon: ShieldCheck, title: t("settings.security"), text: t("settings.securityText") },
     { href: "/admin/settings/log", icon: History, title: t("settings.log"), text: t("settings.logText") },

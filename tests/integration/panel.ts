@@ -80,14 +80,14 @@ export async function openPanel() {
     return started.body;
   }
 
-  /** Kullanıcıyı açar ve gerçek akışla (bağlantı + TOTP) içeri alır. */
+  /** Kullanıcıyı açar ve e-posta bağlantısıyla içeri alır. */
   async function staff(role: "OWNER" | "ADMIN", name: string) {
     const email = `${name.toLowerCase()}@example.test`;
     const user = await db.user.create({ data: { name, email, role, emailVerified: true } });
     const client = newClient();
     await call(link.POST, "POST", { as: client, body: { email } });
     await call(verify.POST, "POST", { as: client, body: { token: await tokenFor(email) } });
-    return { id: user.id, email, client, ...(await enableSecondStep(client)) };
+    return { id: user.id, email, client };
   }
 
   return { test, db, mailer, call, tokenFor, staff, enableSecondStep };

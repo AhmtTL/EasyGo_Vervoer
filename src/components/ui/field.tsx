@@ -73,7 +73,7 @@ export function TextField({ label, hint, error, valid, icon: Icon, prefix, suffi
           type={password && visible ? "text" : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={field.messageId}
-          className="min-w-0 flex-1 self-stretch bg-transparent outline-none placeholder:text-muted disabled:placeholder:text-on-disabled"
+          className="w-full min-w-0 flex-1 self-stretch bg-transparent outline-none placeholder:text-muted disabled:placeholder:text-on-disabled"
         />
         {suffix && <span className="shrink-0 text-label font-semibold text-muted">{suffix}</span>}
         {password && (

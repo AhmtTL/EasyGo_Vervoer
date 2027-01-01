@@ -2,7 +2,7 @@
 
 Baarn ve Utrecht merkezli, önceden rezervasyonla çalışan taksi işletmesi için web sitesi, rezervasyon ve yönetim uygulaması. Arayüz dilleri Hollandaca (varsayılan), İngilizce ve Türkçe.
 
-**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler) ve S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları) tamamlandı. Yönetim paneli <http://localhost:47300/admin> adresindedir. `/` hâlâ geçici bir başlangıç sayfasıdır; genel site S04 ile gelir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
+**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları) ve S03 (fiyat motoru, tarife, iptal ve bölge ayarları) tamamlandı. Yönetim paneli <http://localhost:47300/admin> adresindedir. `/` hâlâ geçici bir başlangıç sayfasıdır; genel site S04 ile gelir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
 
 Yerel kurulum dış servise bağlanmaz, gerçek mesaj göndermez ve ödeme almaz.
 
@@ -41,8 +41,8 @@ npm run owner:invite -- ad@voorbeeld.nl
 ```
 
 1. Worker çalışırken davet <http://localhost:47825> adresine düşer.
-2. Bağlantıyı açıp adı yazın, sonra QR kodunu bir kimlik doğrulama uygulamasıyla tarayın.
-3. Gösterilen kurtarma kodlarını saklayın; yalnız bir kez görünürler.
+2. Bağlantıyı açıp adı yazın; panel açılır.
+3. İsterseniz **Instellingen → Beveiliging** ekranından iki adımlı girişi açın. Zorunlu değildir. Açarsanız kurtarma kodlarını saklayın; yalnız bir kez görünürler.
 
 Komut, etkin bir Owner varken çalışmaz. Sonraki kişileri Owner, **Instellingen → Gebruikers en rechten** ekranından davet eder. Aynı adrese yeniden çalıştırılırsa eski davet geçersiz olur ve yenisi gider.
 
@@ -89,11 +89,19 @@ Aynı komut `visual-report/index.html` raporunu üretir. Rapor, uygulamadaki ör
 
 ## Kimlik ve yetki
 
-- **Giriş:** E-posta bağlantısı (15 dakika, tek kullanım) ve ardından TOTP kodu. İkinci adım kurulmadan panel açılmaz. Better Auth bu adımı bağlantıyla girişte kendiliğinden uygulamaz; [auth.ts](src/server/auth/auth.ts) içinde bağlanmıştır ve testlidir.
+- **Giriş:** E-posta bağlantısı (15 dakika, tek kullanım). İki adımlı giriş (TOTP) her ortamda varsayılan kapalıdır; kullanıcı kendi hesabında açar, kod veya kurtarma koduyla kapatır. Açıksa bağlantıdan sonra kod da istenir. Better Auth bu adımı bağlantıyla girişte kendiliğinden uygulamaz; [auth.ts](src/server/auth/auth.ts) içinde bağlanmıştır ve testlidir.
 - **Bağlantılar:** E-posta kuyruğunda şifreli bekler, gönderilince silinir. Anahtar adresin `#` bölümündedir ve yalnız düğmeyle tüketilir.
-- **Roller:** Owner her şeyi, Admin müşteri, araç ve şoför kayıtlarını yönetir. Şoför kaydı giriş hesabı açmaz. Yetki her API isteğinde veritabanından okunur.
+- **Roller:** Owner her şeyi, Admin müşteri, araç, şoför, tarife taslağı ve bölgeleri yönetir; tarife ve iptal kurallarını yalnız Owner yayımlar. Şoför kaydı giriş hesabı açmaz. Yetki her API isteğinde veritabanından okunur.
 - **API:** `/api/v1`. Yazmalar kendi kaynağımızdan gelmeli ve `Idempotency-Key` taşımalıdır; güncellemeler `If-Match` ile sürüm bildirir. Ortak katman [api.ts](src/server/api.ts) içindedir.
 - **Kapatma kuralı:** Bağlı işi olan araç veya şoför kapatılamaz; işler listelenir, hiçbiri kendiliğinden iptal edilmez.
+
+## Tarife ve iptal kuralları
+
+- **Hesap:** [pricing.ts](src/domain/pricing.ts), [cancellation.ts](src/domain/cancellation.ts) ve [costs.ts](src/domain/costs.ts) saf fonksiyonlardır. Tutarlar sent ve KDV dahildir; fiyat yalnız sunucuda hesaplanır.
+- **Sürümler:** Değişiklik taslakta kalır, yayınla geçerli olur. Yayımlanmış sürüm değişmez. Tarife alış tarihine göre seçilir ve ileri tarihli yayımlanabilir; iptal kuralları yayın anında başlar.
+- **Sabit rotalar:** Nokta, adıyla değil BAG yerleşim koduyla bölgeye bağlanır. Boş fiyat normal tarife demektir.
+- **Maliyet:** Kilometre veya saat maliyeti boşsa sonuç "bilinmiyor" görünür, sıfır sayılmaz.
+- **Popüler yerler:** Konumu girilmeyen yer müşteriye açılamaz.
 
 ## Yedek ve geri yükleme
 
@@ -129,7 +137,7 @@ Değişkenlerin tamamı [.env.example](.env.example) içindedir. `APP_ENV=produc
 | `src/components/admin` | Yönetim paneli ekranlarının parçaları |
 | `src/components/patterns` | Adres, tarih, takvim, yolculuk ve navigasyon desenleri |
 | `src/i18n`, `src/messages`, `src/styles` | Dil, biçimler, sözlükler ve tema |
-| `src/domain` | Saf iş kuralları: Amsterdam saati (diğerleri S03 ile gelir) |
+| `src/domain` | Saf iş kuralları: fiyat, iptal, maliyet, tatiller ve Amsterdam saati |
 | `src/server` | Ortam, veritabanı, kimlik, kuyruk ve kullanım senaryoları |
 | `src/integrations` | E-posta ve özel belge deposu adaptörleri |
 | `src/worker` | Arka plan süreci |

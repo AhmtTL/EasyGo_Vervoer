@@ -36,12 +36,10 @@ export async function findStaff(auth: Auth, requestHeaders: Headers): Promise<St
   };
 }
 
-export type Access = "pending" | "staff" | "owner";
+export type Access = "staff" | "owner";
 
-/** pending: ikinci adımı henüz kurulmamış oturum; yalnız kurulum ve çıkış yapabilir. */
 export function authorize(staff: Staff | undefined, access: Access): Staff {
   if (!staff) throw new ApiError(401, "SIGN_IN_REQUIRED");
-  if (access !== "pending" && !staff.twoFactorEnabled) throw new ApiError(403, "TWO_FACTOR_REQUIRED");
   if (access === "owner" && staff.role !== "OWNER") throw new ApiError(403, "FORBIDDEN");
   return staff;
 }
@@ -50,10 +48,9 @@ export const actorOf = (staff: Staff, requestId?: string): Actor => ({ id: staff
 
 export const currentStaff = cache(async () => findStaff(getAuth(), await headers()));
 
-/** Sayfalar için: eksik adımda ilgili ekrana yönlendirir. Her sayfa kendisi çağırır, yerleşime güvenilmez. */
+/** Sayfalar için: oturum yoksa girişe yönlendirir. Her sayfa kendisi çağırır, yerleşime güvenilmez. */
 export async function requireStaff(): Promise<Staff> {
   const staff = await currentStaff();
   if (!staff) redirect("/admin/login");
-  if (!staff.twoFactorEnabled) redirect("/admin/setup");
   return staff;
 }

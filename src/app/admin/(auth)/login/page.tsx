@@ -6,7 +6,6 @@ import { currentStaff } from "@/server/auth/staff";
 export const generateMetadata = titled("auth.login.title");
 
 export default async function LoginPage() {
-  const staff = await currentStaff();
-  if (staff) redirect(staff.twoFactorEnabled ? "/admin" : "/admin/setup");
+  if (await currentStaff()) redirect("/admin");
   return <LoginForm />;
 }
