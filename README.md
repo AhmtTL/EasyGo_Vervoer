@@ -2,7 +2,7 @@
 
 Baarn ve Utrecht merkezli, önceden rezervasyonla çalışan taksi işletmesi için web sitesi, rezervasyon ve yönetim uygulaması. Arayüz dilleri Hollandaca (varsayılan), İngilizce ve Türkçe.
 
-**Durum:** S00 tamamlandı (yerel ortam ve bütün veri modeli). Kullanıcı arayüzü S01 ile başlar; şu an `/` yalnız geçici bir sayfadır.
+**Durum:** S00 (yerel ortam ve bütün veri modeli) ve S01 (tema, üç dil, ortak bileşenler) tamamlandı. `/` hâlâ geçici bir başlangıç sayfasıdır; bileşenler <http://localhost:47300/design-system> adresinde görülür. Gerçek ekranlar sonraki sprintlerde gelir.
 
 Yerel kurulum dış servise bağlanmaz, gerçek mesaj göndermez ve ödeme almaz.
 
@@ -40,6 +40,7 @@ Hepsi yalnız `127.0.0.1` üzerinde açılır. Aralık, bilgisayardaki diğer pr
 |---|---|
 | 47300 | Web. Durum: `/api/health/live`, `/api/health/ready` |
 | 47301 | Worker durum ucu: `/health` |
+| 47302 | Yalnız tarayıcı testleri sırasında açılan web |
 | 47432 | PostgreSQL |
 | 47433 | Test PostgreSQL'i (bellekte, kalıcı değil) |
 | 47025 / 47825 | Mailpit SMTP / arayüz |
@@ -55,9 +56,22 @@ npm run test:unit
 npm run test:services      # test PostgreSQL'i ve Mailpit
 npm run test:integration   # gerçek PostgreSQL
 npm run build
+npx playwright install chromium   # yalnız ilk kurulumda
+npm run test:e2e           # üretim derlemesini 47302'de açar, önce build gerekir
 ```
 
 Entegrasyon testleri geliştirme veritabanına dokunmaz. Her dosya 47433 üzerindeki sunucuda kendi veritabanını açar ve siler. Kurgu rezervasyon yalnız `APP_ENV=test` ile çalışan seed'de ve testlerde yüklenir.
+
+Tarayıcı testleri bileşen kataloğunu üç dil ve iki temada açar; erişilebilirlik, klavye, odak, dokunma alanı ve 320–1920 px taşmalarını denetler.
+
+Aynı komut `visual-report/index.html` raporunu üretir. Rapor, uygulamadaki örnekleri `docs/figma` altındaki onaylı PNG'lerle eşiksiz karşılaştırır. Tek piksel fark da "fark var" yazılır ve testi düşürmez; kararı raporu okuyan verir. PNG'ler yoksa durum "referans bekliyor" olur. Kutu koordinatları [references.ts](tests/e2e/references.ts) içindedir.
+
+## Arayüz
+
+- **Tema:** Renkler [globals.css](src/styles/globals.css) içindeki değişkenlerdir. Sistem, açık ve koyu seçenekleri `easygo_theme` çereziyle sunucuda uygulanır.
+- **Dil:** Seçim `easygo_locale` çerezindedir, adres değişmez. Sözlükler `src/messages` altındadır; üçünde de aynı anahtar bulunmak zorundadır.
+- **Zaman ve para:** Saatler tarayıcının yerinden bağımsız olarak Amsterdam saatidir. Yaz/kış geçişini [local-time.ts](src/domain/local-time.ts), yazımı [format.ts](src/i18n/format.ts) belirler. Tutarlar tam senttir.
+- **Katalog:** `/design-system` kurgusal veri kullanır ve `APP_ENV=production` iken 404 döner.
 
 ## Yedek ve geri yükleme
 
@@ -89,12 +103,15 @@ Değişkenlerin tamamı [.env.example](.env.example) içindedir. `APP_ENV=produc
 | Dizin | İçerik |
 |---|---|
 | `src/app` | Sayfalar ve API girişleri |
-| `src/domain` | Saf iş kuralları (S03 ile gelir) |
+| `src/components/ui` | Temel bileşenler: düğme, form, tablo, diyalog, bildirim |
+| `src/components/patterns` | Adres, tarih, takvim, yolculuk ve navigasyon desenleri |
+| `src/i18n`, `src/messages`, `src/styles` | Dil, biçimler, sözlükler ve tema |
+| `src/domain` | Saf iş kuralları: Amsterdam saati (diğerleri S03 ile gelir) |
 | `src/server` | Ortam, veritabanı, kimlik, kuyruk ve kullanım senaryoları |
 | `src/integrations` | E-posta ve özel belge deposu adaptörleri |
 | `src/worker` | Arka plan süreci |
 | `prisma` | Model, migration, seed |
 | `scripts`, `infra` | Kurulum, yedek, geri yükleme, konteyner imajı |
-| `tests` | Birim ve entegrasyon testleri |
+| `tests` | Birim, entegrasyon ve tarayıcı testleri |
 
 Geliştirme `dev` dalında yapılır. Proje belgeleri `docs/` altında yerel tutulur ve depoya eklenmez.
