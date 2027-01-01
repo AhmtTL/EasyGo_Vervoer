@@ -1,0 +1,1739 @@
+// EasyGo Vervoer veri modeli.
+// Tutarlar tam sent, oranlar ve katsayılar baz puan (10000 = %100), anlar timestamptz.
+// CHECK, EXCLUDE, üretilen sütun ve tetikleyiciler prisma/migrations altındaki başlangıç SQL'indedir.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Kimlik ve erişim ────────────────────────────────────────────────────────
+// user, session, account, verification, twoFactor ve rateLimit tabloları Better Auth sözleşmesine uyar.
+
+enum UserRole {
+  OWNER
+  ADMIN
+  DRIVER
+  CUSTOMER
+
+  @@map("user_role")
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+
+  @@map("user_status")
+}
+
+enum Locale {
+  NL
+  EN
+  TR
+
+  @@map("locale")
+}
+
+enum Theme {
+  SYSTEM
+  LIGHT
+  DARK
+
+  @@map("theme")
+}
+
+model User {
+  id                            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                          String
+  email                         String                @unique
+  emailVerified                 Boolean               @default(false) @map("email_verified")
+  image                         String?
+  twoFactorEnabled              Boolean               @default(false) @map("two_factor_enabled")
+  role                          UserRole              @default(CUSTOMER)
+  status                        UserStatus            @default(ACTIVE)
+  locale                        Locale                @default(NL)
+  theme                         Theme                 @default(SYSTEM)
+  reminderEmails                Boolean               @default(true) @map("reminder_emails")
+  lastLoginAt                   DateTime?             @map("last_login_at") @db.Timestamptz(3)
+  disabledAt                    DateTime?             @map("disabled_at") @db.Timestamptz(3)
+  revision                      Int                   @default(1)
+  createdAt                     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                     DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions                      Session[]             @relation("Session_user")
+  accounts                      Account[]             @relation("Account_user")
+  twoFactors                    TwoFactor[]           @relation("TwoFactor_user")
+  staffInvitationInvitedBy      StaffInvitation[]     @relation("StaffInvitation_invitedBy")
+  staffInvitationAcceptedBy     StaffInvitation[]     @relation("StaffInvitation_acceptedBy")
+  customer                      Customer?             @relation("Customer_user")
+  driver                        Driver?               @relation("Driver_user")
+  dayExceptionCreatedBy         DayException[]        @relation("DayException_createdBy")
+  blockCreatedBy                Block[]               @relation("Block_createdBy")
+  rideAssignmentAssignedBy      RideAssignment[]      @relation("RideAssignment_assignedBy")
+  pricingVersionCreatedBy       PricingVersion[]      @relation("PricingVersion_createdBy")
+  pricingVersionPublishedBy     PricingVersion[]      @relation("PricingVersion_publishedBy")
+  policyVersionCreatedBy        PolicyVersion[]       @relation("PolicyVersion_createdBy")
+  policyVersionPublishedBy      PolicyVersion[]       @relation("PolicyVersion_publishedBy")
+  costSettingCreatedBy          CostSetting[]         @relation("CostSetting_createdBy")
+  operationSettingCreatedBy     OperationSetting[]    @relation("OperationSetting_createdBy")
+  quoteCreatedBy                Quote[]               @relation("Quote_createdBy")
+  quoteRideManualApprovedBy     QuoteRide[]           @relation("QuoteRide_manualApprovedBy")
+  quoteRequestHandledBy         QuoteRequest[]        @relation("QuoteRequest_handledBy")
+  bookingRecordedBy             Booking[]             @relation("Booking_recordedBy")
+  bookingDecidedBy              Booking[]             @relation("Booking_decidedBy")
+  rideIncidentReportedBy        RideIncident[]        @relation("RideIncident_reportedBy")
+  rideIncidentResolvedBy        RideIncident[]        @relation("RideIncident_resolvedBy")
+  proposalCreatedBy             Proposal[]            @relation("Proposal_createdBy")
+  settlementRecordedBy          Settlement[]          @relation("Settlement_recordedBy")
+  cancellationRecordedBy        Cancellation[]        @relation("Cancellation_recordedBy")
+  cancellationReviewer          Cancellation[]        @relation("Cancellation_reviewer")
+  cancellationDisputeResolvedBy CancellationDispute[] @relation("CancellationDispute_resolvedBy")
+  refundRequestedBy             Refund[]              @relation("Refund_requestedBy")
+  paymentReviewResolvedBy       PaymentReview[]       @relation("PaymentReview_resolvedBy")
+  dayClosingClosedBy            DayClosing[]          @relation("DayClosing_closedBy")
+  privateFileUploadedBy         PrivateFile[]         @relation("PrivateFile_uploadedBy")
+  contactRequestHandledBy       ContactRequest[]      @relation("ContactRequest_handledBy")
+  contactReplyAuthor            ContactReply[]        @relation("ContactReply_author")
+  privacyRequestHandledBy       PrivacyRequest[]      @relation("PrivacyRequest_handledBy")
+  messageTemplateCreatedBy      MessageTemplate[]     @relation("MessageTemplate_createdBy")
+  messageTemplatePublishedBy    MessageTemplate[]     @relation("MessageTemplate_publishedBy")
+  notifications                 Notification[]        @relation("Notification_user")
+  pushSubscriptions             PushSubscription[]    @relation("PushSubscription_user")
+  auditLogActor                 AuditLog[]            @relation("AuditLog_actor")
+
+  @@index([role, status])
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation("Session_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  user                  User      @relation("Account_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}
+
+model TwoFactor {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                  String    @map("user_id") @db.Uuid
+  user                    User      @relation("TwoFactor_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  verified                Boolean   @default(false)
+  failedVerificationCount Int       @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("two_factors")
+}
+
+model RateLimit {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String @unique
+  count       Int
+  lastRequest BigInt @map("last_request")
+
+  @@map("rate_limits")
+}
+
+/// Personel daveti. Rezervasyon bağlantılarından ayrı yaşam döngüsü; yalnız özet saklanır.
+model StaffInvitation {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String
+  role         UserRole
+  locale       Locale    @default(NL)
+  tokenDigest  String    @unique @map("token_digest")
+  invitedById  String?   @map("invited_by_id") @db.Uuid
+  invitedBy    User?     @relation("StaffInvitation_invitedBy", fields: [invitedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  acceptedById String?   @map("accepted_by_id") @db.Uuid
+  acceptedBy   User?     @relation("StaffInvitation_acceptedBy", fields: [acceptedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  acceptedAt   DateTime? @map("accepted_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([invitedById])
+  @@index([acceptedById])
+  @@index([email])
+  @@map("staff_invitations")
+}
+
+/// Müşteri kaydı hesap gerektirmez. Hesap ancak doğrulanmış sahiplikle bağlanır.
+model Customer {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String?          @unique @map("user_id") @db.Uuid
+  user            User?            @relation("Customer_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  name            String
+  email           String
+  phone           String
+  companyName     String?          @map("company_name")
+  locale          Locale           @default(NL)
+  internalNote    String?          @map("internal_note")
+  anonymizedAt    DateTime?        @map("anonymized_at") @db.Timestamptz(3)
+  revision        Int              @default(1)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bookings        Booking[]        @relation("Booking_customer")
+  privacyRequests PrivacyRequest[] @relation("PrivacyRequest_customer")
+
+  @@index([email])
+  @@map("customers")
+}
+
+// ─── Kaynaklar, takvim ve bölgeler ───────────────────────────────────────────
+
+enum ResourceType {
+  VEHICLE
+  DRIVER
+
+  @@map("resource_type")
+}
+
+enum VehicleStatus {
+  ACTIVE
+  MAINTENANCE
+  OUT_OF_SERVICE
+
+  @@map("vehicle_status")
+}
+
+enum BlockType {
+  HOLD
+  CONFIRMED
+  CLOSED
+
+  @@map("block_type")
+}
+
+enum DayExceptionKind {
+  CLOSED
+  OTHER_HOURS
+  HOLIDAY
+  VACATION
+
+  @@map("day_exception_kind")
+}
+
+model Resource {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type          ResourceType
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  vehicle       Vehicle?
+  driver        Driver?
+  workWindows   WorkWindow[]   @relation("WorkWindow_resource")
+  dayExceptions DayException[] @relation("DayException_resource")
+  blocks        Block[]        @relation("Block_resource")
+
+  @@unique([id, type])
+  @@map("resources")
+}
+
+model Vehicle {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resourceId        String           @unique @map("resource_id") @db.Uuid
+  resourceType      ResourceType     @default(VEHICLE) @map("resource_type")
+  resource          Resource         @relation(fields: [resourceId, resourceType], references: [id, type], onDelete: Restrict, onUpdate: Restrict)
+  name              String
+  licensePlate      String?          @unique @map("license_plate")
+  vehicleClass      String           @default("STANDARD") @map("vehicle_class")
+  passengerCapacity Int              @map("passenger_capacity")
+  status            VehicleStatus    @default(ACTIVE)
+  statusNote        String?          @map("status_note")
+  baseAreaId        String?          @map("base_area_id") @db.Uuid
+  baseArea          ServiceArea?     @relation("Vehicle_baseArea", fields: [baseAreaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  baseLabel         String?          @map("base_label")
+  baseLatitude      Decimal?         @map("base_latitude") @db.Decimal(9, 6)
+  baseLongitude     Decimal?         @map("base_longitude") @db.Decimal(9, 6)
+  revision          Int              @default(1)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  assignments       RideAssignment[] @relation("RideAssignment_vehicle")
+
+  @@unique([resourceId, resourceType])
+  @@index([baseAreaId])
+  @@map("vehicles")
+}
+
+model Driver {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resourceId   String           @unique @map("resource_id") @db.Uuid
+  resourceType ResourceType     @default(DRIVER) @map("resource_type")
+  resource     Resource         @relation(fields: [resourceId, resourceType], references: [id, type], onDelete: Restrict, onUpdate: Restrict)
+  userId       String?          @unique @map("user_id") @db.Uuid
+  user         User?            @relation("Driver_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  name         String
+  phone        String?
+  active       Boolean          @default(true)
+  revision     Int              @default(1)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  assignments  RideAssignment[] @relation("RideAssignment_driver")
+
+  @@unique([resourceId, resourceType])
+  @@map("drivers")
+}
+
+/// Haftalık çalışma aralığı. Kaynak boşsa herkes için geçerlidir. Dakikalar Amsterdam yerel gününe göredir.
+model WorkWindow {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resourceId  String?   @map("resource_id") @db.Uuid
+  resource    Resource? @relation("WorkWindow_resource", fields: [resourceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  weekday     Int
+  startMinute Int       @map("start_minute")
+  endMinute   Int       @map("end_minute")
+  validFrom   DateTime  @map("valid_from") @db.Date
+  validUntil  DateTime? @map("valid_until") @db.Date
+  revision    Int       @default(1)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([resourceId])
+  @@map("work_windows")
+}
+
+/// Gün istisnası haftalık aralığın yerini alır. Tarife tatillerinden bağımsızdır.
+model DayException {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resourceId  String?          @map("resource_id") @db.Uuid
+  resource    Resource?        @relation("DayException_resource", fields: [resourceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  kind        DayExceptionKind
+  dateFrom    DateTime         @map("date_from") @db.Date
+  dateTo      DateTime         @map("date_to") @db.Date
+  startMinute Int?             @map("start_minute")
+  endMinute   Int?             @map("end_minute")
+  reason      String?
+  createdById String?          @map("created_by_id") @db.Uuid
+  createdBy   User?            @relation("DayException_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  revision    Int              @default(1)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([resourceId])
+  @@index([createdById])
+  @@index([dateFrom, dateTo])
+  @@map("day_exceptions")
+}
+
+/// Kaynak takvimi. occupied_range veritabanında üretilir; aktif aralıkların çakışması SQL kısıtıyla engellenir.
+model Block {
+  id            String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resourceId    String                    @map("resource_id") @db.Uuid
+  resource      Resource                  @relation("Block_resource", fields: [resourceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rideId        String?                   @map("ride_id") @db.Uuid
+  ride          Ride?                     @relation("Block_ride", fields: [rideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proposalId    String?                   @map("proposal_id") @db.Uuid
+  proposal      Proposal?                 @relation("Block_proposal", fields: [proposalId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  type          BlockType
+  startsAt      DateTime                  @map("starts_at") @db.Timestamptz(3)
+  endsAt        DateTime                  @map("ends_at") @db.Timestamptz(3)
+  occupiedRange Unsupported("tstzrange")? @default(dbgenerated("tstzrange(starts_at, ends_at, '[)'::text)")) @map("occupied_range")
+  expiresAt     DateTime?                 @map("expires_at") @db.Timestamptz(3)
+  active        Boolean                   @default(true)
+  reason        String?
+  createdById   String?                   @map("created_by_id") @db.Uuid
+  createdBy     User?                     @relation("Block_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  releasedAt    DateTime?                 @map("released_at") @db.Timestamptz(3)
+  createdAt     DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime                  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([resourceId])
+  @@index([rideId])
+  @@index([proposalId])
+  @@index([createdById])
+  @@index([active, type, expiresAt])
+  @@index([startsAt, endsAt])
+  @@map("blocks")
+}
+
+model RideAssignment {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rideId       String    @map("ride_id") @db.Uuid
+  ride         Ride      @relation("RideAssignment_ride", fields: [rideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  vehicleId    String    @map("vehicle_id") @db.Uuid
+  vehicle      Vehicle   @relation("RideAssignment_vehicle", fields: [vehicleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  driverId     String    @map("driver_id") @db.Uuid
+  driver       Driver    @relation("RideAssignment_driver", fields: [driverId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  assignedById String?   @map("assigned_by_id") @db.Uuid
+  assignedBy   User?     @relation("RideAssignment_assignedBy", fields: [assignedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reason       String?
+  assignedAt   DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  endedAt      DateTime? @map("ended_at") @db.Timestamptz(3)
+
+  @@index([rideId])
+  @@index([vehicleId])
+  @@index([driverId])
+  @@index([assignedById])
+  @@map("ride_assignments")
+}
+
+model ServiceArea {
+  id                        String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                      String                  @unique
+  name                      String
+  isBase                    Boolean                 @default(false) @map("is_base")
+  isCore                    Boolean                 @default(false) @map("is_core")
+  active                    Boolean                 @default(true)
+  revision                  Int                     @default(1)
+  createdAt                 DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime                @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  vehicleBaseArea           Vehicle[]               @relation("Vehicle_baseArea")
+  settlements               ServiceAreaSettlement[] @relation("ServiceAreaSettlement_serviceArea")
+  fixedRouteOriginArea      FixedRoute[]            @relation("FixedRoute_originArea")
+  fixedRouteDestinationArea FixedRoute[]            @relation("FixedRoute_destinationArea")
+
+  @@map("service_areas")
+}
+
+/// Yerleşim kimliği; isim benzerliğiyle eşleştirme yapılmaz.
+model ServiceAreaSettlement {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  serviceAreaId  String      @map("service_area_id") @db.Uuid
+  serviceArea    ServiceArea @relation("ServiceAreaSettlement_serviceArea", fields: [serviceAreaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  source         String
+  settlementCode String      @map("settlement_code")
+  name           String
+
+  @@unique([source, settlementCode, serviceAreaId])
+  @@index([serviceAreaId])
+  @@map("service_area_settlements")
+}
+
+model PopularPlace {
+  id             String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String                    @unique
+  address        String
+  settlementCode String?                   @map("settlement_code")
+  source         String
+  sourceRef      String?                   @map("source_ref")
+  latitude       Decimal?                  @db.Decimal(9, 6)
+  longitude      Decimal?                  @db.Decimal(9, 6)
+  verifiedAt     DateTime?                 @map("verified_at") @db.Timestamptz(3)
+  active         Boolean                   @default(false)
+  sortOrder      Int                       @default(0) @map("sort_order")
+  revision       Int                       @default(1)
+  createdAt      DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  translations   PopularPlaceTranslation[] @relation("PopularPlaceTranslation_popularPlace")
+  stops          Stop[]                    @relation("Stop_popularPlace")
+
+  @@index([active, sortOrder])
+  @@map("popular_places")
+}
+
+model PopularPlaceTranslation {
+  popularPlaceId String       @map("popular_place_id") @db.Uuid
+  popularPlace   PopularPlace @relation("PopularPlaceTranslation_popularPlace", fields: [popularPlaceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  locale         Locale
+  name           String
+  meetingPoint   String?      @map("meeting_point")
+
+  @@id([popularPlaceId, locale])
+  @@map("popular_place_translations")
+}
+
+// ─── Tarife, politika ve işletme ayarları ────────────────────────────────────
+
+enum VersionStatus {
+  DRAFT
+  PUBLISHED
+
+  @@map("version_status")
+}
+
+enum RouteDirection {
+  ONE_WAY
+  BOTH
+
+  @@map("route_direction")
+}
+
+/// Yayımlanan sürüm değiştirilmez. Kapalı ücret sıfır, kapalı katsayı bir kabul edilir.
+model PricingVersion {
+  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                Int             @unique
+  status                VersionStatus   @default(DRAFT)
+  effectiveFrom         DateTime?       @map("effective_from") @db.Timestamptz(3)
+  perKmCents            Int             @map("per_km_cents")
+  minimumCents          Int             @map("minimum_cents")
+  vatBps                Int             @map("vat_bps")
+  startEnabled          Boolean         @default(false) @map("start_enabled")
+  startCents            Int             @default(0) @map("start_cents")
+  perMinuteEnabled      Boolean         @default(false) @map("per_minute_enabled")
+  perMinuteCents        Int             @default(0) @map("per_minute_cents")
+  perStopEnabled        Boolean         @default(false) @map("per_stop_enabled")
+  perStopCents          Int             @default(0) @map("per_stop_cents")
+  waitingEnabled        Boolean         @default(false) @map("waiting_enabled")
+  waitingPerMinuteCents Int             @default(0) @map("waiting_per_minute_cents")
+  nightEnabled          Boolean         @default(false) @map("night_enabled")
+  nightMultiplierBps    Int             @default(10000) @map("night_multiplier_bps")
+  nightStartMinute      Int             @default(1320) @map("night_start_minute")
+  nightEndMinute        Int             @default(360) @map("night_end_minute")
+  weekendEnabled        Boolean         @default(false) @map("weekend_enabled")
+  weekendMultiplierBps  Int             @default(10000) @map("weekend_multiplier_bps")
+  holidayEnabled        Boolean         @default(false) @map("holiday_enabled")
+  holidayMultiplierBps  Int             @default(10000) @map("holiday_multiplier_bps")
+  outOfRegionEnabled    Boolean         @default(false) @map("out_of_region_enabled")
+  outOfRegionCents      Int             @default(0) @map("out_of_region_cents")
+  emptyDriveEnabled     Boolean         @default(false) @map("empty_drive_enabled")
+  emptyDrivePerKmCents  Int             @default(0) @map("empty_drive_per_km_cents")
+  returnDiscountEnabled Boolean         @default(false) @map("return_discount_enabled")
+  returnDiscountBps     Int             @default(0) @map("return_discount_bps")
+  note                  String?
+  createdById           String?         @map("created_by_id") @db.Uuid
+  createdBy             User?           @relation("PricingVersion_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  publishedById         String?         @map("published_by_id") @db.Uuid
+  publishedBy           User?           @relation("PricingVersion_publishedBy", fields: [publishedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  publishedAt           DateTime?       @map("published_at") @db.Timestamptz(3)
+  revision              Int             @default(1)
+  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  fixedRoutes           FixedRoute[]    @relation("FixedRoute_pricingVersion")
+  holidays              TariffHoliday[] @relation("TariffHoliday_pricingVersion")
+  quoteRides            QuoteRide[]     @relation("QuoteRide_pricingVersion")
+
+  @@index([createdById])
+  @@index([publishedById])
+  @@index([status, effectiveFrom])
+  @@map("pricing_versions")
+}
+
+/// Boş fiyat ücretsiz rit demek değildir; kural pasiftir ve standart hesap kullanılır.
+model FixedRoute {
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pricingVersionId  String         @map("pricing_version_id") @db.Uuid
+  pricingVersion    PricingVersion @relation("FixedRoute_pricingVersion", fields: [pricingVersionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  originAreaId      String         @map("origin_area_id") @db.Uuid
+  originArea        ServiceArea    @relation("FixedRoute_originArea", fields: [originAreaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  destinationAreaId String         @map("destination_area_id") @db.Uuid
+  destinationArea   ServiceArea    @relation("FixedRoute_destinationArea", fields: [destinationAreaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  direction         RouteDirection @default(ONE_WAY)
+  vehicleClass      String         @default("STANDARD") @map("vehicle_class")
+  priceCents        Int?           @map("price_cents")
+  active            Boolean        @default(false)
+  validFrom         DateTime?      @map("valid_from") @db.Timestamptz(3)
+  validUntil        DateTime?      @map("valid_until") @db.Timestamptz(3)
+  sortOrder         Int            @default(0) @map("sort_order")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  quoteRides        QuoteRide[]    @relation("QuoteRide_fixedRoute")
+
+  @@index([originAreaId])
+  @@index([destinationAreaId])
+  @@index([pricingVersionId, active])
+  @@map("fixed_routes")
+}
+
+model TariffHoliday {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pricingVersionId String         @map("pricing_version_id") @db.Uuid
+  pricingVersion   PricingVersion @relation("TariffHoliday_pricingVersion", fields: [pricingVersionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  date             DateTime       @db.Date
+  name             String
+  active           Boolean        @default(true)
+
+  @@unique([pricingVersionId, date])
+  @@map("tariff_holidays")
+}
+
+model PolicyVersion {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number        Int           @unique
+  status        VersionStatus @default(DRAFT)
+  freeMinutes   Int           @map("free_minutes")
+  rateBps       Int           @map("rate_bps")
+  enabled       Boolean       @default(true)
+  createdById   String?       @map("created_by_id") @db.Uuid
+  createdBy     User?         @relation("PolicyVersion_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  publishedById String?       @map("published_by_id") @db.Uuid
+  publishedBy   User?         @relation("PolicyVersion_publishedBy", fields: [publishedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  publishedAt   DateTime?     @map("published_at") @db.Timestamptz(3)
+  revision      Int           @default(1)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tiers         PolicyTier[]  @relation("PolicyTier_policyVersion")
+
+  @@index([createdById])
+  @@index([publishedById])
+  @@index([status, publishedAt])
+  @@map("policy_versions")
+}
+
+model PolicyTier {
+  policyVersionId String        @map("policy_version_id") @db.Uuid
+  policyVersion   PolicyVersion @relation("PolicyTier_policyVersion", fields: [policyVersionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tierIndex       Int           @map("tier_index")
+  lowerCents      Int           @map("lower_cents")
+  capCents        Int           @map("cap_cents")
+  quoteRides      QuoteRide[]
+
+  @@id([policyVersionId, tierIndex])
+  @@map("policy_tiers")
+}
+
+/// İşletme maliyeti girilmemişse kârlılık bilinmiyor gösterilir; bu yüzden tutarlar boş olabilir.
+model CostSetting {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  version           Int      @unique
+  perKmCents        Int?     @map("per_km_cents")
+  perHourCents      Int?     @map("per_hour_cents")
+  extraPerRideCents Int?     @map("extra_per_ride_cents")
+  effectiveFrom     DateTime @map("effective_from") @db.Timestamptz(3)
+  createdById       String?  @map("created_by_id") @db.Uuid
+  createdBy         User?    @relation("CostSetting_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  rides             Ride[]   @relation("Ride_costSetting")
+
+  @@index([createdById])
+  @@map("cost_settings")
+}
+
+/// Takvim ve bildirim ayarları sürümlüdür. En yüksek sürüm etkindir.
+model OperationSetting {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  version              Int      @unique
+  slotMinutes          Int      @map("slot_minutes")
+  bufferMinutes        Int      @map("buffer_minutes")
+  minimumNoticeMinutes Int      @map("minimum_notice_minutes")
+  maximumAdvanceDays   Int      @map("maximum_advance_days")
+  quoteValidityMinutes Int      @map("quote_validity_minutes")
+  proposalReplyMinutes Int      @map("proposal_reply_minutes")
+  showAvailability     Boolean  @map("show_availability")
+  airportMarginMinutes Int      @map("airport_margin_minutes")
+  reviewOutOfRegion    Boolean  @map("review_out_of_region")
+  rideReminderMinutes  Int?     @map("ride_reminder_minutes")
+  adminEmailEnabled    Boolean  @map("admin_email_enabled")
+  adminPushEnabled     Boolean  @map("admin_push_enabled")
+  createdById          String?  @map("created_by_id") @db.Uuid
+  createdBy            User?    @relation("OperationSetting_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdById])
+  @@map("operation_settings")
+}
+
+// ─── Teklif, rezervasyon ve rit ──────────────────────────────────────────────
+
+enum PricingSource {
+  DISTANCE
+  FIXED
+  MANUAL
+
+  @@map("pricing_source")
+}
+
+enum QuoteRequestStatus {
+  NEW
+  QUOTED
+  CONVERTED
+  CLOSED
+
+  @@map("quote_request_status")
+}
+
+enum BookingSource {
+  WEB
+  MANUAL
+
+  @@map("booking_source")
+}
+
+enum AcceptanceMethod {
+  WEB
+  PHONE
+  EMAIL
+  IN_PERSON
+
+  @@map("acceptance_method")
+}
+
+enum PaymentChoice {
+  ONLINE
+  IN_VEHICLE
+
+  @@map("payment_choice")
+}
+
+enum InVehicleMethod {
+  CASH
+  PIN
+
+  @@map("in_vehicle_method")
+}
+
+enum BookingStatus {
+  PENDING
+  ALTERNATIVE_PROPOSED
+  CONFIRMED
+  REJECTED
+  DECLINED
+  EXPIRED
+  CANCELLED
+  COMPLETED
+
+  @@map("booking_status")
+}
+
+enum RideStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NOT_ACCEPTED
+
+  @@map("ride_status")
+}
+
+enum RideIncidentKind {
+  NO_SHOW
+  TERMINATED_EARLY
+
+  @@map("ride_incident_kind")
+}
+
+enum ProposalStatus {
+  ACTIVE
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  SUPERSEDED
+  WITHDRAWN
+
+  @@map("proposal_status")
+}
+
+enum TokenPurpose {
+  BOOKING_VIEW
+  PROPOSAL_RESPONSE
+  RIDE_CANCEL
+  PAYMENT
+  DOCUMENT_VIEW
+
+  @@map("token_purpose")
+}
+
+model Quote {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  currency        String        @default("EUR") @db.Char(3)
+  totalCents      Int           @map("total_cents")
+  inputDigest     String        @map("input_digest")
+  locale          Locale        @default(NL)
+  expiresAt       DateTime      @map("expires_at") @db.Timestamptz(3)
+  consumedAt      DateTime?     @map("consumed_at") @db.Timestamptz(3)
+  createdById     String?       @map("created_by_id") @db.Uuid
+  createdBy       User?         @relation("Quote_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  rides           QuoteRide[]   @relation("QuoteRide_quote")
+  quoteRequest    QuoteRequest? @relation("QuoteRequest_quote")
+  initialBooking  Booking?      @relation("Booking_initialQuote")
+  acceptedBooking Booking?      @relation("Booking_acceptedQuote")
+  proposal        Proposal?     @relation("Proposal_quote")
+
+  @@index([createdById])
+  @@index([expiresAt])
+  @@map("quotes")
+}
+
+/// Değiştirilemez teklif satırı. Güncelleme veritabanı tetikleyicisiyle reddedilir.
+model QuoteRide {
+  id                   String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quoteId              String         @map("quote_id") @db.Uuid
+  quote                Quote          @relation("QuoteRide_quote", fields: [quoteId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  seq                  Int
+  pickupAt             DateTime       @map("pickup_at") @db.Timestamptz(3)
+  targetArrivalAt      DateTime?      @map("target_arrival_at") @db.Timestamptz(3)
+  passengers           Int
+  vehicleClass         String         @default("STANDARD") @map("vehicle_class")
+  metres               Int
+  seconds              Int
+  waitingMinutes       Int            @default(0) @map("waiting_minutes")
+  trafficMarginMinutes Int            @default(0) @map("traffic_margin_minutes")
+  pricingSource        PricingSource  @map("pricing_source")
+  pricingVersionId     String         @map("pricing_version_id") @db.Uuid
+  pricingVersion       PricingVersion @relation("QuoteRide_pricingVersion", fields: [pricingVersionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  fixedRouteId         String?        @map("fixed_route_id") @db.Uuid
+  fixedRoute           FixedRoute?    @relation("QuoteRide_fixedRoute", fields: [fixedRouteId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  breakdown            Json
+  vatBps               Int            @map("vat_bps")
+  grossCents           Int            @map("gross_cents")
+  standardCents        Int?           @map("standard_cents")
+  manualReason         String?        @map("manual_reason")
+  manualApprovedById   String?        @map("manual_approved_by_id") @db.Uuid
+  manualApprovedBy     User?          @relation("QuoteRide_manualApprovedBy", fields: [manualApprovedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  policyVersionId      String         @map("policy_version_id") @db.Uuid
+  tierIndex            Int            @map("tier_index")
+  policyTier           PolicyTier     @relation(fields: [policyVersionId, tierIndex], references: [policyVersionId, tierIndex], onDelete: Restrict, onUpdate: Restrict)
+  policyEnabled        Boolean        @map("policy_enabled")
+  freeMinutes          Int            @map("free_minutes")
+  rateBps              Int            @map("rate_bps")
+  capCents             Int            @map("cap_cents")
+  freeUntil            DateTime       @map("free_until") @db.Timestamptz(3)
+  visibleLimitCents    Int            @map("visible_limit_cents")
+  stops                Stop[]         @relation("Stop_quoteRide")
+  ride                 Ride?          @relation("Ride_acceptedQuoteRide")
+
+  @@unique([quoteId, seq])
+  @@index([pricingVersionId])
+  @@index([fixedRouteId])
+  @@index([manualApprovedById])
+  @@index([policyVersionId, tierIndex])
+  @@map("quote_rides")
+}
+
+model Stop {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quoteRideId    String        @map("quote_ride_id") @db.Uuid
+  quoteRide      QuoteRide     @relation("Stop_quoteRide", fields: [quoteRideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  seq            Int
+  source         String
+  sourceRef      String        @map("source_ref")
+  label          String
+  address        String
+  settlementCode String?       @map("settlement_code")
+  settlementName String?       @map("settlement_name")
+  meetingPoint   String?       @map("meeting_point")
+  latitude       Decimal       @db.Decimal(9, 6)
+  longitude      Decimal       @db.Decimal(9, 6)
+  popularPlaceId String?       @map("popular_place_id") @db.Uuid
+  popularPlace   PopularPlace? @relation("Stop_popularPlace", fields: [popularPlaceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([quoteRideId, seq])
+  @@index([popularPlaceId])
+  @@map("stops")
+}
+
+/// Otomatik fiyat üretilemeyen rota için manuel teklif isteği.
+model QuoteRequest {
+  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref         String             @unique
+  status      QuoteRequestStatus @default(NEW)
+  name        String
+  email       String
+  phone       String
+  locale      Locale             @default(NL)
+  message     String?
+  reasonCode  String             @map("reason_code")
+  quoteId     String?            @unique @map("quote_id") @db.Uuid
+  quote       Quote?             @relation("QuoteRequest_quote", fields: [quoteId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  handledById String?            @map("handled_by_id") @db.Uuid
+  handledBy   User?              @relation("QuoteRequest_handledBy", fields: [handledById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  revision    Int                @default(1)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  rides       QuoteRequestRide[] @relation("QuoteRequestRide_quoteRequest")
+
+  @@index([handledById])
+  @@index([status, createdAt])
+  @@map("quote_requests")
+}
+
+model QuoteRequestRide {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quoteRequestId  String             @map("quote_request_id") @db.Uuid
+  quoteRequest    QuoteRequest       @relation("QuoteRequestRide_quoteRequest", fields: [quoteRequestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  seq             Int
+  pickupAt        DateTime?          @map("pickup_at") @db.Timestamptz(3)
+  targetArrivalAt DateTime?          @map("target_arrival_at") @db.Timestamptz(3)
+  passengers      Int
+  stops           QuoteRequestStop[] @relation("QuoteRequestStop_quoteRequestRide")
+
+  @@unique([quoteRequestId, seq])
+  @@map("quote_request_rides")
+}
+
+model QuoteRequestStop {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quoteRequestRideId String           @map("quote_request_ride_id") @db.Uuid
+  quoteRequestRide   QuoteRequestRide @relation("QuoteRequestStop_quoteRequestRide", fields: [quoteRequestRideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  seq                Int
+  source             String
+  sourceRef          String?          @map("source_ref")
+  address            String
+
+  @@unique([quoteRequestRideId, seq])
+  @@map("quote_request_stops")
+}
+
+/// İletişim alanları başvuru anının kaydıdır; müşteri profili değişse de korunur.
+model Booking {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref              String           @unique
+  source           BookingSource    @default(WEB)
+  customerId       String           @map("customer_id") @db.Uuid
+  customer         Customer         @relation("Booking_customer", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  initialQuoteId   String           @unique @map("initial_quote_id") @db.Uuid
+  initialQuote     Quote            @relation("Booking_initialQuote", fields: [initialQuoteId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  acceptedQuoteId  String?          @unique @map("accepted_quote_id") @db.Uuid
+  acceptedQuote    Quote?           @relation("Booking_acceptedQuote", fields: [acceptedQuoteId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  contactName      String           @map("contact_name")
+  contactEmail     String           @map("contact_email")
+  contactPhone     String           @map("contact_phone")
+  customerNote     String?          @map("customer_note")
+  locale           Locale
+  termsVersion     String           @map("terms_version")
+  acceptedAt       DateTime         @map("accepted_at") @db.Timestamptz(3)
+  acceptanceMethod AcceptanceMethod @default(WEB) @map("acceptance_method")
+  acceptanceNote   String?          @map("acceptance_note")
+  recordedById     String?          @map("recorded_by_id") @db.Uuid
+  recordedBy       User?            @relation("Booking_recordedBy", fields: [recordedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  paymentChoice    PaymentChoice    @map("payment_choice")
+  inVehicleMethod  InVehicleMethod? @map("in_vehicle_method")
+  status           BookingStatus    @default(PENDING)
+  decidedById      String?          @map("decided_by_id") @db.Uuid
+  decidedBy        User?            @relation("Booking_decidedBy", fields: [decidedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decidedAt        DateTime?        @map("decided_at") @db.Timestamptz(3)
+  customerReason   String?          @map("customer_reason")
+  internalNote     String?          @map("internal_note")
+  revision         Int              @default(1)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  rides            Ride[]           @relation("Ride_booking")
+  proposals        Proposal[]       @relation("Proposal_booking")
+  actionTokens     ActionToken[]    @relation("ActionToken_booking")
+  paymentAttempts  PaymentAttempt[] @relation("PaymentAttempt_booking")
+  settlements      Settlement[]     @relation("Settlement_booking")
+  paymentReviews   PaymentReview[]  @relation("PaymentReview_booking")
+  documents        Document[]       @relation("Document_booking")
+  contactRequests  ContactRequest[] @relation("ContactRequest_booking")
+  notifications    Notification[]   @relation("Notification_booking")
+
+  @@index([customerId])
+  @@index([recordedById])
+  @@index([decidedById])
+  @@index([status, createdAt])
+  @@map("bookings")
+}
+
+model Ride {
+  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId           String           @map("booking_id") @db.Uuid
+  booking             Booking          @relation("Ride_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  seq                 Int
+  acceptedQuoteRideId String           @unique @map("accepted_quote_ride_id") @db.Uuid
+  acceptedQuoteRide   QuoteRide        @relation("Ride_acceptedQuoteRide", fields: [acceptedQuoteRideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status              RideStatus       @default(PENDING)
+  pickupAt            DateTime         @map("pickup_at") @db.Timestamptz(3)
+  arrivedAt           DateTime?        @map("arrived_at") @db.Timestamptz(3)
+  startedAt           DateTime?        @map("started_at") @db.Timestamptz(3)
+  completedAt         DateTime?        @map("completed_at") @db.Timestamptz(3)
+  approachMetres      Int?             @map("approach_metres")
+  approachSeconds     Int?             @map("approach_seconds")
+  returnMetres        Int?             @map("return_metres")
+  returnSeconds       Int?             @map("return_seconds")
+  estimatedCostCents  Int?             @map("estimated_cost_cents")
+  costSettingId       String?          @map("cost_setting_id") @db.Uuid
+  costSetting         CostSetting?     @relation("Ride_costSetting", fields: [costSettingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  revision            Int              @default(1)
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  blocks              Block[]          @relation("Block_ride")
+  assignments         RideAssignment[] @relation("RideAssignment_ride")
+  incidents           RideIncident[]   @relation("RideIncident_ride")
+  actionTokens        ActionToken[]    @relation("ActionToken_ride")
+  cancellation        Cancellation?    @relation("Cancellation_ride")
+  documents           Document[]       @relation("Document_ride")
+  allocations         Allocation[]
+
+  @@unique([bookingId, seq])
+  @@unique([id, bookingId])
+  @@index([costSettingId])
+  @@index([status, pickupAt])
+  @@map("rides")
+}
+
+/// Gelmeme veya yolculuk sırasında sonlandırma; iptal kuralı otomatik uygulanmaz.
+model RideIncident {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rideId       String           @map("ride_id") @db.Uuid
+  ride         Ride             @relation("RideIncident_ride", fields: [rideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  kind         RideIncidentKind
+  occurredAt   DateTime         @map("occurred_at") @db.Timestamptz(3)
+  reason       String
+  reportedById String?          @map("reported_by_id") @db.Uuid
+  reportedBy   User?            @relation("RideIncident_reportedBy", fields: [reportedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resolvedById String?          @map("resolved_by_id") @db.Uuid
+  resolvedBy   User?            @relation("RideIncident_resolvedBy", fields: [resolvedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resolvedAt   DateTime?        @map("resolved_at") @db.Timestamptz(3)
+  resolution   String?
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([rideId])
+  @@index([reportedById])
+  @@index([resolvedById])
+  @@map("ride_incidents")
+}
+
+model Proposal {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId    String         @map("booking_id") @db.Uuid
+  booking      Booking        @relation("Proposal_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  quoteId      String         @unique @map("quote_id") @db.Uuid
+  quote        Quote          @relation("Proposal_quote", fields: [quoteId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status       ProposalStatus @default(ACTIVE)
+  message      String?
+  expiresAt    DateTime       @map("expires_at") @db.Timestamptz(3)
+  decidedAt    DateTime?      @map("decided_at") @db.Timestamptz(3)
+  createdById  String?        @map("created_by_id") @db.Uuid
+  createdBy    User?          @relation("Proposal_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  blocks       Block[]        @relation("Block_proposal")
+  actionTokens ActionToken[]  @relation("ActionToken_proposal")
+
+  @@index([bookingId])
+  @@index([createdById])
+  @@index([status, expiresAt])
+  @@map("proposals")
+}
+
+/// Ham anahtar saklanmaz; yalnız özet.
+model ActionToken {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId  String       @map("booking_id") @db.Uuid
+  booking    Booking      @relation("ActionToken_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proposalId String?      @map("proposal_id") @db.Uuid
+  proposal   Proposal?    @relation("ActionToken_proposal", fields: [proposalId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rideId     String?      @map("ride_id") @db.Uuid
+  ride       Ride?        @relation("ActionToken_ride", fields: [rideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  purpose    TokenPurpose
+  digest     String       @unique
+  expiresAt  DateTime     @map("expires_at") @db.Timestamptz(3)
+  usedAt     DateTime?    @map("used_at") @db.Timestamptz(3)
+  revokedAt  DateTime?    @map("revoked_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([bookingId])
+  @@index([proposalId])
+  @@index([rideId])
+  @@index([expiresAt])
+  @@map("action_tokens")
+}
+
+// ─── Tahsilat, iptal, iade ve belgeler ───────────────────────────────────────
+
+enum ProviderEnvironment {
+  FAKE
+  TEST
+  LIVE
+
+  @@map("provider_environment")
+}
+
+enum PaymentAttemptStatus {
+  CREATED
+  OPEN
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+  EXPIRED
+  UNKNOWN
+
+  @@map("payment_attempt_status")
+}
+
+enum SettlementMethod {
+  ONLINE
+  CASH
+  POS
+
+  @@map("settlement_method")
+}
+
+enum CancellationInitiator {
+  CUSTOMER
+  COMPANY
+
+  @@map("cancellation_initiator")
+}
+
+enum CancellationDecision {
+  FREE
+  REVIEW
+  WAIVED
+  CHARGED
+
+  @@map("cancellation_decision")
+}
+
+enum RefundStatus {
+  REQUESTED
+  PENDING
+  SUCCEEDED
+  FAILED
+  REVIEW
+  CANCELED
+
+  @@map("refund_status")
+}
+
+enum RefundChannel {
+  PROVIDER
+  CASH
+  POS
+  BANK
+
+  @@map("refund_channel")
+}
+
+enum PaymentReviewKind {
+  LATE_PAYMENT
+  DUPLICATE_PAYMENT
+  AMOUNT_MISMATCH
+  CURRENCY_MISMATCH
+  PROFILE_MISMATCH
+  CHARGEBACK
+  REFUND_MISMATCH
+  OTHER
+
+  @@map("payment_review_kind")
+}
+
+enum ReviewStatus {
+  OPEN
+  RESOLVED
+
+  @@map("review_status")
+}
+
+enum DisputeStatus {
+  OPEN
+  UPHELD
+  REJECTED
+
+  @@map("dispute_status")
+}
+
+enum DocumentType {
+  INVOICE
+  CREDIT_NOTE
+  RIDE_RECEIPT
+
+  @@map("document_type")
+}
+
+enum DocumentSource {
+  SETTLEMENT
+  RIDE
+  REFUND
+
+  @@map("document_source")
+}
+
+model PaymentAttempt {
+  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId         String               @map("booking_id") @db.Uuid
+  booking           Booking              @relation("PaymentAttempt_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  provider          String
+  environment       ProviderEnvironment
+  providerPaymentId String?              @map("provider_payment_id")
+  idempotencyKey    String               @unique @map("idempotency_key")
+  expectedCents     Int                  @map("expected_cents")
+  currency          String               @default("EUR") @db.Char(3)
+  status            PaymentAttemptStatus @default(CREATED)
+  method            String?
+  checkoutExpiresAt DateTime?            @map("checkout_expires_at") @db.Timestamptz(3)
+  lastCheckedAt     DateTime?            @map("last_checked_at") @db.Timestamptz(3)
+  failureCode       String?              @map("failure_code")
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  settlement        Settlement?          @relation("Settlement_paymentAttempt")
+  reviews           PaymentReview[]      @relation("PaymentReview_paymentAttempt")
+
+  @@unique([provider, environment, providerPaymentId])
+  @@index([bookingId])
+  @@index([status, lastCheckedAt])
+  @@map("payment_attempts")
+}
+
+/// Gerçekleşmiş tahsilat. Silinmez; düzeltme iade ve inceleme kayıtlarıyla yapılır.
+model Settlement {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId        String           @map("booking_id") @db.Uuid
+  booking          Booking          @relation("Settlement_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  paymentAttemptId String?          @unique @map("payment_attempt_id") @db.Uuid
+  paymentAttempt   PaymentAttempt?  @relation("Settlement_paymentAttempt", fields: [paymentAttemptId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  method           SettlementMethod
+  amountCents      Int              @map("amount_cents")
+  currency         String           @default("EUR") @db.Char(3)
+  terminalRef      String?          @map("terminal_ref")
+  recordedById     String?          @map("recorded_by_id") @db.Uuid
+  recordedBy       User?            @relation("Settlement_recordedBy", fields: [recordedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  receivedAt       DateTime         @map("received_at") @db.Timestamptz(3)
+  dayClosingId     String?          @map("day_closing_id") @db.Uuid
+  dayClosing       DayClosing?      @relation("Settlement_dayClosing", fields: [dayClosingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  allocations      Allocation[]
+  reviews          PaymentReview[]  @relation("PaymentReview_settlement")
+  documents        Document[]       @relation("Document_settlement")
+
+  @@unique([id, bookingId])
+  @@index([bookingId])
+  @@index([recordedById])
+  @@index([dayClosingId])
+  @@index([method, receivedAt])
+  @@map("settlements")
+}
+
+/// Tahsilatın ritlere dağılımı. Toplam eşitliği aynı işlemde denetlenir.
+model Allocation {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  settlementId String     @map("settlement_id") @db.Uuid
+  rideId       String     @map("ride_id") @db.Uuid
+  bookingId    String     @map("booking_id") @db.Uuid
+  amountCents  Int        @map("amount_cents")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  settlement   Settlement @relation(fields: [settlementId, bookingId], references: [id, bookingId], onDelete: Restrict, onUpdate: Restrict)
+  ride         Ride       @relation(fields: [rideId, bookingId], references: [id, bookingId], onDelete: Restrict, onUpdate: Restrict)
+  refunds      Refund[]
+
+  @@unique([settlementId, rideId])
+  @@unique([id, rideId])
+  @@index([rideId])
+  @@map("allocations")
+}
+
+model Cancellation {
+  id             String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rideId         String                 @unique @map("ride_id") @db.Uuid
+  ride           Ride                   @relation("Cancellation_ride", fields: [rideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  initiator      CancellationInitiator
+  receivedAt     DateTime               @map("received_at") @db.Timestamptz(3)
+  customerReason String?                @map("customer_reason")
+  recordedById   String?                @map("recorded_by_id") @db.Uuid
+  recordedBy     User?                  @relation("Cancellation_recordedBy", fields: [recordedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decisionStatus CancellationDecision   @map("decision_status")
+  netLossCents   Int?                   @map("net_loss_cents")
+  allowedCents   Int?                   @map("allowed_cents")
+  feeCents       Int?                   @map("fee_cents")
+  reason         String?
+  reviewerId     String?                @map("reviewer_id") @db.Uuid
+  reviewer       User?                  @relation("Cancellation_reviewer", fields: [reviewerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decidedAt      DateTime?              @map("decided_at") @db.Timestamptz(3)
+  revision       Int                    @default(1)
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  refunds        Refund[]
+  evidence       CancellationEvidence[] @relation("CancellationEvidence_cancellation")
+  disputes       CancellationDispute[]  @relation("CancellationDispute_cancellation")
+
+  @@unique([id, rideId])
+  @@index([recordedById])
+  @@index([reviewerId])
+  @@index([decisionStatus, receivedAt])
+  @@map("cancellations")
+}
+
+model CancellationEvidence {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cancellationId String       @map("cancellation_id") @db.Uuid
+  cancellation   Cancellation @relation("CancellationEvidence_cancellation", fields: [cancellationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  fileId         String       @unique @map("file_id") @db.Uuid
+  file           PrivateFile  @relation("CancellationEvidence_file", fields: [fileId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  note           String?
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([cancellationId])
+  @@map("cancellation_evidence")
+}
+
+model CancellationDispute {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cancellationId String        @map("cancellation_id") @db.Uuid
+  cancellation   Cancellation  @relation("CancellationDispute_cancellation", fields: [cancellationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status         DisputeStatus @default(OPEN)
+  message        String
+  resolution     String?
+  resolvedById   String?       @map("resolved_by_id") @db.Uuid
+  resolvedBy     User?         @relation("CancellationDispute_resolvedBy", fields: [resolvedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resolvedAt     DateTime?     @map("resolved_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([cancellationId])
+  @@index([resolvedById])
+  @@map("cancellation_disputes")
+}
+
+/// Pay ve iptal aynı rite ait olmak zorundadır (bileşik yabancı anahtar).
+model Refund {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  allocationId     String        @map("allocation_id") @db.Uuid
+  cancellationId   String?       @map("cancellation_id") @db.Uuid
+  rideId           String        @map("ride_id") @db.Uuid
+  allocation       Allocation    @relation(fields: [allocationId, rideId], references: [id, rideId], onDelete: Restrict, onUpdate: Restrict)
+  cancellation     Cancellation? @relation(fields: [cancellationId, rideId], references: [id, rideId], onDelete: Restrict, onUpdate: Restrict)
+  channel          RefundChannel
+  provider         String?
+  providerRefundId String?       @map("provider_refund_id")
+  idempotencyKey   String        @unique @map("idempotency_key")
+  amountCents      Int           @map("amount_cents")
+  status           RefundStatus  @default(REQUESTED)
+  reason           String
+  evidenceNote     String?       @map("evidence_note")
+  requestedById    String?       @map("requested_by_id") @db.Uuid
+  requestedBy      User?         @relation("Refund_requestedBy", fields: [requestedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  failureCode      String?       @map("failure_code")
+  settledAt        DateTime?     @map("settled_at") @db.Timestamptz(3)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  documents        Document[]    @relation("Document_refund")
+
+  @@unique([provider, providerRefundId])
+  @@index([requestedById])
+  @@index([allocationId])
+  @@index([cancellationId])
+  @@index([status, createdAt])
+  @@map("refunds")
+}
+
+model PaymentReview {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId        String?           @map("booking_id") @db.Uuid
+  booking          Booking?          @relation("PaymentReview_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  paymentAttemptId String?           @map("payment_attempt_id") @db.Uuid
+  paymentAttempt   PaymentAttempt?   @relation("PaymentReview_paymentAttempt", fields: [paymentAttemptId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  settlementId     String?           @map("settlement_id") @db.Uuid
+  settlement       Settlement?       @relation("PaymentReview_settlement", fields: [settlementId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  kind             PaymentReviewKind
+  status           ReviewStatus      @default(OPEN)
+  sourceKey        String            @unique @map("source_key")
+  receivedCents    Int?              @map("received_cents")
+  currency         String?           @db.Char(3)
+  detail           String?
+  resolution       String?
+  resolvedById     String?           @map("resolved_by_id") @db.Uuid
+  resolvedBy       User?             @relation("PaymentReview_resolvedBy", fields: [resolvedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resolvedAt       DateTime?         @map("resolved_at") @db.Timestamptz(3)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([bookingId])
+  @@index([paymentAttemptId])
+  @@index([settlementId])
+  @@index([resolvedById])
+  @@index([status, createdAt])
+  @@map("payment_reviews")
+}
+
+/// Araçta alınan nakit ve POS için gün sonu sayımı.
+model DayClosing {
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessDate      DateTime     @unique @map("business_date") @db.Date
+  expectedCashCents Int          @map("expected_cash_cents")
+  countedCashCents  Int          @map("counted_cash_cents")
+  differenceCents   Int          @map("difference_cents")
+  posTotalCents     Int          @map("pos_total_cents")
+  explanation       String?
+  closedById        String       @map("closed_by_id") @db.Uuid
+  closedBy          User         @relation("DayClosing_closedBy", fields: [closedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  closedAt          DateTime     @default(now()) @map("closed_at") @db.Timestamptz(3)
+  settlements       Settlement[] @relation("Settlement_dayClosing")
+
+  @@index([closedById])
+  @@map("day_closings")
+}
+
+model ReconciliationRun {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider        String
+  environment     ProviderEnvironment
+  periodStart     DateTime            @map("period_start") @db.Timestamptz(3)
+  periodEnd       DateTime            @map("period_end") @db.Timestamptz(3)
+  expectedCents   Int                 @map("expected_cents")
+  providerCents   Int                 @map("provider_cents")
+  differenceCents Int                 @map("difference_cents")
+  status          ReviewStatus
+  note            String?
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([provider, environment, periodStart, periodEnd])
+  @@map("reconciliation_runs")
+}
+
+model PrivateFile {
+  id           String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storageKey   String                @unique @map("storage_key")
+  contentType  String                @map("content_type")
+  byteSize     Int                   @map("byte_size")
+  sha256       String
+  originalName String?               @map("original_name")
+  uploadedById String?               @map("uploaded_by_id") @db.Uuid
+  uploadedBy   User?                 @relation("PrivateFile_uploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  evidence     CancellationEvidence? @relation("CancellationEvidence_file")
+  document     Document?             @relation("Document_file")
+
+  @@index([uploadedById])
+  @@map("private_files")
+}
+
+model Document {
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId          String         @map("booking_id") @db.Uuid
+  booking            Booking        @relation("Document_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  type               DocumentType
+  number             String         @unique
+  sourceType         DocumentSource @map("source_type")
+  sourceId           String         @map("source_id") @db.Uuid
+  settlementId       String?        @map("settlement_id") @db.Uuid
+  settlement         Settlement?    @relation("Document_settlement", fields: [settlementId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rideId             String?        @map("ride_id") @db.Uuid
+  ride               Ride?          @relation("Document_ride", fields: [rideId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  refundId           String?        @map("refund_id") @db.Uuid
+  refund             Refund?        @relation("Document_refund", fields: [refundId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  previousDocumentId String?        @map("previous_document_id") @db.Uuid
+  previousDocument   Document?      @relation("Document_previousDocument", fields: [previousDocumentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  locale             Locale
+  totalCents         Int            @map("total_cents")
+  vatBps             Int            @map("vat_bps")
+  fileId             String?        @unique @map("file_id") @db.Uuid
+  file               PrivateFile?   @relation("Document_file", fields: [fileId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  issuedAt           DateTime       @map("issued_at") @db.Timestamptz(3)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  corrections        Document[]     @relation("Document_previousDocument")
+
+  @@unique([type, sourceType, sourceId])
+  @@index([bookingId])
+  @@index([settlementId])
+  @@index([rideId])
+  @@index([refundId])
+  @@index([previousDocumentId])
+  @@map("documents")
+}
+
+/// Rezervasyon ve belge numaraları satır kilidiyle sırayla verilir.
+model NumberSequence {
+  key       String   @id
+  nextValue Int      @map("next_value")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("number_sequences")
+}
+
+// ─── İletişim, gönderim ve işletme kayıtları ─────────────────────────────────
+
+enum ContactKind {
+  QUESTION
+  COMPLAINT
+
+  @@map("contact_kind")
+}
+
+enum ContactStatus {
+  NEW
+  IN_PROGRESS
+  ANSWERED
+  CLOSED
+
+  @@map("contact_status")
+}
+
+enum PrivacyRequestKind {
+  EXPORT
+  ERASURE
+
+  @@map("privacy_request_kind")
+}
+
+enum PrivacyRequestStatus {
+  RECEIVED
+  VERIFIED
+  COMPLETED
+  REJECTED
+
+  @@map("privacy_request_status")
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+
+  @@map("outbox_status")
+}
+
+enum DeliveryChannel {
+  EMAIL
+  IN_APP
+  PUSH
+
+  @@map("delivery_channel")
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  DELIVERED
+  SKIPPED
+  FAILED
+  UNKNOWN
+
+  @@map("delivery_status")
+}
+
+model ContactRequest {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind        ContactKind    @default(QUESTION)
+  status      ContactStatus  @default(NEW)
+  name        String
+  email       String
+  phone       String?
+  message     String
+  locale      Locale         @default(NL)
+  bookingId   String?        @map("booking_id") @db.Uuid
+  booking     Booking?       @relation("ContactRequest_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  handledById String?        @map("handled_by_id") @db.Uuid
+  handledBy   User?          @relation("ContactRequest_handledBy", fields: [handledById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  revision    Int            @default(1)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  replies     ContactReply[] @relation("ContactReply_contactRequest")
+
+  @@index([bookingId])
+  @@index([handledById])
+  @@index([status, createdAt])
+  @@map("contact_requests")
+}
+
+model ContactReply {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  contactRequestId String         @map("contact_request_id") @db.Uuid
+  contactRequest   ContactRequest @relation("ContactReply_contactRequest", fields: [contactRequestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  authorId         String         @map("author_id") @db.Uuid
+  author           User           @relation("ContactReply_author", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  message          String
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([contactRequestId])
+  @@index([authorId])
+  @@map("contact_replies")
+}
+
+model PrivacyRequest {
+  id          String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId  String?              @map("customer_id") @db.Uuid
+  customer    Customer?            @relation("PrivacyRequest_customer", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  email       String
+  kind        PrivacyRequestKind
+  status      PrivacyRequestStatus @default(RECEIVED)
+  dueAt       DateTime             @map("due_at") @db.Timestamptz(3)
+  handledById String?              @map("handled_by_id") @db.Uuid
+  handledBy   User?                @relation("PrivacyRequest_handledBy", fields: [handledById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  completedAt DateTime?            @map("completed_at") @db.Timestamptz(3)
+  note        String?
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([customerId])
+  @@index([handledById])
+  @@index([status, dueAt])
+  @@map("privacy_requests")
+}
+
+model MessageTemplate {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key           String
+  locale        Locale
+  version       Int
+  status        VersionStatus @default(DRAFT)
+  subject       String
+  body          String
+  createdById   String?       @map("created_by_id") @db.Uuid
+  createdBy     User?         @relation("MessageTemplate_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  publishedById String?       @map("published_by_id") @db.Uuid
+  publishedBy   User?         @relation("MessageTemplate_publishedBy", fields: [publishedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  publishedAt   DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deliveries    Delivery[]    @relation("Delivery_template")
+
+  @@unique([key, locale, version])
+  @@index([createdById])
+  @@index([publishedById])
+  @@map("message_templates")
+}
+
+/// İş kararıyla aynı işlemde yazılan gönderim kuyruğu. payload yalnız kayıt kimliği taşır.
+model OutboxEvent {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventKey        String       @unique @map("event_key")
+  type            String
+  payload         Json
+  sealedPayload   Bytes?       @map("sealed_payload")
+  sealedExpiresAt DateTime?    @map("sealed_expires_at") @db.Timestamptz(3)
+  status          OutboxStatus @default(PENDING)
+  attempts        Int          @default(0)
+  nextAttemptAt   DateTime     @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lockedAt        DateTime?    @map("locked_at") @db.Timestamptz(3)
+  lockedBy        String?      @map("locked_by")
+  lastErrorCode   String?      @map("last_error_code")
+  processedAt     DateTime?    @map("processed_at") @db.Timestamptz(3)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deliveries      Delivery[]   @relation("Delivery_outbox")
+
+  @@index([status, nextAttemptAt])
+  @@map("outbox")
+}
+
+model Delivery {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  outboxId          String           @map("outbox_id") @db.Uuid
+  outbox            OutboxEvent      @relation("Delivery_outbox", fields: [outboxId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  channel           DeliveryChannel
+  target            String
+  locale            Locale           @default(NL)
+  templateId        String?          @map("template_id") @db.Uuid
+  template          MessageTemplate? @relation("Delivery_template", fields: [templateId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status            DeliveryStatus   @default(PENDING)
+  attempts          Int              @default(0)
+  providerMessageId String?          @map("provider_message_id")
+  skipReason        String?          @map("skip_reason")
+  lastErrorCode     String?          @map("last_error_code")
+  sentAt            DateTime?        @map("sent_at") @db.Timestamptz(3)
+  deliveredAt       DateTime?        @map("delivered_at") @db.Timestamptz(3)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  notification      Notification?    @relation("Notification_delivery")
+
+  @@unique([outboxId, channel, target])
+  @@index([templateId])
+  @@index([providerMessageId])
+  @@index([status, updatedAt])
+  @@map("deliveries")
+}
+
+model Notification {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  user       User      @relation("Notification_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  deliveryId String?   @unique @map("delivery_id") @db.Uuid
+  delivery   Delivery? @relation("Notification_delivery", fields: [deliveryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  kind       String
+  bookingId  String?   @map("booking_id") @db.Uuid
+  booking    Booking?  @relation("Notification_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  readAt     DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([bookingId])
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  user       User      @relation("PushSubscription_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?   @map("user_agent")
+  disabledAt DateTime? @map("disabled_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+model WebhookEvent {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider    String
+  eventKey    String    @map("event_key")
+  resourceRef String?   @map("resource_ref")
+  receivedAt  DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
+  errorCode   String?   @map("error_code")
+
+  @@unique([provider, eventKey])
+  @@map("webhook_events")
+}
+
+model IdempotencyKey {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actor          String
+  action         String
+  key            String
+  requestDigest  String   @map("request_digest")
+  resultType     String?  @map("result_type")
+  resultId       String?  @map("result_id")
+  responseStatus Int?     @map("response_status")
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([actor, action, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+/// Yalnız ekleme yapılır. Sır, ham bağlantı veya kimlik doğrulama verisi yazılmaz.
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  actor      User?    @relation("AuditLog_actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorLabel String   @map("actor_label")
+  action     String
+  targetType String   @map("target_type")
+  targetId   String?  @map("target_id")
+  before     Json?
+  after      Json?
+  reason     String?
+  requestId  String?  @map("request_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([actorId])
+  @@index([targetType, targetId, createdAt])
+  @@index([createdAt])
+  @@map("audit_log")
+}
+
+/// Uygulanan başlangıç verisi adımları. Tekrarda admin değişiklikleri ezilmez.
+model SeedRun {
+  key       String   @id
+  appliedAt DateTime @default(now()) @map("applied_at") @db.Timestamptz(3)
+
+  @@map("seed_runs")
+}

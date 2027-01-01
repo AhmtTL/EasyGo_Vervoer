@@ -1,0 +1,58 @@
+{
+  "name": "easygo-vervoer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.11 <25",
+    "npm": ">=11"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.32",
+    "next": "16.5.3",
+    "nodemailer": "11.4.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/nodemailer": "8.0.2",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "prisma": "7.10.1",
+    "tsx": "4.23.18",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "setup:env": "node scripts/setup-env.ts",
+    "postinstall": "prisma generate",
+    "services:up": "docker compose up -d --wait postgres mailpit",
+    "services:down": "docker compose --profile app --profile test down",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:backup": "tsx scripts/backup.ts",
+    "db:restore": "tsx scripts/restore.ts",
+    "push:prepare": "tsx scripts/push-prepare.ts",
+    "dev": "next dev -H 127.0.0.1 -p 47300",
+    "worker": "tsx watch src/worker/main.ts",
+    "mail:check": "tsx scripts/mail-check.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "test:unit": "vitest run --project unit",
+    "test:services": "docker compose --profile test up -d --wait postgres-test mailpit",
+    "test:integration": "vitest run --project integration",
+    "test": "vitest run",
+    "build": "next build && node scripts/build-node.ts",
+    "app:up": "docker compose --profile app build migrate && docker compose --profile app up -d --wait web worker"
+  }
+}

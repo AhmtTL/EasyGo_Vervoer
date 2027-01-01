@@ -1,0 +1,4 @@
+* text=auto
+# Migration özeti satır sonuna duyarlıdır; her makinede aynı kalmalı.
+*.sql text eol=lf
+*.sh text eol=lf
