@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import type { TripIssue } from "@/domain/trip";
 import type { AffectedRide } from "@/server/resources";
 
 export interface SubmitError {
@@ -9,6 +10,7 @@ export interface SubmitError {
   field?: string;
   fields?: string[];
   rides?: AffectedRide[];
+  issues?: TripIssue[];
   matches?: { id: string; name: string }[];
   /** Çakışan sabit rota. */
   route?: { id: string; label: string; priceCents: number; from: string | null; to: string | null };

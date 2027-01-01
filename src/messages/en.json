@@ -68,7 +68,11 @@
     "privacy": "Privacy",
     "cookies": "Cookies",
     "tagline": "Pre-booked rides from Baarn and Utrecht, throughout the Netherlands.",
-    "companyDetails": "[company details to be added]"
+    "companyDetails": "[company details to be added]",
+    "website": "Website",
+    "toHome": "EasyGo Vervoer, to the home page",
+    "workArea": "Service area",
+    "airport": "Schiphol"
   },
   "admin": {
     "navigation": "Administration",
@@ -467,7 +471,8 @@
       "date": "This date is already in the list",
       "latitude": "Enter a latitude in the Netherlands, such as 52.2094",
       "longitude": "Enter a longitude in the Netherlands, such as 5.2849",
-      "settlements": "Enter one 4-digit code and name per line"
+      "settlements": "Enter one 4-digit code and name per line",
+      "message": "Briefly describe your question"
     },
     "TWO_FACTOR_INACTIVE": "Two-step sign-in is already off.",
     "VERSION_PUBLISHED": "This version is already published and can no longer be changed.",
@@ -481,7 +486,11 @@
     "NAME_IN_USE": "This name already exists.",
     "SETTLEMENT_IN_USE": "One of these codes already belongs to another area.",
     "BASE_AREA": "This is your base. It stays active and part of your region.",
-    "AREA_IN_USE": "An active fixed route uses this area."
+    "AREA_IN_USE": "An active fixed route uses this area.",
+    "LOCATIONS_UNAVAILABLE": "Address search is not available right now.",
+    "ROUTE_UNAVAILABLE": "We cannot calculate this route right now.",
+    "ROUTE_NOT_FOUND": "We cannot find a route between these addresses.",
+    "TRIP_INVALID": "Check the highlighted fields."
   },
   "users": {
     "title": "Users and permissions",
@@ -527,7 +536,8 @@
     "signOutHint": "After a change this person has to sign in again.",
     "closeTitle": "Close access for {name}?",
     "closeText": "This person is signed out immediately. The history is kept.",
-    "closeAction": "Close access"
+    "closeAction": "Close access",
+    "scope": "This list shows people who can sign in to the admin area, including you as owner. Drivers and customers have their own lists."
   },
   "forbidden": {
     "title": "You do not have permission for this",
@@ -1059,6 +1069,488 @@
       "NL": "Dutch",
       "EN": "English",
       "TR": "Turkish"
+    },
+    "lookup": "Find address",
+    "lookupHint": "Choosing an address fills in the position and town code."
+  },
+  "trip": {
+    "title": "Where and when would you like to travel?",
+    "intro": "Enter your trip. You then see the price straight away, including VAT.",
+    "step1": "Route and price",
+    "step2": "Your details",
+    "step3": "Review",
+    "progress": "Step {step} of {total}",
+    "plan": "Plan your trip",
+    "free": "No account needed. You see the price first.",
+    "out": "Your trip",
+    "outward": "Outward trip",
+    "return": "Return trip",
+    "extra": "Extra trip {number}",
+    "addStop": "Add a stop",
+    "removeStop": "Remove stop",
+    "addReturn": "Add return trip",
+    "withReturn": "Add a return trip",
+    "addRide": "Add another trip",
+    "removeRide": "Remove {name}",
+    "chooseDate": "Choose date",
+    "chooseTime": "Choose time",
+    "check": "{count, plural, one {Check # field} other {Check # fields}}",
+    "kept": "Your other details are still there.",
+    "problems": {
+      "PLACE": "Choose an address from the list",
+      "SAME_PLACE": "Choose a different address from the previous one",
+      "DATE": "Choose a date",
+      "TIME": "Choose a time",
+      "TIME_TWICE": "Choose which of the two times you mean",
+      "TOO_SOON": "This time is too soon. Choose a later time",
+      "TOO_FAR": "This date is too far ahead",
+      "RETURN_EARLY": "The return trip must be after the outward trip"
+    },
+    "promise": "You will see your price straight away",
+    "promise1": "Including VAT",
+    "promise2": "Request without an account",
+    "promise3": "Pay only after we confirm",
+    "withStops": "{count, plural, one {Trip with # stop} other {Trip with # stops}}",
+    "fixed": "Fixed price",
+    "minimum": "Minimum per trip",
+    "fare": "Trip price",
+    "notBinding": "This is a price. Your trip is only final after we confirm.",
+    "requestSoon": "Online requests are coming soon. Send us a message and we will plan your trip with you.",
+    "sendMessage": "Send a message",
+    "attribution": "Route based on OpenStreetMap",
+    "summary": "{name}: {route}. {when}. {passengers, plural, one {# passenger} other {# passengers}}.",
+    "unknown": "not chosen yet",
+    "quoteIntro": "I would like a quote for this trip:",
+    "noTimes": "There are no times left today. Choose another date."
+  },
+  "cookies": {
+    "title": "Cookies on this website",
+    "text": "We use necessary cookies. You decide about any others.",
+    "necessaryOnly": "Necessary only",
+    "all": "Allow all",
+    "choose": "Let me choose",
+    "pageTitle": "Cookie preferences",
+    "pageIntro": "You choose which cookies we may use.",
+    "necessary": "Necessary",
+    "necessaryText": "Needed for the website to work, such as your language, theme and sign-in.",
+    "always": "Always on",
+    "preferences": "Preferences",
+    "preferencesText": "Remembers extra choices. We do not use these at the moment.",
+    "statistics": "Statistics",
+    "statisticsText": "Shows how the website is used. We do not use these at the moment.",
+    "save": "Save my choice",
+    "saved": "Your choice has been saved",
+    "savedText": "You can always reopen this page via Cookies at the bottom."
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Do you have a question about a trip, payment or cancellation? We are happy to help.",
+    "subject": "Subject",
+    "subjects": {
+      "ride": "Question about a trip",
+      "payment": "Payment or invoice",
+      "cancellation": "Cancellation",
+      "quote": "Custom quote",
+      "refund": "Refund",
+      "other": "Something else"
+    },
+    "reference": "Reference (if you have one)",
+    "message": "Your message",
+    "messageHint": "Do not include payment details in this message",
+    "send": "Send message",
+    "purpose": "We only use your details to reply.",
+    "direct": "Direct contact",
+    "phoneSoon": "[phone number to follow]",
+    "emailSoon": "[email address to follow]",
+    "unchecked": "These details have not been verified yet.",
+    "ownRide": "Is this about your own trip?",
+    "ownRideText": "Enter your reference so we can find your trip faster.",
+    "sent": "Your message has been sent",
+    "sentText": "We will reply by email to {email}. You do not need to do anything else.",
+    "home": "Back to home",
+    "another": "Send another message"
+  },
+  "complaint": {
+    "title": "Complaints and help",
+    "intro": "Did something go wrong? Tell us and we will look into it.",
+    "steps": {
+      "s1": {
+        "title": "You send your complaint",
+        "text": "Use the form below."
+      },
+      "s2": {
+        "title": "We confirm",
+        "text": "We let you know that we have read your complaint."
+      },
+      "s3": {
+        "title": "We investigate",
+        "text": "We look at the trip, the payment and your explanation."
+      },
+      "s4": {
+        "title": "You get an answer",
+        "text": "We email you our decision and the reason."
+      }
+    },
+    "form": "Your complaint",
+    "about": "What is it about?",
+    "message": "What happened?",
+    "send": "Send complaint",
+    "sent": "Your complaint has been sent",
+    "dispute": "Can we not resolve it together?",
+    "disputeText": "[Dispute scheme still to be confirmed.]",
+    "refund": "Question about your refund?",
+    "refundText": "Choose Refund as the subject and enter your reference."
+  },
+  "site": {
+    "calculate": "Calculate price",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "home": {
+      "title": "Your taxi, arranged in advance.",
+      "intro": "A fixed price and an agreed pick-up time. From Baarn and Utrecht, throughout the Netherlands.",
+      "check1": "You know the price in advance, including VAT",
+      "check2": "We confirm every trip personally",
+      "check3": "Free cancellation up to {free} before pick-up"
+    },
+    "cancelAlways": "Cancellation is always free",
+    "price": {
+      "title": "You know the price before you get in",
+      "text": "The price you accept is the price you pay. Even when traffic is busy.",
+      "perKm": "per kilometre",
+      "minimum": "minimum per trip",
+      "inside": "fixed within {place}",
+      "all": "See all fares",
+      "example": "Example",
+      "extras": "A surcharge applies to some trips. It is always included in the price you see in advance."
+    },
+    "steps": {
+      "title": "How it works",
+      "s1": {
+        "title": "Calculate",
+        "text": "Enter your route, date and time. You see the price and travel time straight away."
+      },
+      "s2": {
+        "title": "Request",
+        "text": "Leave your details and choose how to pay. You do not pay anything yet."
+      },
+      "s3": {
+        "title": "We confirm",
+        "text": "We check the schedule and email you. Only then is your trip final."
+      },
+      "s4": {
+        "title": "Get in",
+        "text": "Your driver arrives at the agreed time. After the trip you receive your invoice and receipt."
+      }
+    },
+    "airport": {
+      "title": "What time do you want to be at Schiphol?",
+      "text": "Tell us your arrival time. We work back the travel time and extra margin to a pick-up time. We do not need your flight number.",
+      "plan": "Plan a trip to Schiphol",
+      "pickup": "We pick you up",
+      "arrive": "You are at Schiphol",
+      "sum": "{drive} min drive + {margin} min margin",
+      "example": "An example",
+      "pageTitle": "Taxi to and from Schiphol",
+      "pageIntro": "Tell us when you want to be there. We work out your pick-up time.",
+      "to": "To Schiphol",
+      "toText": "Choose what time you want to be at the airport. Allow for check-in and security.",
+      "check1": "Travel time and a {margin}-minute margin are included",
+      "check2": "Even when pick-up falls on the evening before",
+      "check3": "We do not need your flight number",
+      "from": "From Schiphol to home",
+      "from1": {
+        "title": "Choose a comfortable pick-up time",
+        "text": "Allow time for your luggage and the walk to the exit."
+      },
+      "from2": {
+        "title": "Clear meeting point",
+        "text": "You see the meeting point with your request and in the confirmation."
+      },
+      "questions": "Questions about Schiphol",
+      "q1": {
+        "q": "Do you track my flight?",
+        "a": "No. We drive at the time you agree with us. If your flight changes, contact us as soon as possible."
+      },
+      "q2": {
+        "q": "Can I request both directions at once?",
+        "a": "Yes. You make one request with two separate times."
+      },
+      "q3": {
+        "q": "Can I travel at night too?",
+        "a": "You can request any time. We check the schedule and confirm your trip by email."
+      },
+      "ctaTitle": "Plan your trip to Schiphol"
+    },
+    "options": {
+      "title": "For every appointment that matters",
+      "return": {
+        "title": "There and back",
+        "text": "One request, two separate times. You can also cancel only the return trip."
+      },
+      "stops": {
+        "title": "Stops on the way",
+        "text": "Add stops and see straight away what the trip costs."
+      },
+      "multiple": {
+        "title": "Several trips",
+        "text": "Plan separate trips in one go, each with its own pick-up time."
+      },
+      "single": {
+        "title": "One-way trip",
+        "text": "Door to door, at the time you choose."
+      },
+      "airport": {
+        "title": "Schiphol",
+        "text": "You choose when you want to be there. We work out your pick-up time."
+      },
+      "quote": {
+        "title": "Custom quote",
+        "text": "Can't do it online? Ask for a quote and we will help."
+      }
+    },
+    "area": {
+      "title": "From Baarn and Utrecht, throughout the Netherlands",
+      "other": "Is your town not listed? Just enter your address.",
+      "view": "See our service area",
+      "pageTitle": "Our service area",
+      "pageIntro": "We are based in Baarn and Utrecht. We drive to destinations throughout the Netherlands.",
+      "popular": "Popular places",
+      "outside": "Trips outside our region",
+      "outside1": {
+        "title": "Pick-up outside Baarn and Utrecht",
+        "text": "You can request that too. We first check whether we can reach you on time."
+      },
+      "outside2": {
+        "title": "The price is fixed in advance",
+        "text": "Does the price differ from what you saw? Then we ask for your approval first."
+      }
+    },
+    "sure": {
+      "title": "No surprises afterwards",
+      "pay": {
+        "title": "You pay only after we confirm",
+        "text": "Online with iDEAL / Wero or card. Or after the trip in the taxi, by cash or card."
+      },
+      "cancel": {
+        "title": "Free cancellation up to {free} before",
+        "text": "After that you only pay proven damage, never more than the maximum you see in advance."
+      },
+      "account": {
+        "title": "No account needed",
+        "text": "You follow your request through the personal link in your email."
+      }
+    },
+    "faq": {
+      "title": "Good to know",
+      "all": "See all questions",
+      "pageIntro": "Short answers to the most common questions.",
+      "search": "Search the questions",
+      "searchHint": "For example: cancel",
+      "count": "{count, plural, =0 {No question found} one {# question found} other {# questions found}}",
+      "request": "Requesting",
+      "pricing": "Price and payment",
+      "change": "Changing and cancelling",
+      "more": "Another question?",
+      "moreText": "Send us a message. We reply by email.",
+      "items": {
+        "final": {
+          "q": "When is my trip final?",
+          "a": "Only after we confirm by email. A request is not yet an agreement."
+        },
+        "account": {
+          "q": "Do I need an account?",
+          "a": "No. You follow your request through the personal link in your email."
+        },
+        "ahead": {
+          "q": "How far ahead can I request a trip?",
+          "a": "From {notice} to {days} days ahead."
+        },
+        "price": {
+          "q": "How is my price calculated?",
+          "a": "We charge {perKm} per kilometre, with a minimum of {minimum} per trip. Any fixed price or surcharge is shown in your price in advance."
+        },
+        "pay": {
+          "q": "When do I have to pay?",
+          "a": "Only after we confirm. You pay online, or after the trip in the taxi by cash or card."
+        },
+        "invoice": {
+          "q": "Do I get an invoice?",
+          "a": "Yes. After the trip you receive your invoice and receipt by email."
+        },
+        "cost": {
+          "q": "What does cancelling cost?",
+          "a": "Nothing up to and including {free} before pick-up. After that only proven damage, up to the maximum you saw with your request."
+        },
+        "oneWay": {
+          "q": "Can I cancel only my return trip?",
+          "a": "Yes. Each trip has its own time and its own cancellation deadline."
+        },
+        "proposal": {
+          "q": "What is a proposal for another time?",
+          "a": "If your time is not available, we propose another time. You decide. Nothing changes without your approval."
+        }
+      }
+    },
+    "cta": {
+      "title": "Where can we take you?",
+      "text": "Calculate your price. There is no obligation.",
+      "ready": "Ready to plan?",
+      "readyText": "You see the price straight away, including VAT. There is no obligation."
+    },
+    "services": {
+      "intro": "One trip or a full day of transport: you plan it in one request.",
+      "plan": "Plan a trip",
+      "choose": "Choose what suits your day",
+      "ask": "Ask for a quote"
+    },
+    "fares": {
+      "intro": "All prices include VAT. You see your price before you request anything.",
+      "examples": "Examples",
+      "trip": "Trip",
+      "distance": "Distance",
+      "calculation": "Calculation",
+      "total": "Price",
+      "short": "Short trip",
+      "inside": "Within {place}",
+      "other": "To another town",
+      "fixed": "Fixed price",
+      "minimum": "Minimum per trip",
+      "note": "The distance is an example. You see your own price after entering the addresses.",
+      "returnTitle": "There and back: two trips, one total",
+      "returnText": "Each trip has its own price. You see one total.",
+      "out": "Outward trip with a stop",
+      "back": "Return trip",
+      "sum": "Total"
+    },
+    "about": {
+      "title": "About EasyGo Vervoer",
+      "intro": "We drive you by appointment, from Baarn and Utrecht, throughout the Netherlands.",
+      "how": "How we work",
+      "w1": {
+        "title": "Honest about the price",
+        "text": "You see the price before you request anything, including VAT."
+      },
+      "w2": {
+        "title": "Personally confirmed",
+        "text": "We look at every request ourselves and email you our answer."
+      },
+      "w3": {
+        "title": "Easy to reach",
+        "text": "Do you have a question? The contact form brings it straight to us."
+      },
+      "count": "What you can count on",
+      "c1": "A fixed price, even in busy traffic",
+      "c2": "An agreed pick-up time",
+      "c3": "Payment only after we confirm",
+      "c4": "Clear rules if you want to cancel",
+      "company": "Company details",
+      "name": "Company name",
+      "coc": "Chamber of Commerce number",
+      "vat": "VAT number",
+      "address": "Address",
+      "permit": "Permit",
+      "soon": "[to follow]"
+    },
+    "cancel": {
+      "title": "Cancellation and refunds",
+      "intro": "You can cancel free of charge up to and including {free} before pick-up.",
+      "c1": {
+        "title": "Cancelled in time",
+        "text": "You pay nothing. If you have already paid, you get everything back."
+      },
+      "c2": {
+        "title": "Cancelled later",
+        "text": "We only charge damage we can prove, up to a fixed maximum."
+      },
+      "c3": {
+        "title": "We cancel",
+        "text": "You pay nothing and any amount paid is refunded in full."
+      },
+      "example": "Example: pick-up at {pickup}. You can cancel free of charge up to and including {until}.",
+      "maxTitle": "You never pay more than this",
+      "maxText": "The maximum is {rate}% of the price, with an upper limit per price group.",
+      "fare": "Trip price",
+      "cap": "Upper limit",
+      "range": "{from} to {to}",
+      "above": "{from} or more",
+      "current": "These are the current amounts. For your trip, the maximum you saw with your request applies.",
+      "examples": "Examples",
+      "exampleRow": "Trip price {fare}: you pay at most {max}.",
+      "exampleLoss": "Trip price {fare}, proven damage {loss}: you pay {fee} and get {back} back.",
+      "oneWay": "Cancel only the return trip",
+      "oneWayText": "You can. Your outward trip simply goes ahead. Each trip has its own deadline.",
+      "disagree": "Do you disagree with our decision?",
+      "disagreeText": "Tell us why. We will look at it again.",
+      "object": "Object"
+    },
+    "legal": {
+      "onPage": "On this page",
+      "draft": "This is a draft",
+      "draftText": "The final text follows after legal advice."
+    },
+    "terms": {
+      "title": "Terms and conditions",
+      "intro": "The agreements between you and EasyGo Vervoer.",
+      "request": {
+        "title": "Your request",
+        "text": "A request is not yet an agreement. Your trip is final once we confirm it by email."
+      },
+      "price": {
+        "title": "Price",
+        "text": "The price you accept includes VAT and does not change without your approval."
+      },
+      "proposal": {
+        "title": "Proposal for another time",
+        "text": "We may propose another time. If you do not respond in time, the proposal expires and you pay nothing."
+      },
+      "pay": {
+        "title": "Payment",
+        "text": "You pay online after we confirm, or in the taxi after the trip."
+      },
+      "cancel": {
+        "title": "Cancellation",
+        "text": "The rules and amounts are on the Cancellation and refunds page."
+      },
+      "liability": {
+        "title": "Liability",
+        "text": "[Text follows after legal advice.]"
+      },
+      "complaints": {
+        "title": "Complaints",
+        "text": "Send your complaint through the Complaints and help page. You receive a reply by email."
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "intro": "Which data we use and why.",
+      "what": {
+        "title": "Which data we ask for",
+        "text": "Your name, email address, phone number, route and times."
+      },
+      "why": {
+        "title": "What we use it for",
+        "text": "To plan, carry out and bill your trip, and to answer your questions."
+      },
+      "not": {
+        "title": "What we do not ask for",
+        "text": "No flight number, no live location and no card details."
+      },
+      "share": {
+        "title": "Who we share data with",
+        "text": "Only with parties needed for your trip, such as address search, payment and email. [The final list follows.]"
+      },
+      "keep": {
+        "title": "How long we keep data",
+        "text": "[Retention periods still to be determined.]"
+      },
+      "rights": {
+        "title": "Your rights",
+        "text": "You can view, correct or delete your data. Send us a message to do so."
+      },
+      "contact": {
+        "title": "Contact about privacy",
+        "text": "[Contact address to follow.]"
+      }
     }
   }
 }

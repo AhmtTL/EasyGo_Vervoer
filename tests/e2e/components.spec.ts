@@ -189,5 +189,5 @@ test("bulunamayan sayfa anlaşılır durum gösterir", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1, name: "This page does not exist" })).toBeVisible();
   await page.getByRole("link", { name: "Go to the home page" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "EasyGo Vervoer" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Your taxi, arranged in advance." })).toBeVisible();
 });

@@ -47,6 +47,35 @@ export function TimeOptions({ label, times, value, onChange, hint }: TimeOptions
   );
 }
 
+interface RepeatedTimeProps {
+  date: string;
+  time: string;
+  value: "first" | "second" | undefined;
+  onChange: (value: "first" | "second") => void;
+}
+
+/** Kış saatine geçişte iki kez yaşanan saat için seçim. */
+export function RepeatedTime({ date, time, value, onChange }: RepeatedTimeProps) {
+  const t = useTranslations("dateTime");
+  const format = useFormat();
+  return (
+    <div>
+      <p className="font-semibold">{t("twice", { time })}</p>
+      <p className="mb-2 text-label text-muted">{t("twiceText", { date: format.dateNumeric(date) })}</p>
+      <RadioCards
+        legend={t("twice", { time })}
+        hideLegend
+        value={value}
+        onChange={onChange}
+        options={[
+          { value: "first", label: t("first", { time }), hint: t("summer") },
+          { value: "second", label: t("second", { time }), hint: t("winter") },
+        ]}
+      />
+    </div>
+  );
+}
+
 interface LocalTimeFieldProps {
   label: ReactNode;
   date: string;
@@ -81,23 +110,15 @@ export function LocalTimeField({ label, date, time, onTimeChange, onInstant, hin
     <div className="grid gap-3">
       <TextField label={label} value={time} onChange={(event) => change(event.target.value)} inputMode="numeric" maxLength={5} placeholder="14:00" error={error} hint={hint} />
       {result.kind === "ambiguous" && (
-        <div>
-          <p className="font-semibold">{t("twice", { time })}</p>
-          <p className="mb-2 text-label text-muted">{t("twiceText", { date: format.dateNumeric(date) })}</p>
-          <RadioCards
-            legend={t("twice", { time })}
-            hideLegend
-            value={choice}
-            onChange={(next) => {
-              setChoice(next);
-              onInstant(result[next]);
-            }}
-            options={[
-              { value: "first", label: t("first", { time }), hint: t("summer") },
-              { value: "second", label: t("second", { time }), hint: t("winter") },
-            ]}
-          />
-        </div>
+        <RepeatedTime
+          date={date}
+          time={time}
+          value={choice}
+          onChange={(next) => {
+            setChoice(next);
+            onInstant(result[next]);
+          }}
+        />
       )}
     </div>
   );

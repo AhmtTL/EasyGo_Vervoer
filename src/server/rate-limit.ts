@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ApiError } from "@/server/api-error";
+import { sha256 } from "@/server/crypto";
 import type { Db } from "@/server/db";
 
 /** Sabit pencereli sayaç. Birden çok web sürecinde de ortaktır. */
@@ -14,3 +15,7 @@ export async function limit(db: Db, key: string, max: number, windowSeconds: num
     RETURNING count`;
   if (row!.count > max) throw new ApiError(429, "RATE_LIMITED");
 }
+
+/** İstemci başına sınır. Son adresi kendi ters vekilimiz ekler; öncekileri istemci uydurabilir. Ham adres saklanmaz. */
+export const limitClient = (db: Db, request: Request, name: string, max: number, windowSeconds: number) =>
+  limit(db, `${name}:${sha256(request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "direct").slice(0, 32)}`, max, windowSeconds);

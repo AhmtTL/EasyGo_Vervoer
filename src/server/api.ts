@@ -65,6 +65,18 @@ export const publicRoute =
     }
   };
 
+/** Oturum gerektirmeyen okuma uçları. */
+export const publicGet =
+  (run: (call: Call) => Promise<Response>) =>
+  async (request: Request, context: RouteContext) => {
+    const requestId = randomUUID();
+    try {
+      return await run({ request, db: getDb(), params: (await context.params) ?? {}, requestId });
+    } catch (error) {
+      return failure(error, requestId);
+    }
+  };
+
 /** Yetki her istekte sunucuda denetlenir; menünün gizli olması erişim denetimi değildir. */
 export const staffRoute =
   (access: Access, run: (call: Call & { staff: Staff }) => Promise<Response>) =>

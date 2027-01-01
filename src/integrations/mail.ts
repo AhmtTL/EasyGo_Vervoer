@@ -6,6 +6,8 @@ export interface MailMessage {
   subject: string;
   text: string;
   html?: string;
+  /** Verilmezse işletmenin yanıt adresi kullanılır. */
+  replyTo?: string;
 }
 
 export interface Mailer {

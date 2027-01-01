@@ -11,6 +11,16 @@ import { Drawer } from "@/components/ui/dialog";
 import { Logo } from "@/components/ui/logo";
 import { LanguageMenu, ThemeMenu, ThemeSwitcher } from "./preferences";
 
+/** Logo her yerde genel sitenin başlangıç sayfasına götürür. */
+export function HomeLogo({ size, priority, className }: { size: 72 | 96; priority?: boolean; className?: string }) {
+  const t = useTranslations("nav");
+  return (
+    <Link href="/" aria-label={t("toHome")} className={cx("block w-fit rounded-[4px] outline-accent", className)}>
+      <Logo size={size} priority={priority} />
+    </Link>
+  );
+}
+
 export interface NavItem {
   href: string;
   label: string;
@@ -30,12 +40,8 @@ export function SiteHeader({ items, current, signInHref, requestHref }: SiteHead
   return (
     <header className="border-b border-hairline bg-surface">
       <div className="page-gutter mx-auto flex max-w-[90rem] items-center gap-2 py-2 md:py-3">
-        <Link href="/" className="mr-2 shrink-0 rounded-[4px] md:hidden">
-          <Logo size={72} priority />
-        </Link>
-        <Link href="/" className="mr-5 hidden shrink-0 rounded-[4px] md:block">
-          <Logo size={96} priority />
-        </Link>
+        <HomeLogo size={72} priority className="mr-2 shrink-0 md:hidden" />
+        <HomeLogo size={96} priority className="mr-5 hidden shrink-0 md:block" />
         <nav aria-label={t("nav.main")} className="hidden flex-1 items-center gap-1 xl:flex">
           {items.map((item) => (
             <Link
@@ -98,7 +104,7 @@ export function SiteFooter({ groups }: { groups: FooterGroup[] }) {
       <div className="page-gutter mx-auto max-w-[90rem] py-10">
         <div className="grid gap-8 md:grid-cols-4">
           <div>
-            <Logo size={96} />
+            <HomeLogo size={96} />
             <p className="mt-3 max-w-xs text-on-navy-muted">{t("tagline")}</p>
           </div>
           {groups.map((group) => (
@@ -129,7 +135,7 @@ export function Sidebar({ label, items, current, compact }: { label: string; ite
   return (
     <nav aria-label={label} className={cx("bg-navy p-3 text-on-navy-muted", compact ? "w-24" : "w-60")}>
       <div className="mb-3">
-        <Logo size={compact ? 72 : 96} />
+        <HomeLogo size={compact ? 72 : 96} />
       </div>
       <ul className="grid gap-1">
         {items.map(({ href, label: text, icon: Icon }) => (

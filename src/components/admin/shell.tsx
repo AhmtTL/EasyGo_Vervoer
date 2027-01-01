@@ -1,11 +1,10 @@
 "use client";
 
-import { CarFront, EuroIcon, IdCard, LogOut, Settings, UserRound, Users } from "lucide-react";
+import { CarFront, EuroIcon, Globe, IdCard, LogOut, Settings, UserRound, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { AccountMenu, BottomNav, Sidebar } from "@/components/patterns/navigation";
-import { Logo } from "@/components/ui/logo";
+import { AccountMenu, BottomNav, HomeLogo, Sidebar } from "@/components/patterns/navigation";
 import { useToast } from "@/components/ui/toast";
 import { go } from "./go";
 import { useSubmit } from "./use-submit";
@@ -22,10 +21,11 @@ export function AdminShell({ name, email, children }: { name: string; email: str
     { href: "/admin/drivers", label: t("admin.drivers"), icon: IdCard },
     { href: "/admin/fares", label: t("admin.fares"), icon: EuroIcon },
     { href: "/admin/settings", label: t("admin.settings"), icon: Settings },
+    { href: "/", label: t("nav.website"), icon: Globe },
   ];
   const current = items.find((item) => path === item.href || path.startsWith(`${item.href}/`))?.href ?? "";
-  // Alt çubukta yer dar; tarifelere telefonda Ayarlar üzerinden gidilir.
-  const mobile = items.filter((item) => item.href !== "/admin/fares");
+  // Alt çubukta yer dar; telefonda tarifelere Ayarlar, siteye hesap menüsü ve logo üzerinden gidilir.
+  const mobile = items.filter((item) => item.href !== "/admin/fares" && item.href !== "/");
   const mobileCurrent = current === "/admin/fares" ? "/admin/settings" : current;
   const signOut = async () => {
     if (await submit({ method: "POST", path: "/auth/sign-out" })) go({ next: "login" });
@@ -36,6 +36,7 @@ export function AdminShell({ name, email, children }: { name: string; email: str
       name={name}
       email={email}
       items={[
+        { href: "/", label: t("nav.website"), icon: Globe },
         { href: "/admin/settings/security", label: t("settings.security"), icon: Settings },
         { label: t("nav.signOut"), icon: LogOut, onSelect: signOut },
       ]}
@@ -50,7 +51,7 @@ export function AdminShell({ name, email, children }: { name: string; email: str
   return (
     <div className="min-h-dvh md:flex">
       <header className="flex items-center justify-between bg-navy px-4 py-2 md:hidden">
-        <Logo size={72} priority />
+        <HomeLogo size={72} priority />
         <div>{account(true)}</div>
       </header>
       {[true, false].map((compact) => (

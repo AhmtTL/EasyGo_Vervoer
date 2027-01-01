@@ -84,9 +84,9 @@ const locales = ["NL", "EN", "TR"] as const;
 type Texts<T> = Record<Locale, T>;
 export async function listPlaces(db: Db) {
   const places = await db.popularPlace.findMany({ include: { translations: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
-  return places.map(({ id, address, latitude, longitude, active, revision, translations }) => {
+  return places.map(({ id, address, settlementCode, latitude, longitude, active, revision, translations }) => {
     const texts = <T>(read: (item: (typeof translations)[number] | undefined) => T) => Object.fromEntries(locales.map((locale) => [locale, read(translations.find((item) => item.locale === locale))])) as Texts<T>;
-    return { id, address, latitude: latitude?.toNumber() ?? null, longitude: longitude?.toNumber() ?? null, active, revision, names: texts((item) => item?.name ?? ""), meetingPoints: texts((item) => item?.meetingPoint ?? null) };
+    return { id, address, settlementCode, latitude: latitude?.toNumber() ?? null, longitude: longitude?.toNumber() ?? null, active, revision, names: texts((item) => item?.name ?? ""), meetingPoints: texts((item) => item?.meetingPoint ?? null) };
   });
 }
 export type PlaceView = Awaited<ReturnType<typeof listPlaces>>[number];

@@ -68,7 +68,11 @@
     "privacy": "Gizlilik",
     "cookies": "Çerezler",
     "tagline": "Baarn ve Utrecht’ten tüm Hollanda’ya önceden planlanan yolculuklar.",
-    "companyDetails": "[şirket bilgileri eklenecek]"
+    "companyDetails": "[şirket bilgileri eklenecek]",
+    "website": "Web sitesi",
+    "toHome": "EasyGo Vervoer, ana sayfaya git",
+    "workArea": "Hizmet bölgesi",
+    "airport": "Schiphol"
   },
   "admin": {
     "navigation": "Yönetim",
@@ -467,7 +471,8 @@
       "date": "Bu tarih zaten listede",
       "latitude": "Hollanda içinde bir enlem girin, örneğin 52,2094",
       "longitude": "Hollanda içinde bir boylam girin, örneğin 5,2849",
-      "settlements": "Her satıra 4 haneli kod ve ad yazın"
+      "settlements": "Her satıra 4 haneli kod ve ad yazın",
+      "message": "Sorunuzu kısaca yazın"
     },
     "TWO_FACTOR_INACTIVE": "İki adımlı giriş zaten kapalı.",
     "VERSION_PUBLISHED": "Bu sürüm yayımlanmış, artık değiştirilemez.",
@@ -481,7 +486,11 @@
     "NAME_IN_USE": "Bu ad zaten var.",
     "SETTLEMENT_IN_USE": "Bu kodlardan biri başka bir bölgeye ait.",
     "BASE_AREA": "Burası merkeziniz. Etkin ve bölgenize dahil kalır.",
-    "AREA_IN_USE": "Etkin bir sabit rota bu bölgeyi kullanıyor."
+    "AREA_IN_USE": "Etkin bir sabit rota bu bölgeyi kullanıyor.",
+    "LOCATIONS_UNAVAILABLE": "Adres araması şu an çalışmıyor.",
+    "ROUTE_UNAVAILABLE": "Bu rotayı şu an hesaplayamıyoruz.",
+    "ROUTE_NOT_FOUND": "Bu adresler arasında rota bulamadık.",
+    "TRIP_INVALID": "İşaretli alanları kontrol edin."
   },
   "users": {
     "title": "Kullanıcılar ve yetkiler",
@@ -527,7 +536,8 @@
     "signOutHint": "Değişiklikten sonra bu kişi yeniden giriş yapar.",
     "closeTitle": "{name} için erişim kapatılsın mı?",
     "closeText": "Bu kişinin oturumu hemen kapanır. Geçmiş kayıtlar korunur.",
-    "closeAction": "Erişimi kapat"
+    "closeAction": "Erişimi kapat",
+    "scope": "Bu listede yönetim paneline girebilen kişiler görünür, sahip olarak siz de buradasınız. Şoförler ve müşteriler kendi listelerindedir."
   },
   "forbidden": {
     "title": "Bunun için yetkiniz yok",
@@ -1059,6 +1069,488 @@
       "NL": "Hollandaca",
       "EN": "İngilizce",
       "TR": "Türkçe"
+    },
+    "lookup": "Adres ara",
+    "lookupHint": "Seçilen adres konumu ve yerleşim kodunu doldurur."
+  },
+  "trip": {
+    "title": "Nereye ve ne zaman gitmek istiyorsunuz?",
+    "intro": "Yolculuğunuzu girin. KDV dahil fiyatı hemen görürsünüz.",
+    "step1": "Rota ve fiyat",
+    "step2": "Bilgileriniz",
+    "step3": "Kontrol",
+    "progress": "Adım {step} / {total}",
+    "plan": "Yolculuğunuzu planlayın",
+    "free": "Hesap gerekmez. Önce fiyatı görürsünüz.",
+    "out": "Yolculuğunuz",
+    "outward": "Gidiş",
+    "return": "Dönüş",
+    "extra": "Ek yolculuk {number}",
+    "addStop": "Ara durak ekle",
+    "removeStop": "Ara durağı kaldır",
+    "addReturn": "Dönüş ekle",
+    "withReturn": "Dönüş ekle",
+    "addRide": "Başka yolculuk ekle",
+    "removeRide": "{name} kaldır",
+    "chooseDate": "Tarih seçin",
+    "chooseTime": "Saat seçin",
+    "check": "{count, plural, one {# alanı kontrol edin} other {# alanı kontrol edin}}",
+    "kept": "Diğer bilgileriniz duruyor.",
+    "problems": {
+      "PLACE": "Listeden bir adres seçin",
+      "SAME_PLACE": "Bir öncekinden farklı bir adres seçin",
+      "DATE": "Tarih seçin",
+      "TIME": "Saat seçin",
+      "TIME_TWICE": "İki saatten hangisini istediğinizi seçin",
+      "TOO_SOON": "Bu saat çok yakın. Daha geç bir saat seçin",
+      "TOO_FAR": "Bu tarih çok ileride",
+      "RETURN_EARLY": "Dönüş, gidişten sonra olmalı"
+    },
+    "promise": "Fiyatınızı hemen göreceksiniz",
+    "promise1": "KDV dahil",
+    "promise2": "Hesapsız talep",
+    "promise3": "Ödeme ancak onayımızdan sonra",
+    "withStops": "{count, plural, one {# ara duraklı yolculuk} other {# ara duraklı yolculuk}}",
+    "fixed": "Sabit fiyat",
+    "minimum": "Yolculuk başına en az",
+    "fare": "Yolculuk ücreti",
+    "notBinding": "Bu bir fiyattır. Yolculuğunuz ancak onayımızla kesinleşir.",
+    "requestSoon": "Çevrim içi talep yakında geliyor. Şimdilik bize yazın, yolculuğunuzu birlikte planlayalım.",
+    "sendMessage": "Mesaj gönder",
+    "attribution": "Rota verisi: OpenStreetMap",
+    "summary": "{name}: {route}. {when}. {passengers, plural, one {# yolcu} other {# yolcu}}.",
+    "unknown": "henüz seçilmedi",
+    "quoteIntro": "Bu yolculuk için teklif rica ediyorum:",
+    "noTimes": "Bugün için uygun saat kalmadı. Başka bir tarih seçin."
+  },
+  "cookies": {
+    "title": "Bu sitedeki çerezler",
+    "text": "Gerekli çerezleri kullanırız. Diğerlerine siz karar verirsiniz.",
+    "necessaryOnly": "Yalnız gerekli",
+    "all": "Hepsine izin ver",
+    "choose": "Kendim seçeyim",
+    "pageTitle": "Çerez tercihleri",
+    "pageIntro": "Hangi çerezleri kullanabileceğimizi siz seçersiniz.",
+    "necessary": "Gerekli",
+    "necessaryText": "Dil, görünüm ve giriş gibi sitenin çalışması için gereklidir.",
+    "always": "Her zaman açık",
+    "preferences": "Tercihler",
+    "preferencesText": "Ek seçimleri hatırlar. Şu an kullanmıyoruz.",
+    "statistics": "İstatistik",
+    "statisticsText": "Sitenin nasıl kullanıldığını gösterir. Şu an kullanmıyoruz.",
+    "save": "Seçimimi kaydet",
+    "saved": "Seçiminiz kaydedildi",
+    "savedText": "Bu sayfayı alttaki Çerezler bağlantısından her zaman açabilirsiniz."
+  },
+  "contact": {
+    "title": "İletişim",
+    "intro": "Yolculuk, ödeme veya iptal hakkında sorunuz mu var? Yardımcı olmaktan memnuniyet duyarız.",
+    "subject": "Konu",
+    "subjects": {
+      "ride": "Yolculukla ilgili soru",
+      "payment": "Ödeme veya fatura",
+      "cancellation": "İptal",
+      "quote": "Özel teklif",
+      "refund": "Para iadesi",
+      "other": "Başka bir konu"
+    },
+    "reference": "Referans (varsa)",
+    "message": "Mesajınız",
+    "messageHint": "Bu mesaja ödeme bilgisi yazmayın",
+    "send": "Mesajı gönder",
+    "purpose": "Bilgilerinizi yalnız yanıt vermek için kullanırız.",
+    "direct": "Doğrudan iletişim",
+    "phoneSoon": "[telefon numarası eklenecek]",
+    "emailSoon": "[e-posta adresi eklenecek]",
+    "unchecked": "Bu bilgiler henüz doğrulanmadı.",
+    "ownRide": "Kendi yolculuğunuzla mı ilgili?",
+    "ownRideText": "Referansınızı yazın, yolculuğunuzu daha hızlı buluruz.",
+    "sent": "Mesajınız gönderildi",
+    "sentText": "{email} adresine e-postayla yanıt vereceğiz. Başka bir şey yapmanız gerekmez.",
+    "home": "Ana sayfaya dön",
+    "another": "Başka mesaj gönder"
+  },
+  "complaint": {
+    "title": "Şikâyet ve yardım",
+    "intro": "Bir şey ters mi gitti? Bize yazın, araştıralım.",
+    "steps": {
+      "s1": {
+        "title": "Şikâyetinizi gönderirsiniz",
+        "text": "Aşağıdaki formu kullanın."
+      },
+      "s2": {
+        "title": "Onaylarız",
+        "text": "Şikâyetinizi okuduğumuzu bildiririz."
+      },
+      "s3": {
+        "title": "Araştırırız",
+        "text": "Yolculuğu, ödemeyi ve açıklamanızı inceleriz."
+      },
+      "s4": {
+        "title": "Yanıt alırsınız",
+        "text": "Kararımızı ve nedenini e-postayla bildiririz."
+      }
+    },
+    "form": "Şikâyetiniz",
+    "about": "Konu nedir?",
+    "message": "Ne oldu?",
+    "send": "Şikâyeti gönder",
+    "sent": "Şikâyetiniz gönderildi",
+    "dispute": "Birlikte çözemezsek",
+    "disputeText": "[Uyuşmazlık çözüm yolu henüz kesinleşmedi.]",
+    "refund": "İadenizle ilgili soru mu var?",
+    "refundText": "Konu olarak Para iadesi'ni seçip referansınızı yazın."
+  },
+  "site": {
+    "calculate": "Fiyatı hesapla",
+    "hours": "{count, plural, one {# saat} other {# saat}}",
+    "minutes": "{count, plural, one {# dakika} other {# dakika}}",
+    "home": {
+      "title": "Taksiniz önceden hazır.",
+      "intro": "Sabit fiyat ve kararlaştırılmış alış saati. Baarn ve Utrecht'ten tüm Hollanda'ya.",
+      "check1": "Fiyatı KDV dahil önceden bilirsiniz",
+      "check2": "Her yolculuğu kişisel olarak onaylarız",
+      "check3": "Alıştan {free} öncesine kadar ücretsiz iptal"
+    },
+    "cancelAlways": "İptal her zaman ücretsizdir",
+    "price": {
+      "title": "Binmeden önce fiyatı bilirsiniz",
+      "text": "Kabul ettiğiniz fiyat, ödeyeceğiniz fiyattır. Trafik yoğun olsa bile.",
+      "perKm": "kilometre başına",
+      "minimum": "yolculuk başına en az",
+      "inside": "{place} içinde sabit",
+      "all": "Tüm tarifeleri gör",
+      "example": "Örnek",
+      "extras": "Bazı yolculuklara ek ücret uygulanır. Önceden gördüğünüz fiyata her zaman dahildir."
+    },
+    "steps": {
+      "title": "Nasıl çalışır",
+      "s1": {
+        "title": "Hesaplayın",
+        "text": "Rotanızı, tarih ve saati girin. Fiyatı ve süreyi hemen görürsünüz."
+      },
+      "s2": {
+        "title": "Talep edin",
+        "text": "Bilgilerinizi bırakın, ödeme yolunu seçin. Henüz bir şey ödemezsiniz."
+      },
+      "s3": {
+        "title": "Onaylarız",
+        "text": "Planı kontrol edip size e-posta göndeririz. Yolculuk ancak o zaman kesinleşir."
+      },
+      "s4": {
+        "title": "Binin",
+        "text": "Şoförünüz kararlaştırılan saatte gelir. Yolculuktan sonra faturanızı ve fişinizi alırsınız."
+      }
+    },
+    "airport": {
+      "title": "Schiphol'de saat kaçta olmak istiyorsunuz?",
+      "text": "Bize varış saatinizi söyleyin. Yol süresini ve ek payı düşerek alış saatini hesaplarız. Uçuş numaranız gerekmez.",
+      "plan": "Schiphol yolculuğu planla",
+      "pickup": "Sizi alırız",
+      "arrive": "Schiphol'desiniz",
+      "sum": "{drive} dk yol + {margin} dk pay",
+      "example": "Bir örnek",
+      "pageTitle": "Schiphol'e ve Schiphol'den taksi",
+      "pageIntro": "Ne zaman orada olmak istediğinizi söyleyin. Alış saatinizi biz hesaplarız.",
+      "to": "Schiphol'e",
+      "toText": "Havalimanında olmak istediğiniz saati seçin. Check-in ve güvenlik için pay bırakın.",
+      "check1": "Yol süresi ve {margin} dakika pay hesaba katılır",
+      "check2": "Alış bir önceki akşama denk gelse bile",
+      "check3": "Uçuş numaranız gerekmez",
+      "from": "Schiphol'den eve",
+      "from1": {
+        "title": "Rahat bir alış saati seçin",
+        "text": "Bagajınız ve çıkışa yürüyüş için zaman ayırın."
+      },
+      "from2": {
+        "title": "Net buluşma noktası",
+        "text": "Buluşma noktasını talebinizde ve onayda görürsünüz."
+      },
+      "questions": "Schiphol hakkında sorular",
+      "q1": {
+        "q": "Uçuşumu takip ediyor musunuz?",
+        "a": "Hayır. Sizinle kararlaştırdığımız saatte geliriz. Uçuşunuz değişirse bize hemen ulaşın."
+      },
+      "q2": {
+        "q": "Gidiş ve dönüşü birlikte isteyebilir miyim?",
+        "a": "Evet. İki ayrı saatli tek bir talep oluşturursunuz."
+      },
+      "q3": {
+        "q": "Gece de yolculuk yapabilir miyim?",
+        "a": "Her saati isteyebilirsiniz. Planı kontrol eder, yolculuğu e-postayla onaylarız."
+      },
+      "ctaTitle": "Schiphol yolculuğunuzu planlayın"
+    },
+    "options": {
+      "title": "Önemli her randevu için",
+      "return": {
+        "title": "Gidiş dönüş",
+        "text": "Tek talep, iki ayrı saat. Yalnız dönüşü de iptal edebilirsiniz."
+      },
+      "stops": {
+        "title": "Yolda durmak",
+        "text": "Ara durak ekleyin, ücreti hemen görün."
+      },
+      "multiple": {
+        "title": "Birden çok yolculuk",
+        "text": "Ayrı yolculukları tek seferde, her birine kendi alış saatiyle planlayın."
+      },
+      "single": {
+        "title": "Tek yön",
+        "text": "Kapıdan kapıya, seçtiğiniz saatte."
+      },
+      "airport": {
+        "title": "Schiphol",
+        "text": "Ne zaman orada olacağınızı seçin. Alış saatini biz hesaplarız."
+      },
+      "quote": {
+        "title": "Özel teklif",
+        "text": "Çevrim içi olmuyor mu? Teklif isteyin, birlikte bakalım."
+      }
+    },
+    "area": {
+      "title": "Baarn ve Utrecht'ten tüm Hollanda'ya",
+      "other": "Yeriniz listede yok mu? Adresinizi girmeniz yeterli.",
+      "view": "Hizmet bölgemizi gör",
+      "pageTitle": "Hizmet bölgemiz",
+      "pageIntro": "Merkezimiz Baarn ve Utrecht. Hollanda'nın her yerine gideriz.",
+      "popular": "Popüler yerler",
+      "outside": "Bölgemiz dışındaki yolculuklar",
+      "outside1": {
+        "title": "Baarn ve Utrecht dışından alış",
+        "text": "Bunu da isteyebilirsiniz. Önce size zamanında ulaşıp ulaşamayacağımızı kontrol ederiz."
+      },
+      "outside2": {
+        "title": "Fiyat önceden belli",
+        "text": "Fiyat gördüğünüzden farklı olursa önce onayınızı isteriz."
+      }
+    },
+    "sure": {
+      "title": "Sonradan sürpriz yok",
+      "pay": {
+        "title": "Ancak onayımızdan sonra ödersiniz",
+        "text": "iDEAL / Wero veya kartla çevrim içi. Ya da yolculuktan sonra takside nakit veya kartla."
+      },
+      "cancel": {
+        "title": "{free} öncesine kadar ücretsiz iptal",
+        "text": "Sonrasında yalnız kanıtlanabilir zararı ödersiniz; önceden gördüğünüz üst sınırı asla aşmaz."
+      },
+      "account": {
+        "title": "Hesap gerekmez",
+        "text": "Talebinizi e-postanızdaki kişisel bağlantıdan takip edersiniz."
+      }
+    },
+    "faq": {
+      "title": "Bilmekte fayda var",
+      "all": "Tüm soruları gör",
+      "pageIntro": "En sık sorulan soruların kısa yanıtları.",
+      "search": "Sorularda ara",
+      "searchHint": "Örneğin: iptal",
+      "count": "{count, plural, =0 {Soru bulunamadı} one {# soru bulundu} other {# soru bulundu}}",
+      "request": "Talep",
+      "pricing": "Fiyat ve ödeme",
+      "change": "Değişiklik ve iptal",
+      "more": "Başka sorunuz mu var?",
+      "moreText": "Bize yazın. E-postayla yanıt veririz.",
+      "items": {
+        "final": {
+          "q": "Yolculuğum ne zaman kesinleşir?",
+          "a": "Ancak e-postayla onayladığımızda. Talep henüz anlaşma değildir."
+        },
+        "account": {
+          "q": "Hesap açmam gerekir mi?",
+          "a": "Hayır. Talebinizi e-postanızdaki kişisel bağlantıdan takip edersiniz."
+        },
+        "ahead": {
+          "q": "Ne kadar önceden talep oluşturabilirim?",
+          "a": "En az {notice}, en fazla {days} gün önceden."
+        },
+        "price": {
+          "q": "Fiyatım nasıl hesaplanır?",
+          "a": "Kilometre başına {perKm}, yolculuk başına en az {minimum} alırız. Sabit fiyat veya ek ücret varsa önceden fiyatınızda görürsünüz."
+        },
+        "pay": {
+          "q": "Ne zaman öderim?",
+          "a": "Ancak onayımızdan sonra. Çevrim içi ya da yolculuktan sonra takside nakit veya kartla ödersiniz."
+        },
+        "invoice": {
+          "q": "Fatura alır mıyım?",
+          "a": "Evet. Yolculuktan sonra faturanız ve fişiniz e-postayla gelir."
+        },
+        "cost": {
+          "q": "İptal ne kadar tutar?",
+          "a": "Alıştan {free} öncesine kadar ücretsiz. Sonrasında yalnız kanıtlanabilir zarar, en fazla talebinizde gördüğünüz üst sınır kadar."
+        },
+        "oneWay": {
+          "q": "Yalnız dönüşümü iptal edebilir miyim?",
+          "a": "Evet. Her yolculuğun kendi saati ve kendi iptal süresi vardır."
+        },
+        "proposal": {
+          "q": "Başka saat önerisi nedir?",
+          "a": "Saatiniz uygun değilse başka bir saat öneririz. Karar sizin. Onayınız olmadan hiçbir şey değişmez."
+        }
+      }
+    },
+    "cta": {
+      "title": "Sizi nereye götürelim?",
+      "text": "Fiyatınızı hesaplayın. Hiçbir yükümlülük doğurmaz.",
+      "ready": "Planlamaya hazır mısınız?",
+      "readyText": "KDV dahil fiyatı hemen görürsünüz. Hiçbir yükümlülük doğurmaz."
+    },
+    "services": {
+      "intro": "Tek yolculuk ya da bütün gün ulaşım: hepsini tek talepte planlarsınız.",
+      "plan": "Yolculuk planla",
+      "choose": "Gününüze uyanı seçin",
+      "ask": "Teklif iste"
+    },
+    "fares": {
+      "intro": "Tüm fiyatlar KDV dahildir. Talep oluşturmadan önce fiyatınızı görürsünüz.",
+      "examples": "Hesap örnekleri",
+      "trip": "Yolculuk",
+      "distance": "Mesafe",
+      "calculation": "Hesap",
+      "total": "Fiyat",
+      "short": "Kısa yolculuk",
+      "inside": "{place} içinde",
+      "other": "Başka bir yere",
+      "fixed": "Sabit fiyat",
+      "minimum": "Yolculuk başına en az",
+      "note": "Mesafeler örnektir. Kendi fiyatınızı adresleri girince görürsünüz.",
+      "returnTitle": "Gidiş dönüş: iki yolculuk, tek toplam",
+      "returnText": "Her yolculuğun kendi fiyatı vardır. Tek bir toplam görürsünüz.",
+      "out": "Ara duraklı gidiş",
+      "back": "Dönüş",
+      "sum": "Toplam"
+    },
+    "about": {
+      "title": "EasyGo Vervoer hakkında",
+      "intro": "Sizi randevuyla, Baarn ve Utrecht'ten tüm Hollanda'ya götürürüz.",
+      "how": "Nasıl çalışırız",
+      "w1": {
+        "title": "Fiyatta açıklık",
+        "text": "Talep oluşturmadan önce KDV dahil fiyatı görürsünüz."
+      },
+      "w2": {
+        "title": "Kişisel onay",
+        "text": "Her talebe kendimiz bakar, yanıtımızı e-postayla göndeririz."
+      },
+      "w3": {
+        "title": "Kolay ulaşılır",
+        "text": "Sorunuz mu var? İletişim formuyla doğrudan bize ulaşır."
+      },
+      "count": "Neye güvenebilirsiniz",
+      "c1": "Trafik yoğun olsa da sabit fiyat",
+      "c2": "Kararlaştırılmış alış saati",
+      "c3": "Ödeme ancak onayımızdan sonra",
+      "c4": "İptal için açık kurallar",
+      "company": "Şirket bilgileri",
+      "name": "Şirket adı",
+      "coc": "Ticaret odası (KvK) numarası",
+      "vat": "KDV numarası",
+      "address": "Adres",
+      "permit": "Ruhsat",
+      "soon": "[eklenecek]"
+    },
+    "cancel": {
+      "title": "İptal ve iade",
+      "intro": "Alıştan {free} öncesine kadar ücretsiz iptal edersiniz.",
+      "c1": {
+        "title": "Zamanında iptal",
+        "text": "Hiçbir şey ödemezsiniz. Ödediyseniz tamamı iade edilir."
+      },
+      "c2": {
+        "title": "Geç iptal",
+        "text": "Yalnız kanıtlayabildiğimiz zararı, sabit bir üst sınıra kadar alırız."
+      },
+      "c3": {
+        "title": "Biz iptal edersek",
+        "text": "Hiçbir şey ödemezsiniz, ödediğiniz tutar tamamen iade edilir."
+      },
+      "example": "Örnek: alış {pickup}. {until} dahil ücretsiz iptal edersiniz.",
+      "maxTitle": "Bundan fazlasını asla ödemezsiniz",
+      "maxText": "Üst sınır, yolculuk ücretinin %{rate} kadarıdır ve fiyat grubuna göre ayrıca sınırlanır.",
+      "fare": "Yolculuk ücreti",
+      "cap": "Üst sınır",
+      "range": "{from} – {to}",
+      "above": "{from} ve üzeri",
+      "current": "Bunlar güncel tutarlardır. Yolculuğunuzda, talebinizde gördüğünüz üst sınır geçerlidir.",
+      "examples": "Örnekler",
+      "exampleRow": "Ücret {fare}: en fazla {max} ödersiniz.",
+      "exampleLoss": "Ücret {fare}, kanıtlanan zarar {loss}: {fee} ödersiniz, {back} iade alırsınız.",
+      "oneWay": "Yalnız dönüşü iptal etmek",
+      "oneWayText": "Mümkün. Gidişiniz aynen devam eder. Her yolculuğun kendi süresi vardır.",
+      "disagree": "Kararımıza katılmıyor musunuz?",
+      "disagreeText": "Nedenini yazın. Yeniden değerlendiririz.",
+      "object": "İtiraz et"
+    },
+    "legal": {
+      "onPage": "Bu sayfada",
+      "draft": "Bu bir taslaktır",
+      "draftText": "Kesin metin hukuki görüşten sonra eklenecek."
+    },
+    "terms": {
+      "title": "Genel koşullar",
+      "intro": "Sizinle EasyGo Vervoer arasındaki koşullar.",
+      "request": {
+        "title": "Talebiniz",
+        "text": "Talep henüz sözleşme değildir. Yolculuğunuz e-postayla onayladığımızda kesinleşir."
+      },
+      "price": {
+        "title": "Fiyat",
+        "text": "Kabul ettiğiniz fiyat KDV dahildir ve onayınız olmadan değişmez."
+      },
+      "proposal": {
+        "title": "Başka saat önerisi",
+        "text": "Başka bir saat önerebiliriz. Zamanında yanıt vermezseniz öneri düşer ve bir şey ödemezsiniz."
+      },
+      "pay": {
+        "title": "Ödeme",
+        "text": "Onayımızdan sonra çevrim içi ya da yolculuktan sonra takside ödersiniz."
+      },
+      "cancel": {
+        "title": "İptal",
+        "text": "Kurallar ve tutarlar İptal ve iade sayfasındadır."
+      },
+      "liability": {
+        "title": "Sorumluluk",
+        "text": "[Metin hukuki görüşten sonra eklenecek.]"
+      },
+      "complaints": {
+        "title": "Şikâyetler",
+        "text": "Şikâyetinizi Şikâyet ve yardım sayfasından gönderin. E-postayla yanıt alırsınız."
+      }
+    },
+    "privacy": {
+      "title": "Gizlilik",
+      "intro": "Hangi bilgileri neden kullandığımız.",
+      "what": {
+        "title": "Hangi bilgileri isteriz",
+        "text": "Adınız, e-posta adresiniz, telefon numaranız, rotanız ve saatleriniz."
+      },
+      "why": {
+        "title": "Ne için kullanırız",
+        "text": "Yolculuğunuzu planlamak, yapmak, ücretlendirmek ve sorularınızı yanıtlamak için."
+      },
+      "not": {
+        "title": "Neyi istemeyiz",
+        "text": "Uçuş numarası, anlık konum veya kart bilgisi istemeyiz."
+      },
+      "share": {
+        "title": "Kimlerle paylaşırız",
+        "text": "Yalnız adres arama, ödeme ve e-posta gibi yolculuğunuz için gereken taraflarla. [Kesin liste eklenecek.]"
+      },
+      "keep": {
+        "title": "Ne kadar saklarız",
+        "text": "[Saklama süreleri henüz belirlenmedi.]"
+      },
+      "rights": {
+        "title": "Haklarınız",
+        "text": "Bilgilerinizi görebilir, düzelttirebilir veya sildirebilirsiniz. Bunun için bize yazın."
+      },
+      "contact": {
+        "title": "Gizlilikle ilgili iletişim",
+        "text": "[İletişim adresi eklenecek.]"
+      }
     }
   }
 }

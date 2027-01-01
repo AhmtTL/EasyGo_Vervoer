@@ -68,7 +68,11 @@
     "privacy": "Privacy",
     "cookies": "Cookies",
     "tagline": "Vooraf geplande ritten vanuit Baarn en Utrecht, door heel Nederland.",
-    "companyDetails": "[bedrijfsgegevens nog in te vullen]"
+    "companyDetails": "[bedrijfsgegevens nog in te vullen]",
+    "website": "Website",
+    "toHome": "EasyGo Vervoer, naar de startpagina",
+    "workArea": "Werkgebied",
+    "airport": "Schiphol"
   },
   "admin": {
     "navigation": "Beheer",
@@ -467,7 +471,8 @@
       "date": "Deze datum staat al in de lijst",
       "latitude": "Vul een breedtegraad in Nederland in, zoals 52,2094",
       "longitude": "Vul een lengtegraad in Nederland in, zoals 5,2849",
-      "settlements": "Zet per regel een code van 4 cijfers en een naam"
+      "settlements": "Zet per regel een code van 4 cijfers en een naam",
+      "message": "Schrijf kort wat uw vraag is"
     },
     "TWO_FACTOR_INACTIVE": "Inloggen in twee stappen staat al uit.",
     "VERSION_PUBLISHED": "Deze versie is al gepubliceerd en kan niet meer worden gewijzigd.",
@@ -481,7 +486,11 @@
     "NAME_IN_USE": "Deze naam bestaat al.",
     "SETTLEMENT_IN_USE": "Een van deze codes hoort al bij een andere plaats.",
     "BASE_AREA": "Dit is uw standplaats. Die blijft actief en hoort bij uw regio.",
-    "AREA_IN_USE": "Een actieve vaste route gebruikt deze plaats."
+    "AREA_IN_USE": "Een actieve vaste route gebruikt deze plaats.",
+    "LOCATIONS_UNAVAILABLE": "Adressen zoeken lukt nu niet.",
+    "ROUTE_UNAVAILABLE": "We kunnen deze route nu niet berekenen.",
+    "ROUTE_NOT_FOUND": "We vinden geen route tussen deze adressen.",
+    "TRIP_INVALID": "Controleer de gemarkeerde velden."
   },
   "users": {
     "title": "Gebruikers en rechten",
@@ -527,7 +536,8 @@
     "signOutHint": "Na een wijziging moet deze persoon opnieuw inloggen.",
     "closeTitle": "Toegang van {name} sluiten?",
     "closeText": "Deze persoon wordt direct uitgelogd. De geschiedenis blijft bewaard.",
-    "closeAction": "Toegang sluiten"
+    "closeAction": "Toegang sluiten",
+    "scope": "Hier staan mensen die in het beheer kunnen inloggen, ook u als eigenaar. Chauffeurs en klanten vindt u in hun eigen lijst."
   },
   "forbidden": {
     "title": "U heeft hiervoor geen rechten",
@@ -1059,6 +1069,488 @@
       "NL": "Nederlands",
       "EN": "Engels",
       "TR": "Turks"
+    },
+    "lookup": "Adres zoeken",
+    "lookupHint": "Een gekozen adres vult de positie en de woonplaatscode in."
+  },
+  "trip": {
+    "title": "Waar en wanneer wilt u rijden?",
+    "intro": "Vul uw rit in. U ziet daarna direct de prijs, inclusief btw.",
+    "step1": "Route en prijs",
+    "step2": "Uw gegevens",
+    "step3": "Controleren",
+    "progress": "Stap {step} van {total}",
+    "plan": "Plan uw rit",
+    "free": "Geen account nodig. U ziet eerst de prijs.",
+    "out": "Uw rit",
+    "outward": "Heenrit",
+    "return": "Terugrit",
+    "extra": "Extra rit {number}",
+    "addStop": "Tussenstop toevoegen",
+    "removeStop": "Tussenstop verwijderen",
+    "addReturn": "Terugrit toevoegen",
+    "withReturn": "Retour toevoegen",
+    "addRide": "Nog een rit toevoegen",
+    "removeRide": "{name} verwijderen",
+    "chooseDate": "Kies datum",
+    "chooseTime": "Kies tijd",
+    "check": "{count, plural, one {Controleer # veld} other {Controleer # velden}}",
+    "kept": "Uw andere gegevens staan er nog.",
+    "problems": {
+      "PLACE": "Kies een adres uit de lijst",
+      "SAME_PLACE": "Kies een ander adres dan het vorige",
+      "DATE": "Kies een datum",
+      "TIME": "Kies een tijd",
+      "TIME_TWICE": "Kies welke van de twee tijden u bedoelt",
+      "TOO_SOON": "Deze tijd is te kort dag. Kies een latere tijd",
+      "TOO_FAR": "Deze datum is te ver vooruit",
+      "RETURN_EARLY": "De terugrit moet na de heenrit zijn"
+    },
+    "promise": "U ziet straks direct uw prijs",
+    "promise1": "Inclusief btw",
+    "promise2": "Aanvragen zonder account",
+    "promise3": "Betalen pas na onze bevestiging",
+    "withStops": "{count, plural, one {Rit met # tussenstop} other {Rit met # tussenstops}}",
+    "fixed": "Vaste prijs",
+    "minimum": "Minimum per rit",
+    "fare": "Ritprijs",
+    "notBinding": "Dit is een prijs. Uw rit staat pas vast na onze bevestiging.",
+    "requestSoon": "Online aanvragen komt binnenkort. Stuur ons nu een bericht, dan plannen we uw rit met u.",
+    "sendMessage": "Bericht sturen",
+    "attribution": "Route op basis van OpenStreetMap",
+    "summary": "{name}: {route}. {when}. {passengers, plural, one {# persoon} other {# personen}}.",
+    "unknown": "nog niet gekozen",
+    "quoteIntro": "Graag een offerte voor deze rit:",
+    "noTimes": "Vandaag zijn er geen tijden meer. Kies een andere datum."
+  },
+  "cookies": {
+    "title": "Cookies op deze website",
+    "text": "We gebruiken noodzakelijke cookies. Over andere cookies beslist u zelf.",
+    "necessaryOnly": "Alleen noodzakelijk",
+    "all": "Alles toestaan",
+    "choose": "Zelf kiezen",
+    "pageTitle": "Cookievoorkeuren",
+    "pageIntro": "U kiest welke cookies we mogen gebruiken.",
+    "necessary": "Noodzakelijk",
+    "necessaryText": "Nodig om de website te laten werken, zoals uw taal, weergave en inloggen.",
+    "always": "Altijd aan",
+    "preferences": "Voorkeuren",
+    "preferencesText": "Onthoudt extra keuzes. Die gebruiken we nu niet.",
+    "statistics": "Statistiek",
+    "statisticsText": "Laat zien hoe de website wordt gebruikt. Die gebruiken we nu niet.",
+    "save": "Mijn keuze opslaan",
+    "saved": "Uw keuze is opgeslagen",
+    "savedText": "U kunt deze pagina altijd opnieuw openen via Cookies onderaan."
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Heeft u een vraag over een rit, betaling of annulering? Wij helpen u graag.",
+    "subject": "Onderwerp",
+    "subjects": {
+      "ride": "Vraag over een rit",
+      "payment": "Betaling of factuur",
+      "cancellation": "Annulering",
+      "quote": "Offerte op maat",
+      "refund": "Terugbetaling",
+      "other": "Iets anders"
+    },
+    "reference": "Referentie (als u die heeft)",
+    "message": "Uw bericht",
+    "messageHint": "Zet geen betaalgegevens in dit bericht",
+    "send": "Bericht versturen",
+    "purpose": "We gebruiken uw gegevens alleen om te antwoorden.",
+    "direct": "Direct contact",
+    "phoneSoon": "[telefoonnummer volgt]",
+    "emailSoon": "[e-mailadres volgt]",
+    "unchecked": "Deze gegevens zijn nog niet gecontroleerd.",
+    "ownRide": "Gaat het om uw eigen rit?",
+    "ownRideText": "Vul uw referentie in, dan vinden we uw rit sneller.",
+    "sent": "Uw bericht is verstuurd",
+    "sentText": "We antwoorden per e-mail op {email}. U hoeft verder niets te doen.",
+    "home": "Terug naar home",
+    "another": "Nog een bericht sturen"
+  },
+  "complaint": {
+    "title": "Klachten en hulp",
+    "intro": "Is er iets niet goed gegaan? Vertel het ons, dan zoeken we het uit.",
+    "steps": {
+      "s1": {
+        "title": "U stuurt uw klacht",
+        "text": "Gebruik het formulier hieronder."
+      },
+      "s2": {
+        "title": "Wij bevestigen",
+        "text": "U krijgt bericht dat we uw klacht hebben gelezen."
+      },
+      "s3": {
+        "title": "Wij onderzoeken",
+        "text": "We bekijken de rit, de betaling en uw uitleg."
+      },
+      "s4": {
+        "title": "U krijgt antwoord",
+        "text": "We mailen u onze beslissing en de reden."
+      }
+    },
+    "form": "Uw klacht",
+    "about": "Waar gaat het over?",
+    "message": "Wat is er gebeurd?",
+    "send": "Klacht versturen",
+    "sent": "Uw klacht is verstuurd",
+    "dispute": "Komen we er samen niet uit?",
+    "disputeText": "[Geschillenregeling wordt nog bevestigd.]",
+    "refund": "Vraag over uw terugbetaling?",
+    "refundText": "Kies Terugbetaling als onderwerp en vul uw referentie in."
+  },
+  "site": {
+    "calculate": "Bereken ritprijs",
+    "hours": "{count, plural, one {# uur} other {# uur}}",
+    "minutes": "{count, plural, one {# minuut} other {# minuten}}",
+    "home": {
+      "title": "Uw taxi vooraf geregeld.",
+      "intro": "Een vaste prijs en een afgesproken ophaaltijd. Vanuit Baarn en Utrecht, door heel Nederland.",
+      "check1": "U weet de prijs vooraf, inclusief btw",
+      "check2": "Wij bevestigen elke rit persoonlijk",
+      "check3": "Kosteloos annuleren tot {free} voor ophalen"
+    },
+    "cancelAlways": "Annuleren is altijd kosteloos",
+    "price": {
+      "title": "U weet de prijs voordat u instapt",
+      "text": "De prijs die u accepteert, is de prijs die u betaalt. Ook bij drukte onderweg.",
+      "perKm": "per kilometer",
+      "minimum": "minimum per rit",
+      "inside": "vast binnen {place}",
+      "all": "Alle tarieven bekijken",
+      "example": "Voorbeeld",
+      "extras": "Voor sommige ritten geldt een toeslag. Die zit altijd al in de prijs die u vooraf ziet."
+    },
+    "steps": {
+      "title": "Zo werkt het",
+      "s1": {
+        "title": "Bereken",
+        "text": "Vul uw route, datum en tijd in. U ziet direct de prijs en de reistijd."
+      },
+      "s2": {
+        "title": "Vraag aan",
+        "text": "Laat uw gegevens achter en kies hoe u wilt betalen. U betaalt nog niets."
+      },
+      "s3": {
+        "title": "Wij bevestigen",
+        "text": "We controleren de planning en mailen u. Pas dan staat uw rit vast."
+      },
+      "s4": {
+        "title": "Stap in",
+        "text": "Uw chauffeur komt op de afgesproken tijd. Na de rit krijgt u uw factuur en ritbewijs."
+      }
+    },
+    "airport": {
+      "title": "Hoe laat wilt u op Schiphol zijn?",
+      "text": "U vertelt ons uw aankomsttijd. Wij rekenen de reistijd en extra marge terug naar een ophaaltijd. Uw vluchtnummer is niet nodig.",
+      "plan": "Rit naar Schiphol plannen",
+      "pickup": "Wij halen u op",
+      "arrive": "U bent op Schiphol",
+      "sum": "{drive} min rijden + {margin} min marge",
+      "example": "Een voorbeeld",
+      "pageTitle": "Taxi van en naar Schiphol",
+      "pageIntro": "U vertelt ons hoe laat u er wilt zijn. Wij rekenen uw ophaaltijd uit.",
+      "to": "Naar Schiphol",
+      "toText": "Kies zelf hoe laat u op de luchthaven wilt zijn. Houd rekening met inchecken en controle.",
+      "check1": "Reistijd en {margin} minuten marge zijn meegerekend",
+      "check2": "Ook als de ophaaltijd op de avond ervoor valt",
+      "check3": "Uw vluchtnummer is niet nodig",
+      "from": "Van Schiphol naar huis",
+      "from1": {
+        "title": "Kies een ruime ophaaltijd",
+        "text": "Reken tijd voor uw bagage en de wandeling naar de uitgang."
+      },
+      "from2": {
+        "title": "Duidelijk ontmoetingspunt",
+        "text": "U ziet het ontmoetingspunt bij uw aanvraag en in de bevestiging."
+      },
+      "questions": "Vragen over Schiphol",
+      "q1": {
+        "q": "Volgen jullie mijn vlucht?",
+        "a": "Nee. We rijden op de tijd die u met ons afspreekt. Verandert uw vlucht? Neem dan zo snel mogelijk contact op."
+      },
+      "q2": {
+        "q": "Kan ik heen en terug tegelijk aanvragen?",
+        "a": "Ja. U doet één aanvraag met twee eigen tijden."
+      },
+      "q3": {
+        "q": "Kan ik ook 's nachts rijden?",
+        "a": "U kunt elke tijd aanvragen. We controleren de planning en bevestigen uw rit per e-mail."
+      },
+      "ctaTitle": "Plan uw rit naar Schiphol"
+    },
+    "options": {
+      "title": "Voor elke afspraak die telt",
+      "return": {
+        "title": "Heen en terug",
+        "text": "Eén aanvraag, twee eigen tijden. U kunt ook alleen de terugrit annuleren."
+      },
+      "stops": {
+        "title": "Onderweg stoppen",
+        "text": "Voeg tussenstops toe en zie meteen wat de rit kost."
+      },
+      "multiple": {
+        "title": "Meerdere ritten",
+        "text": "Plan aparte ritten in één keer, elk met een eigen ophaaltijd."
+      },
+      "single": {
+        "title": "Enkele rit",
+        "text": "Van deur tot deur, op de tijd die u kiest."
+      },
+      "airport": {
+        "title": "Schiphol",
+        "text": "U kiest wanneer u er wilt zijn. Wij rekenen uw ophaaltijd uit."
+      },
+      "quote": {
+        "title": "Offerte op maat",
+        "text": "Lukt het online niet? Vraag een offerte aan, dan kijken wij mee."
+      }
+    },
+    "area": {
+      "title": "Vanuit Baarn en Utrecht, door heel Nederland",
+      "other": "Staat uw plaats er niet bij? Vul gewoon uw adres in.",
+      "view": "Bekijk ons werkgebied",
+      "pageTitle": "Ons werkgebied",
+      "pageIntro": "Onze basis is Baarn en Utrecht. We rijden naar bestemmingen in heel Nederland.",
+      "popular": "Populaire plaatsen",
+      "outside": "Ritten buiten onze regio",
+      "outside1": {
+        "title": "Ophalen buiten Baarn en Utrecht",
+        "text": "Ook dat kunt u aanvragen. We controleren eerst of we op tijd bij u kunnen zijn."
+      },
+      "outside2": {
+        "title": "Prijs staat vooraf vast",
+        "text": "Wijkt de prijs af van wat u zag? Dan vragen we eerst uw akkoord."
+      }
+    },
+    "sure": {
+      "title": "Geen verrassingen achteraf",
+      "pay": {
+        "title": "U betaalt pas na onze bevestiging",
+        "text": "Online met iDEAL / Wero of kaart. Of na de rit in de taxi, contant of met pin."
+      },
+      "cancel": {
+        "title": "Kosteloos annuleren tot {free} vooraf",
+        "text": "Daarna betaalt u alleen aantoonbare schade, nooit meer dan het maximum dat u vooraf ziet."
+      },
+      "account": {
+        "title": "Geen account nodig",
+        "text": "U volgt uw aanvraag via de persoonlijke link in uw e-mail."
+      }
+    },
+    "faq": {
+      "title": "Goed om te weten",
+      "all": "Alle vragen bekijken",
+      "pageIntro": "Korte antwoorden op de meest gestelde vragen.",
+      "search": "Zoek in de vragen",
+      "searchHint": "Bijvoorbeeld: annuleren",
+      "count": "{count, plural, =0 {Geen vraag gevonden} one {# vraag gevonden} other {# vragen gevonden}}",
+      "request": "Aanvragen",
+      "pricing": "Prijs en betalen",
+      "change": "Wijzigen en annuleren",
+      "more": "Nog een vraag?",
+      "moreText": "Stuur ons een bericht. We antwoorden per e-mail.",
+      "items": {
+        "final": {
+          "q": "Wanneer is mijn rit definitief?",
+          "a": "Pas na onze bevestiging per e-mail. Een aanvraag is nog geen afspraak."
+        },
+        "account": {
+          "q": "Heb ik een account nodig?",
+          "a": "Nee. U volgt uw aanvraag via de persoonlijke link in uw e-mail."
+        },
+        "ahead": {
+          "q": "Hoe ver vooruit kan ik een rit aanvragen?",
+          "a": "Van {notice} tot {days} dagen vooruit."
+        },
+        "price": {
+          "q": "Hoe wordt mijn prijs berekend?",
+          "a": "We rekenen {perKm} per kilometer, met een minimum van {minimum} per rit. Een vaste prijs of toeslag ziet u vooraf in uw ritprijs."
+        },
+        "pay": {
+          "q": "Wanneer moet ik betalen?",
+          "a": "Pas na onze bevestiging. U betaalt online, of na de rit in de taxi met contant geld of pin."
+        },
+        "invoice": {
+          "q": "Krijg ik een factuur?",
+          "a": "Ja. Na de rit ontvangt u uw factuur en ritbewijs per e-mail."
+        },
+        "cost": {
+          "q": "Wat kost annuleren?",
+          "a": "Tot en met {free} voor ophalen niets. Daarna alleen aantoonbare schade, tot het maximum dat u bij uw aanvraag zag."
+        },
+        "oneWay": {
+          "q": "Kan ik alleen mijn terugrit annuleren?",
+          "a": "Ja. Elke rit heeft een eigen tijd en een eigen annuleertermijn."
+        },
+        "proposal": {
+          "q": "Wat is een voorstel voor een andere tijd?",
+          "a": "Is uw tijd niet vrij, dan stellen we een andere tijd voor. U beslist. Zonder uw akkoord verandert er niets."
+        }
+      }
+    },
+    "cta": {
+      "title": "Waar mogen we u naartoe brengen?",
+      "text": "Bereken uw prijs. Dat verplicht u tot niets.",
+      "ready": "Klaar om te plannen?",
+      "readyText": "U ziet direct de prijs, inclusief btw. Dat verplicht u tot niets."
+    },
+    "services": {
+      "intro": "Eén rit of een hele dag vervoer: u plant het in één aanvraag.",
+      "plan": "Rit plannen",
+      "choose": "Kies wat bij uw dag past",
+      "ask": "Offerte aanvragen"
+    },
+    "fares": {
+      "intro": "Alle prijzen zijn inclusief btw. U ziet uw ritprijs voordat u iets aanvraagt.",
+      "examples": "Rekenvoorbeelden",
+      "trip": "Rit",
+      "distance": "Afstand",
+      "calculation": "Berekening",
+      "total": "Prijs",
+      "short": "Korte rit",
+      "inside": "Binnen {place}",
+      "other": "Naar een andere plaats",
+      "fixed": "Vaste prijs",
+      "minimum": "Minimum per rit",
+      "note": "De afstand is een voorbeeld. Uw eigen prijs ziet u na het invullen van de adressen.",
+      "returnTitle": "Heen en terug: twee ritten, één totaal",
+      "returnText": "Elke rit heeft een eigen prijs. U ziet één totaal.",
+      "out": "Heenrit met tussenstop",
+      "back": "Terugrit",
+      "sum": "Totaal"
+    },
+    "about": {
+      "title": "Over EasyGo Vervoer",
+      "intro": "Wij rijden u op afspraak, vanuit Baarn en Utrecht, door heel Nederland.",
+      "how": "Zo werken wij",
+      "w1": {
+        "title": "Eerlijk over de prijs",
+        "text": "U ziet de ritprijs voordat u iets aanvraagt, inclusief btw."
+      },
+      "w2": {
+        "title": "Persoonlijk bevestigd",
+        "text": "We kijken zelf naar elke aanvraag en mailen u ons antwoord."
+      },
+      "w3": {
+        "title": "Goed bereikbaar",
+        "text": "Heeft u een vraag? Via het contactformulier komt die direct bij ons terecht."
+      },
+      "count": "Waar u op kunt rekenen",
+      "c1": "Een vaste prijs, ook bij drukte onderweg",
+      "c2": "Een afgesproken ophaaltijd",
+      "c3": "Betalen pas na onze bevestiging",
+      "c4": "Duidelijke regels als u wilt annuleren",
+      "company": "Bedrijfsgegevens",
+      "name": "Bedrijfsnaam",
+      "coc": "KvK-nummer",
+      "vat": "Btw-nummer",
+      "address": "Adres",
+      "permit": "Vergunning",
+      "soon": "[volgt]"
+    },
+    "cancel": {
+      "title": "Annuleren en terugbetalen",
+      "intro": "Tot en met {free} voor ophalen annuleert u kosteloos.",
+      "c1": {
+        "title": "Op tijd geannuleerd",
+        "text": "U betaalt niets. Heeft u al betaald, dan krijgt u alles terug."
+      },
+      "c2": {
+        "title": "Later geannuleerd",
+        "text": "We rekenen alleen schade die we kunnen aantonen, tot een vast maximum."
+      },
+      "c3": {
+        "title": "Wij annuleren",
+        "text": "U betaalt niets en krijgt een betaald bedrag volledig terug."
+      },
+      "example": "Voorbeeld: ophalen om {pickup}. U annuleert kosteloos tot en met {until}.",
+      "maxTitle": "U betaalt nooit meer dan dit",
+      "maxText": "Het maximum is {rate}% van de ritprijs, met een bovengrens per prijsgroep.",
+      "fare": "Ritprijs",
+      "cap": "Bovengrens",
+      "range": "{from} tot {to}",
+      "above": "{from} of meer",
+      "current": "Dit zijn de huidige bedragen. Voor uw rit geldt het maximum dat u bij uw aanvraag zag.",
+      "examples": "Voorbeelden",
+      "exampleRow": "Ritprijs {fare}: u betaalt hooguit {max}.",
+      "exampleLoss": "Ritprijs {fare}, aantoonbare schade {loss}: u betaalt {fee} en krijgt {back} terug.",
+      "oneWay": "Alleen de terugrit annuleren",
+      "oneWayText": "Dat kan. Uw heenrit gaat gewoon door. Voor elke rit geldt een eigen termijn.",
+      "disagree": "Niet eens met onze beslissing?",
+      "disagreeText": "Vertel ons waarom. We kijken er opnieuw naar.",
+      "object": "Bezwaar maken"
+    },
+    "legal": {
+      "onPage": "Op deze pagina",
+      "draft": "Dit is een concept",
+      "draftText": "De definitieve tekst volgt na juridisch advies."
+    },
+    "terms": {
+      "title": "Algemene voorwaarden",
+      "intro": "De afspraken tussen u en EasyGo Vervoer.",
+      "request": {
+        "title": "Uw aanvraag",
+        "text": "Een aanvraag is nog geen overeenkomst. Uw rit staat vast zodra wij die per e-mail bevestigen."
+      },
+      "price": {
+        "title": "Prijs",
+        "text": "De prijs die u accepteert, is inclusief btw en verandert niet zonder uw akkoord."
+      },
+      "proposal": {
+        "title": "Voorstel voor een andere tijd",
+        "text": "We kunnen een andere tijd voorstellen. Reageert u niet op tijd, dan vervalt het voorstel en betaalt u niets."
+      },
+      "pay": {
+        "title": "Betalen",
+        "text": "U betaalt na onze bevestiging online, of na de rit in de taxi."
+      },
+      "cancel": {
+        "title": "Annuleren",
+        "text": "De regels en bedragen staan op de pagina Annuleren en terugbetalen."
+      },
+      "liability": {
+        "title": "Aansprakelijkheid",
+        "text": "[Tekst volgt na juridisch advies.]"
+      },
+      "complaints": {
+        "title": "Klachten",
+        "text": "Stuur uw klacht via de pagina Klachten en hulp. U krijgt per e-mail antwoord."
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "intro": "Welke gegevens we gebruiken en waarom.",
+      "what": {
+        "title": "Welke gegevens we vragen",
+        "text": "Uw naam, e-mailadres, telefoonnummer, route en tijden."
+      },
+      "why": {
+        "title": "Waarvoor we ze gebruiken",
+        "text": "Om uw rit te plannen, uit te voeren en af te rekenen, en om uw vragen te beantwoorden."
+      },
+      "not": {
+        "title": "Wat we niet vragen",
+        "text": "Geen vluchtnummer, geen live locatie en geen kaartgegevens."
+      },
+      "share": {
+        "title": "Met wie we gegevens delen",
+        "text": "Alleen met partijen die nodig zijn voor uw rit, zoals adreszoeken, betalen en e-mail. [De definitieve lijst volgt.]"
+      },
+      "keep": {
+        "title": "Hoe lang we gegevens bewaren",
+        "text": "[Bewaartermijnen worden nog vastgesteld.]"
+      },
+      "rights": {
+        "title": "Uw rechten",
+        "text": "U kunt uw gegevens inzien, laten verbeteren of laten verwijderen. Stuur ons daarvoor een bericht."
+      },
+      "contact": {
+        "title": "Contact over privacy",
+        "text": "[Contactadres volgt.]"
+      }
     }
   }
 }

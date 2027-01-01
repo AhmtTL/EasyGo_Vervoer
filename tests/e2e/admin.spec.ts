@@ -89,3 +89,20 @@ test("KU-05: tek Owner kendi erişimini kapatamaz", async ({ page }) => {
   await page.goto("/admin/customers");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Klanten");
 });
+
+test("yönetim menüsü ve logosu genel siteye götürür", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/admin/customers");
+    await page.getByRole("link", { name: "EasyGo Vervoer, naar de startpagina" }).filter({ visible: true }).click();
+    await expect(page).toHaveURL("/");
+  }
+  await page.goto("/admin/customers");
+  await page.getByRole("button", { name: /^Account/ }).filter({ visible: true }).click();
+  await page.getByRole("menuitem", { name: "Website" }).click();
+  await expect(page).toHaveURL("/");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/customers");
+  await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Website" }).click();
+  await expect(page).toHaveURL("/");
+});

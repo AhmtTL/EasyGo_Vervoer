@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { MAX_RIDES, MAX_STOPS } from "@/domain/trip";
+import { contactSubjects } from "@/server/contact";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) =>
@@ -112,6 +114,7 @@ export const schemas = {
       address: text(200),
       latitude: z.number().min(50.7).max(53.7).nullable(),
       longitude: z.number().min(3.2).max(7.3).nullable(),
+      settlementCode: z.string().regex(/^\d{4}$/).nullable().default(null),
       active: z.boolean(),
       names: z.object({ NL: text(60), EN: text(60), TR: text(60) }),
       meetingPoints: z.object({ NL: optionalText(160), EN: optionalText(160), TR: optionalText(160) }),
@@ -120,5 +123,22 @@ export const schemas = {
     .refine((value) => !value.active || value.latitude !== null, { path: ["latitude"] }),
   move: z.object({ direction: z.enum(["up", "down"]) }),
   review: z.object({ reviewOutOfRegion: z.boolean() }),
+  trip: z.object({
+    locale,
+    rides: z
+      .array(
+        z.object({
+          kind: z.enum(["OUT", "RETURN", "EXTRA"]),
+          points: z.array(z.string().min(1).max(100).nullable()).min(2).max(MAX_STOPS + 2),
+          date: z.union([date, z.literal("")]),
+          time: z.union([z.iso.time({ precision: -1 }), z.literal("")]),
+          occurrence: z.enum(["first", "second"]).optional(),
+          passengers: z.int().min(1).max(60),
+        }),
+      )
+      .min(1)
+      .max(MAX_RIDES),
+  }),
+  contact: z.object({ kind: z.enum(["QUESTION", "COMPLAINT"]), name: text(120), email, subject: z.enum(contactSubjects), reference: optionalText(40), message: text(4000), locale }),
   preferences: z.object({ locale, theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }),
 };

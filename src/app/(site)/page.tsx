@@ -1,0 +1,69 @@
+import { Layers, MapPinPlus, Repeat } from "lucide-react";
+import Link from "next/link";
+import { getLocale } from "next-intl/server";
+import { HomeTripForm } from "@/components/booking/trip-form";
+import { Questions } from "@/components/site/faq";
+import { siteFacts } from "@/components/site/facts";
+import { AirportExample, AreaChips, CallToAction, CheckList, HowItWorks, InfoCards, NoSurprises, PriceSection, questions, Section } from "@/components/site/sections";
+import { ButtonLink } from "@/components/ui/button";
+import type { Locale } from "@/generated/prisma/client";
+import { getDb } from "@/server/db";
+import { visiblePlaces } from "@/server/locations";
+import { tripLimits } from "@/server/trips";
+
+export default async function HomePage() {
+  const db = getDb();
+  const locale = (await getLocale()).toUpperCase() as Locale;
+  const [{ t, free, policy }, limits, popular, faq] = await Promise.all([siteFacts(), tripLimits(db), visiblePlaces(db, locale), questions(["final", "pay", "cost", "ahead"])]);
+  const link = "inline-flex min-h-11 items-center font-semibold text-primary hover:underline";
+  return (
+    <>
+      <div className="page-gutter mx-auto grid max-w-[90rem] items-start gap-8 py-8 md:py-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] xl:gap-16">
+        <div>
+          <h1 className="text-display-mobile md:text-display">{t("home.title")}</h1>
+          <p className="mt-4 max-w-xl text-section font-normal! text-muted">{t("home.intro")}</p>
+          <CheckList className="mt-6" items={[t("home.check1"), t("home.check2"), policy.enabled ? t("home.check3", { free }) : t("cancelAlways")]} />
+        </div>
+        <HomeTripForm limits={limits} popular={popular} />
+      </div>
+      <PriceSection linked />
+      <HowItWorks />
+      <Section tone="navy" title={t("airport.title")}>
+        <div className="grid items-center gap-8 xl:grid-cols-2">
+          <div>
+            <p className="text-on-navy-muted">{t("airport.text")}</p>
+            <ButtonLink href="/reserveren?naar=schiphol" variant="accent" className="mt-6 outline-accent">
+              {t("airport.plan")}
+            </ButtonLink>
+          </div>
+          <AirportExample />
+        </div>
+      </Section>
+      <Section title={t("options.title")}>
+        <InfoCards
+          items={[
+            { icon: Repeat, title: t("options.return.title"), text: t("options.return.text") },
+            { icon: MapPinPlus, title: t("options.stops.title"), text: t("options.stops.text") },
+            { icon: Layers, title: t("options.multiple.title"), text: t("options.multiple.text") },
+          ]}
+        />
+        <h3 className="mt-10 mb-4 text-section">{t("area.title")}</h3>
+        <AreaChips />
+        <p className="mt-4 text-muted">{t("area.other")}</p>
+        <Link href="/werkgebied" className={link}>
+          {t("area.view")}
+        </Link>
+      </Section>
+      <NoSurprises />
+      <Section title={t("faq.title")} tone="surface">
+        <div className="max-w-3xl">
+          <Questions items={faq} />
+          <Link href="/veelgestelde-vragen" className={`mt-4 ${link}`}>
+            {t("faq.all")}
+          </Link>
+        </div>
+      </Section>
+      <CallToAction title={t("cta.title")} text={t("cta.text")} />
+    </>
+  );
+}

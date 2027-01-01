@@ -3,13 +3,14 @@ import type { Db } from "@/server/db";
 import { deliverEmail } from "@/server/email-delivery";
 import { expireProposals } from "@/server/expire-proposals";
 import { claimNext, fail, finish, PermanentError, type ClaimedEvent } from "@/server/outbox";
+import { contactMail } from "@/worker/contact-mail";
 import { invitationMail, loginMail } from "@/worker/auth-mail";
 
 export interface WorkerContext {
   db: Db;
   mailer: Mailer;
   workerId: string;
-  /** Yerel posta denemesinin alıcısı. */
+  /** İşletmenin kendi kutusu: iletişim mesajları ve posta denemesi buraya gider. */
   checkRecipient: string;
   appUrl: string;
   /** Kuyruktaki tek kullanımlık bağlantıları açan anahtar. */
@@ -28,6 +29,8 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
       return deliverEmail(context.db, context.mailer, event.id, await loginMail(context, event));
     case "staff.invitation":
       return deliverEmail(context.db, context.mailer, event.id, await invitationMail(context, event));
+    case "contact.received":
+      return deliverEmail(context.db, context.mailer, event.id, await contactMail(context, event));
     default:
       throw new PermanentError("NO_HANDLER");
   }
