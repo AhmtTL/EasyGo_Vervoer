@@ -184,6 +184,20 @@ const STEPS: Step[] = [
       }
     },
   ],
+  [
+    "009-popular-place-positions",
+    async (tx) => {
+      // Buluşma sokağının PDOK Locatieserver'daki yeri (2027-01-01). Elle değiştirilmiş kayda dokunulmaz.
+      const positions = [
+        { code: "station-baarn", address: "Stationsplein, Baarn", settlementCode: "1092", longitude: 5.28315, latitude: 52.208647, sourceRef: "weg-18626d807ba522e92b3b8c5ccbabf521" },
+        { code: "utrecht-centraal", address: "Stationshal, Utrecht", settlementCode: "3295", longitude: 5.110204, latitude: 52.089547, sourceRef: "weg-ef4012b50e7fd06f8e858856eace4a85" },
+        { code: "schiphol", address: "Aankomstpassage, Schiphol", settlementCode: "1618", longitude: 4.761222, latitude: 52.309341, sourceRef: "weg-e651287cee0ea2b4b6896cbeb919d848" },
+      ];
+      for (const { code, ...position } of positions) {
+        await tx.popularPlace.updateMany({ where: { code, latitude: null, revision: 1 }, data: { ...position, source: "PDOK", verifiedAt: new Date(), active: true } });
+      }
+    },
+  ],
 ];
 
 export const seedBaseData = (db: Db) => runSteps(db, STEPS);

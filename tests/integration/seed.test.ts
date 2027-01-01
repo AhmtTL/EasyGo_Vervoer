@@ -17,7 +17,7 @@ async function counts() {
 
 it("başlangıç verisi kararlarla aynıdır, yinelenince çoğalmaz ve admin değişikliğini ezmez", async () => {
   const { db } = test;
-  expect(await seedBaseData(db)).toHaveLength(8);
+  expect(await seedBaseData(db)).toHaveLength(9);
 
   const pricing = await db.pricingVersion.findFirstOrThrow({ include: { fixedRoutes: { include: { destinationArea: true } } } });
   expect(pricing).toMatchObject({ status: "PUBLISHED", perKmCents: 300, minimumCents: 1000, vatBps: 900 });

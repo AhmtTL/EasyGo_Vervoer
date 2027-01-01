@@ -2,7 +2,7 @@
 
 Baarn ve Utrecht merkezli, önceden rezervasyonla çalışan taksi işletmesi için web sitesi, rezervasyon ve yönetim uygulaması. Arayüz dilleri Hollandaca (varsayılan), İngilizce ve Türkçe.
 
-**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları) ve S03 (fiyat motoru, tarife, iptal ve bölge ayarları) tamamlandı. Yönetim paneli <http://localhost:47300/admin> adresindedir. `/` hâlâ geçici bir başlangıç sayfasıdır; genel site S04 ile gelir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
+**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları) ve S04 (genel site, adres ve rota) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Çevrim içi talep gönderme S05 ile gelir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
 
 Yerel kurulum dış servise bağlanmaz, gerçek mesaj göndermez ve ödeme almaz.
 
@@ -103,6 +103,14 @@ Aynı komut `visual-report/index.html` raporunu üretir. Rapor, uygulamadaki ör
 - **Maliyet:** Kilometre veya saat maliyeti boşsa sonuç "bilinmiyor" görünür, sıfır sayılmaz.
 - **Popüler yerler:** Konumu girilmeyen yer müşteriye açılamaz.
 
+## Genel site, adres ve rota
+
+- `/reserveren` QR kartının açtığı adrestir ve her dilde aynıdır. Girilen yolculuk yalnız tarayıcı sekmesinde saklanır, adrese yazılmaz.
+- `ROUTING_MODE=fixture` örnek sokaklar ve kurgu mesafeler kullanır. "Parkstraat, Den Burg" bilerek rotasızdır; teklif yolunu gösterir.
+- `ROUTING_MODE=osrm` adresleri PDOK'tan, yolu kendi OSRM sunucunuzdan alır. `PDOK_BASE_URL=https://api.pdok.nl/bzk/locatieserver/search/v3_1/` ve `OSRM_BASE_URL` gerekir. Rota bulunamazsa fiyat üretilmez.
+- İletişim ve şikâyet mesajları kaydedilir ve `MAIL_REPLY_TO` adresine gider. Yerelde Mailpit'te görünür.
+- Sitedeki tutar ve süreler yürürlükteki tarife ve iptal kurallarından okunur. Köşeli parantezli metinler işletmenin vereceği bilgileri bekler.
+
 ## Yedek ve geri yükleme
 
 ```bash
@@ -114,7 +122,7 @@ Yedek, veritabanı dökümünü, özel belgeleri ve dosya özetlerini `BACKUP_TA
 
 ### Push öncesi
 
-`npm run push:prepare` yeni yedek alır, sonra bu projeye ait eski yedekleri, kullanılmayan imajları ve derleme önbelleğini siler. Diğer Docker projelerine dokunmaz. Ardından `dev` dalına push yapılır. Testler push sırasında değil, sprint sonunda bir kez koşulur.
+`npm run push:prepare` yeni yedek alır, sonra bu projeye ait kullanılmayan Docker imajlarını ve derleme önbelleğini siler. Eski yedekler silinmez. Diğer Docker projelerine dokunmaz. Ardından `dev` dalına push yapılır. Testler push sırasında değil, sprint sonunda bir kez koşulur.
 
 ## Veritabanı
 

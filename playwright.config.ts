@@ -10,7 +10,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   outputDir: "test-results",
   reporter: [["list"]],
-  workers: 4,
+  workers: 3,
   fullyParallel: true,
   retries: 0,
   timeout: 60_000,
@@ -28,6 +28,7 @@ export default defineConfig({
     { name: "tarife", testMatch: "fares.spec.ts", dependencies: ["giriş"], use: { storageState: ownerState } },
     // Ekranlar açık taslak ister; yayın akışları bittikten sonra paralel koşar.
     { name: "tarife ekranları", testMatch: "fares-screens.spec.ts", dependencies: ["tarife"], use: { storageState: ownerState } },
+    { name: "site", testMatch: "site.spec.ts" },
     { name: "ortak", testMatch: ["components.spec.ts", "visual.spec.ts"] },
   ],
   webServer: {

@@ -23,7 +23,10 @@ interface AddressAutocompleteProps {
   popular: PlaceOption[];
   /** Sağlayıcıdan bağımsız arama. Hata fırlatırsa manuel teklif yolu gösterilir. */
   search: (query: string, signal: AbortSignal) => Promise<PlaceOption[]>;
-  onRequestQuote: () => void;
+  onRequestQuote?: () => void;
+  /** Listeden seçilmemiş yazı da sayfa geçişinde korunur. */
+  initialText?: string;
+  onText?: (text: string) => void;
   disabled?: boolean;
   disabledHint?: ReactNode;
   error?: ReactNode;
@@ -31,13 +34,14 @@ interface AddressAutocompleteProps {
 
 const MINIMUM = 3;
 const DELAY = 250;
+const nameOf = (option: PlaceOption | undefined) => option && `${option.id} ${option.label}`;
 type Status = "idle" | "loading" | "ready" | "failed";
 
-export function AddressAutocomplete({ label, value, onChange, popular, search, onRequestQuote, disabled, disabledHint, error }: AddressAutocompleteProps) {
+export function AddressAutocomplete({ label, value, onChange, popular, search, onRequestQuote, initialText = "", onText, disabled, disabledHint, error }: AddressAutocompleteProps) {
   const t = useTranslations("address");
   const common = useTranslations("common");
   const id = useId();
-  const [text, setText] = useState(value?.label ?? "");
+  const [text, setText] = useState(value?.label ?? initialText);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [results, setResults] = useState<PlaceOption[]>([]);
@@ -45,10 +49,10 @@ export function AddressAutocomplete({ label, value, onChange, popular, search, o
   const request = useRef<AbortController>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Dışarıdan gelen seçim (sıfırlama, yer değiştirme) giriş metnine yansır.
-  const [known, setKnown] = useState(value?.id);
-  if (known !== value?.id) {
-    setKnown(value?.id);
+  // Dışarıdan gelen seçim (sıfırlama, yer veya dil değiştirme) giriş metnine yansır.
+  const [known, setKnown] = useState(nameOf(value));
+  if (known !== nameOf(value)) {
+    setKnown(nameOf(value));
     if (value) setText(value.label);
   }
 
@@ -80,6 +84,28 @@ export function AddressAutocomplete({ label, value, onChange, popular, search, o
     }, delay);
   };
 
+  const type = (next: string) => {
+    setText(next);
+    setOpen(true);
+    setActive(-1);
+    if (value) {
+      setKnown(undefined);
+      onChange(undefined);
+    }
+    onText?.(next);
+    run(next, DELAY);
+  };
+  // Sayfa etkileşime hazır olmadan yazılan metin kaybolmaz; hazır olunca aranır.
+  const input = useRef<HTMLInputElement>(null);
+  const early = useRef(type);
+  useEffect(() => {
+    const start = setTimeout(() => {
+      const typed = input.current?.value ?? "";
+      if (typed && typed !== input.current?.defaultValue) early.current(typed);
+    });
+    return () => clearTimeout(start);
+  }, []);
+
   const options = status === "ready" ? results : text.trim().length < MINIMUM ? popular : [];
   const groups = [
     { title: t("popular"), items: options.filter((option) => option.popular) },
@@ -94,7 +120,7 @@ export function AddressAutocomplete({ label, value, onChange, popular, search, o
   const select = (option: PlaceOption) => {
     cancel();
     setText(option.label);
-    setKnown(option.id);
+    setKnown(nameOf(option));
     setStatus("idle");
     setOpen(false);
     setActive(-1);
@@ -129,6 +155,7 @@ export function AddressAutocomplete({ label, value, onChange, popular, search, o
         <div className={cx("field-frame flex min-h-12 items-center gap-2 px-3.5", frameTone(tone), disabled && "bg-disabled text-on-disabled")}>
           <MapPin aria-hidden className="size-5 shrink-0 text-muted" />
           <input
+            ref={input}
             id={id}
             role="combobox"
             autoComplete="off"
@@ -143,16 +170,7 @@ export function AddressAutocomplete({ label, value, onChange, popular, search, o
             value={text}
             onFocus={() => setOpen(true)}
             onBlur={() => setOpen(false)}
-            onChange={(event) => {
-              setText(event.target.value);
-              setOpen(true);
-              setActive(-1);
-              if (value) {
-                setKnown(undefined);
-                onChange(undefined);
-              }
-              run(event.target.value, DELAY);
-            }}
+            onChange={(event) => type(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                 event.preventDefault();
@@ -169,7 +187,7 @@ export function AddressAutocomplete({ label, value, onChange, popular, search, o
                 setActive(-1);
               }
             }}
-            className="min-w-0 flex-1 self-stretch bg-transparent outline-none placeholder:text-muted disabled:placeholder:text-on-disabled"
+            className="w-full min-w-0 flex-1 self-stretch bg-transparent outline-none placeholder:text-muted disabled:placeholder:text-on-disabled"
           />
           {status === "loading" ? <Spinner className="text-muted" /> : tone === "error" ? <TriangleAlert aria-hidden className="size-5 shrink-0 text-danger" /> : value && <Check aria-hidden className="size-5 shrink-0 text-success" />}
         </div>
@@ -202,7 +220,7 @@ export function AddressAutocomplete({ label, value, onChange, popular, search, o
           <span className={tone === "error" ? "text-danger" : undefined}>{note}</span>
         </FieldNote>
       </div>
-      {notFound && (
+      {notFound && onRequestQuote && (
         <button type="button" onClick={onRequestQuote} className="mt-2 flex min-h-14 w-full items-center gap-3 rounded-card border border-hairline bg-elevated p-4 text-left shadow-menu hover:bg-subtle">
           <Mail aria-hidden className="size-5 shrink-0 text-muted" />
           <span>
@@ -219,9 +237,11 @@ export function AddressAutocomplete({ label, value, onChange, popular, search, o
             <Button variant="secondary" onClick={() => run(text, 0)}>
               {common("retryShort")}
             </Button>
-            <Button variant="quiet" onClick={onRequestQuote}>
-              {t("quote")}
-            </Button>
+            {onRequestQuote && (
+              <Button variant="quiet" onClick={onRequestQuote}>
+                {t("quote")}
+              </Button>
+            )}
           </div>
         </div>
       )}

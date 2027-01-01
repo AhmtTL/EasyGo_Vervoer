@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { LanguageMenu, ThemeMenu } from "@/components/patterns/preferences";
-import { Logo } from "@/components/ui/logo";
+import { HomeLogo } from "@/components/patterns/navigation";
 import { Card } from "@/components/ui/surface";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -12,7 +12,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </div>
       <main id="inhoud" className="mx-auto my-auto w-full max-w-md py-6">
         <Card className="grid gap-5 md:p-8">
-          <Logo size={96} priority />
+          <HomeLogo size={96} priority />
           {children}
         </Card>
       </main>

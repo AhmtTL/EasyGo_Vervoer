@@ -5,7 +5,7 @@ Baarn ve Utrecht merkezli, Hollanda genelinde önceden onaylı taksi rezervasyon
 ## Geliştirmeye başlama
 
 1. [Sprint planından](docs/sprint-plani.md) S00'ı aç. Sprintler iş sırasını belirtir. Başlangıç tarihi ve ekip kapasitesi henüz belirlenmedi.
-2. [Tek migration ve bileşen mimarisini](docs/teknik-uygulama.md) ve [kullanıcı yönetimini](docs/kullanicilar.md) şema tasarımında birlikte uygula. Uygulama kodu ve migration henüz oluşturulmadı.
+2. [Tek migration ve bileşen mimarisini](docs/teknik-uygulama.md) ve [kullanıcı yönetimini](docs/kullanicilar.md) şema tasarımında birlikte uygula. Uygulanan sprintler sprint planında işaretlidir.
 3. [Figma v2 eşleştirmesinden](docs/figma-v2.md) ilgili ekranları bul. [PNG envanteri](docs/figma-envanteri.csv) etkin dosya listesidir. `docs/figma/eski/` yalnızca tarihsel arşivdir. Geliştirmede, görsel testte veya varlık seçiminde kullanma.
 4. [Geliştirme promptundaki](docs/gelistirme-promptu.md) genel talimatları seçili sprint kapsamında uygula. Her sprintte kanıtları ve açık işleri kaydet.
 

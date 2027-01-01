@@ -26,6 +26,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/sett
         action={<ButtonLink href="/admin/settings/users/invite">{t("users.invite")}</ButtonLink>}
       />
       <div className="grid gap-5">
+        <p className="text-muted">{t("users.scope")}</p>
         <SearchField placeholder={t("users.search")} />
         {users.length ? <UserTable users={users} /> : <Card>{t("states.noResults.title")}</Card>}
         {invitations.length > 0 && <Invitations invitations={invitations} />}

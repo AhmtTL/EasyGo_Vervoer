@@ -5,11 +5,11 @@ export function Card({ className, ...rest }: ComponentProps<"div">) {
   return <div {...rest} className={cx("rounded-card border border-hairline bg-surface p-5", className)} />;
 }
 
-export function DetailRow({ label, children, strong }: { label: ReactNode; children: ReactNode; strong?: boolean }) {
+export function DetailRow({ label, children, strong, total }: { label: ReactNode; children: ReactNode; strong?: boolean; /** Üstü çizgili toplam satırı. */ total?: boolean }) {
   return (
-    <div className="flex flex-wrap justify-between gap-x-4 py-1.5">
+    <div className={cx("flex flex-wrap justify-between gap-x-4 py-1.5", total && "mt-2 border-t border-hairline pt-3.5")}>
       <dt className="text-muted">{label}</dt>
-      <dd className={cx("numeric ml-auto text-right", strong && "font-semibold")}>{children}</dd>
+      <dd className={cx("numeric ml-auto text-right", (strong || total) && "font-semibold")}>{children}</dd>
     </div>
   );
 }

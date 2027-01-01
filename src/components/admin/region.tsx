@@ -4,12 +4,15 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { AddressAutocomplete } from "@/components/patterns/address-autocomplete";
+import { searchPlaces } from "@/components/booking/search";
 import { Button, ButtonLink, IconButton } from "@/components/ui/button";
 import { Switch } from "@/components/ui/choice";
 import { Alert } from "@/components/ui/feedback";
 import { TextArea, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/surface";
 import { useToast } from "@/components/ui/toast";
+import type { VerifiedLocation } from "@/integrations/locations";
 import type { AreaView, PlaceView } from "@/server/operations";
 import { OpenLink } from "./record-card";
 import { useSubmit } from "./use-submit";
@@ -87,6 +90,7 @@ export function PlaceForm({ place }: { place?: PlaceView }) {
   const decimal = (value: number | null | undefined) => (value == null ? "" : String(value).replace(".", locale === "en" ? "." : ","));
   const [values, setValues] = useState({
     address: place?.address ?? "",
+    settlementCode: place?.settlementCode ?? null,
     latitude: decimal(place?.latitude),
     longitude: decimal(place?.longitude),
     active: place?.active ?? false,
@@ -94,6 +98,13 @@ export function PlaceForm({ place }: { place?: PlaceView }) {
     points: { NL: place?.meetingPoints.NL ?? "", EN: place?.meetingPoints.EN ?? "", TR: place?.meetingPoints.TR ?? "" },
   });
   const change = (next: Partial<typeof values>) => setValues({ ...values, ...next });
+  /** Seçilen adresin konumu sunucudan okunur; elle yazılan koordinatın yerleşimi bilinmez. */
+  const fill = async (id: string) => {
+    const response = await fetch(`/api/v1/locations/${encodeURIComponent(id)}`).catch(() => undefined);
+    if (!response?.ok) return toast({ kind: "error", message: t("errors.LOCATIONS_UNAVAILABLE") });
+    const { location } = (await response.json()) as { location: VerifiedLocation };
+    change({ address: [location.label, location.detail].filter(Boolean).join(", "), settlementCode: location.settlementCode, latitude: decimal(location.latitude), longitude: decimal(location.longitude) });
+  };
   const save = async () => {
     const { points, latitude, longitude, ...rest } = values;
     const body = { ...rest, meetingPoints: points, latitude: coordinate(latitude), longitude: coordinate(longitude) };
@@ -115,10 +126,20 @@ export function PlaceForm({ place }: { place?: PlaceView }) {
     >
       {message && !error?.field && <Alert tone="danger" live title={message} />}
       <Card className="grid gap-4">
+        <div>
+          <AddressAutocomplete
+            label={t("region.lookup")}
+            value={undefined}
+            popular={[]}
+            search={async (query, signal) => (await searchPlaces(locale)(query, signal)).filter((item) => !item.popular)}
+            onChange={(chosen) => chosen && void fill(chosen.id)}
+          />
+          <p className="mt-1 text-label text-muted">{t("region.lookupHint")}</p>
+        </div>
         <TextField label={t("region.address")} maxLength={200} value={values.address} error={fieldError("address")} onChange={(event) => change({ address: event.target.value })} />
         <div className="grid gap-4 md:grid-cols-2">
-          <TextField label={t("region.latitude")} inputMode="decimal" maxLength={12} value={values.latitude} error={fieldError("latitude")} onChange={(event) => change({ latitude: event.target.value })} />
-          <TextField label={t("region.longitude")} inputMode="decimal" maxLength={12} value={values.longitude} error={fieldError("longitude")} onChange={(event) => change({ longitude: event.target.value })} />
+          <TextField label={t("region.latitude")} inputMode="decimal" maxLength={12} value={values.latitude} error={fieldError("latitude")} onChange={(event) => change({ latitude: event.target.value, settlementCode: null })} />
+          <TextField label={t("region.longitude")} inputMode="decimal" maxLength={12} value={values.longitude} error={fieldError("longitude")} onChange={(event) => change({ longitude: event.target.value, settlementCode: null })} />
         </div>
         <p className="text-muted">{t("region.positionHint")}</p>
         <Switch label={t("region.visible")} checked={values.active} onChange={(active) => change({ active })} />
