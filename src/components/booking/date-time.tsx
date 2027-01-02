@@ -24,6 +24,8 @@ interface DateTimeFieldsProps {
   errors: { date?: string; time?: string };
   /** Alış yerine istenen varış saati sorulur. */
   arrival?: boolean;
+  /** Seçilen günün uygun saatleri; verilmezse bütün dilimler sorulabilir. */
+  free?: string[];
 }
 
 /** Seçilen günde bugünden itibaren açık olan dilimler; yazın atlanan saat listeye girmez. */
@@ -43,14 +45,14 @@ const two = (value: number) => String(value).padStart(2, "0");
 const hours = Array.from({ length: 24 }, (_, hour) => ({ time: two(hour) }));
 const minutes = Array.from({ length: 60 / ARRIVAL_STEP }, (_, index) => ({ time: two(index * ARRIVAL_STEP) }));
 
-export function DateTimeFields({ value, onChange, limits, errors, arrival }: DateTimeFieldsProps) {
+export function DateTimeFields({ value, onChange, limits, errors, arrival, free }: DateTimeFieldsProps) {
   const t = useTranslations("dateTime");
   const trip = useTranslations("trip");
   const format = useFormat();
   const [open, setOpen] = useState<"date" | "time">();
   const toggle = (next: "date" | "time") => setOpen(open === next ? undefined : next);
   // Tarih seçilmeden de bütün saatler görünür; uygunluk tarihle birlikte denetlenir.
-  const times = open === "time" ? slots(value.date || addDays(today(), 7), limits) : [];
+  const times = open !== "time" ? [] : free ? free.map((time) => ({ time })) : slots(value.date || addDays(today(), 7), limits);
   const pointer = useRef(false);
   const fields = useRef<HTMLDivElement>(null);
   return (
@@ -109,7 +111,7 @@ export function DateTimeFields({ value, onChange, limits, errors, arrival }: Dat
               }}
             />
           </div>
-          <p className="mt-2 text-label text-muted">{times.length ? t("requestHint") : trip("noTimes")}</p>
+          <p className="mt-2 text-label text-muted">{free ? (times.length ? t("freeHint") : trip("noFree")) : times.length ? t("requestHint") : trip("noTimes")}</p>
         </div>
       )}
       {value.date && value.time && resolveLocalTime(value.date, value.time).kind === "ambiguous" && <RepeatedTime date={value.date} time={value.time} value={value.occurrence} onChange={(occurrence) => onChange({ ...value, occurrence })} />}

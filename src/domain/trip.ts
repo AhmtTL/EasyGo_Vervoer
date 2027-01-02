@@ -9,6 +9,8 @@ export interface TripLimits {
   slotMinutes: number;
   minimumNoticeMinutes: number;
   maximumAdvanceDays: number;
+  /** Formda yalnız uygun başlangıçlar görünür (AC-09). */
+  showAvailability?: boolean;
   capacity: number;
 }
 
@@ -25,7 +27,7 @@ export interface TripRide {
   arrival?: boolean;
 }
 
-export type TripProblem = "PLACE" | "SAME_PLACE" | "DATE" | "TIME" | "TIME_TWICE" | "TOO_SOON" | "TOO_FAR" | "CAPACITY" | "RETURN_EARLY" | "RETURN_BUSY" | "TOO_LATE";
+export type TripProblem = "PLACE" | "SAME_PLACE" | "DATE" | "TIME" | "TIME_TWICE" | "TOO_SOON" | "TOO_FAR" | "CAPACITY" | "RETURN_EARLY" | "RETURN_BUSY" | "TOO_LATE" | "TAKEN";
 export interface TripIssue {
   ride: number;
   field: "date" | "time" | "passengers" | `point.${number}`;

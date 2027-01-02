@@ -1,7 +1,7 @@
 import { createTranslator } from "next-intl";
 import { z } from "zod";
 import type { MailMessage } from "@/integrations/mail";
-import { paymentLabel } from "@/domain/contact";
+import { paymentLabel, type RejectionReason } from "@/domain/contact";
 import { toLocal } from "@/domain/local-time";
 import { parseLocale, type Locale } from "@/i18n/config";
 import { createFormat } from "@/i18n/format";
@@ -12,8 +12,8 @@ import { tokenFor } from "@/server/action-token";
 import { bookingDetail } from "@/server/bookings";
 import type { Db } from "@/server/db";
 import { renderEmail, type EmailCard } from "@/server/email-template";
-import type { ClaimedEvent } from "@/server/outbox";
-import { rideView, type RideView } from "@/server/trips";
+import { PermanentError, type ClaimedEvent } from "@/server/outbox";
+import { quoteRides, rideView, type RideView } from "@/server/trips";
 
 const messages = { nl, en, tr } satisfies Record<Locale, unknown>;
 interface MailContext {
@@ -101,8 +101,7 @@ export async function requestedMail(context: MailContext, event: ClaimedEvent): 
     text: t("mail.requested.text"),
     cards: [...rides.map((ride) => rideCard(t, "nl", ride, t(`forms.${paymentLabel(booking.paymentChoice, booking.inVehicleMethod)}`), false)), ...totalCard(t, "nl", rides)],
     button: t("mail.requested.button"),
-    // Talep ekranı S06 ile gelir; o zamana kadar müşterinin sayfası açılır.
-    url: address(context, `/admin/customers/${booking.customerId}`),
+    url: address(context, `/admin/requests/${booking.id}`),
     note: t("mail.office"),
     logoUrl: logo(context),
   });
@@ -121,7 +120,7 @@ export async function withdrawnMail(context: MailContext, event: ClaimedEvent, o
     greeting: office ? undefined : t("mail.greeting", { name: booking.contactName }),
     text: t(office ? "mail.withdrawn.officeText" : "mail.withdrawn.text"),
     button: t(office ? "mail.withdrawn.officeButton" : "mail.withdrawn.button"),
-    url: address(context, office ? `/admin/customers/${booking.customerId}` : "/reserveren"),
+    url: address(context, office ? `/admin/requests/${booking.id}` : "/reserveren"),
     closing: office ? undefined : t("mail.closing"),
     note: t(office ? "mail.office" : "mail.received.note"),
     logoUrl: logo(context),
@@ -145,6 +144,75 @@ export async function linkMail(context: MailContext, event: ClaimedEvent): Promi
     note: t("mail.link.note"),
     logoUrl: logo(context),
   });
+}
+
+/** Karar iletilerinin ortak çerçevesi. */
+function decisionMail(context: MailContext, { booking, tokenId }: Awaited<ReturnType<typeof read>>, content: { kind: "confirmed" | "proposed" | "rejected" | "expired"; text: string; cards: EmailCard[]; callout?: { title: string; text: string } }): MailMessage {
+  const locale = parseLocale(booking.locale.toLowerCase());
+  const t = textsFor(locale);
+  return renderEmail({
+    to: booking.contactEmail,
+    locale,
+    reference: booking.ref,
+    subject: t(`mail.${content.kind}.subject`, { ref: booking.ref }),
+    heading: t(`mail.${content.kind}.heading`),
+    greeting: t("mail.greeting", { name: booking.contactName }),
+    text: content.text,
+    callout: content.callout,
+    cards: content.cards,
+    button: t(`mail.${content.kind}.button`),
+    url: tokenId ? viewUrl(context, tokenId) : address(context, "/reserveren"),
+    closing: t("mail.closing"),
+    note: t("mail.received.note"),
+    logoUrl: logo(context),
+  });
+}
+
+export async function confirmedMail(context: MailContext, event: ClaimedEvent): Promise<MailMessage> {
+  const loaded = await read(context, event);
+  const { booking, rides } = loaded;
+  const locale = parseLocale(booking.locale.toLowerCase());
+  const t = textsFor(locale);
+  const payment = t(`forms.${paymentLabel(booking.paymentChoice, booking.inVehicleMethod)}`);
+  return decisionMail(context, loaded, { kind: "confirmed", text: t(booking.paymentChoice === "ONLINE" ? "mail.confirmed.online" : "mail.confirmed.inTaxi"), cards: [...rides.map((ride) => rideCard(t, locale, ride, payment, true)), ...totalCard(t, locale, rides)] });
+}
+
+/** Eski ve yeni saat ile tutar yan yana yazılır; iletiyi açmak karar vermez. */
+export async function proposedMail(context: MailContext, event: ClaimedEvent): Promise<MailMessage> {
+  const loaded = await read(context, event);
+  const { proposalId } = z.object({ proposalId: z.uuid() }).parse(event.payload);
+  const proposal = await context.db.proposal.findUniqueOrThrow({ where: { id: proposalId }, include: { quote: { include: quoteRides } } });
+  // Geri alınan veya yenisiyle değişen öneri artık gönderilmez.
+  if (proposal.status !== "ACTIVE") throw new PermanentError("PROPOSAL_CLOSED");
+  const { booking, rides } = loaded;
+  const locale = parseLocale(booking.locale.toLowerCase());
+  const t = textsFor(locale);
+  const format = createFormat(locale);
+  const payment = t(`forms.${paymentLabel(booking.paymentChoice, booking.inVehicleMethod)}`);
+  const offered = proposal.quote.rides.map(rideView);
+  const cards = offered.map((ride, index): EmailCard => {
+    const card = rideCard(t, locale, ride, payment, true);
+    return { ...card, rows: [{ label: t("mail.proposed.oldTime"), value: format.dateTime(rides[index]!.pickupAt) }, { label: t("mail.proposed.oldPrice"), value: format.money(rides[index]!.grossCents) }, ...(card.rows ?? [])] };
+  });
+  return decisionMail(context, loaded, {
+    kind: "proposed",
+    text: proposal.message ?? t("mail.proposed.text"),
+    callout: { title: t("mail.proposed.until", { when: format.dateTime(proposal.expiresAt.toISOString()) }), text: t("mail.proposed.untilText") },
+    cards: [...cards, ...totalCard(t, locale, offered)],
+  });
+}
+
+export async function rejectedMail(context: MailContext, event: ClaimedEvent): Promise<MailMessage> {
+  const loaded = await read(context, event);
+  const locale = parseLocale(loaded.booking.locale.toLowerCase());
+  const t = textsFor(locale);
+  const payment = t(`forms.${paymentLabel(loaded.booking.paymentChoice, loaded.booking.inVehicleMethod)}`);
+  return decisionMail(context, loaded, { kind: "rejected", text: `${t(`booking.reasons.${loaded.booking.customerReason as RejectionReason}`)} ${t("mail.rejected.text")}`, cards: loaded.rides.map((ride) => rideCard(t, locale, ride, payment, false)) });
+}
+
+export async function expiredMail(context: MailContext, event: ClaimedEvent): Promise<MailMessage> {
+  const loaded = await read(context, event);
+  return decisionMail(context, loaded, { kind: "expired", text: textsFor(parseLocale(loaded.booking.locale.toLowerCase()))("mail.expired.text"), cards: [] });
 }
 
 /** Otomatik fiyat verilemeyen rota; yanıtla düğmesi müşteriye yazar. */

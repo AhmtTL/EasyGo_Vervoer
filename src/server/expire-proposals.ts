@@ -1,4 +1,23 @@
+import type { Prisma } from "@/generated/prisma/client";
 import type { Db } from "@/server/db";
+import { enqueue } from "@/server/outbox";
+
+type Tx = Prisma.TransactionClient;
+
+/** Etkin öneriyi kapatır ve ayırdığı zamanı bırakır. Çağıran rezervasyon satırını kilitlemiş olmalıdır. */
+export async function closeProposal(tx: Tx, bookingId: string, status: "SUPERSEDED" | "WITHDRAWN"): Promise<void> {
+  const now = new Date();
+  const active = await tx.proposal.findFirst({ where: { bookingId, status: "ACTIVE" }, select: { id: true } });
+  if (!active) return;
+  await tx.block.updateMany({ where: { proposalId: active.id, active: true }, data: { active: false, releasedAt: now } });
+  await tx.proposal.update({ where: { id: active.id }, data: { status, decidedAt: now } });
+}
+
+/** Çalışan her yöneticiye panel görevi. */
+export async function notifyStaff(tx: Tx, bookingId: string, kind: string): Promise<void> {
+  const staff = await tx.user.findMany({ where: { status: "ACTIVE", role: { in: ["OWNER", "ADMIN"] } }, select: { id: true } });
+  await tx.notification.createMany({ data: staff.map((user) => ({ userId: user.id, kind, bookingId })) });
+}
 
 /** Süresi dolan önerileri kapatır ve geçici blokları bırakır. Süre veritabanı saatine göredir. */
 export async function expireProposals(db: Db, limit = 50): Promise<number> {
@@ -26,6 +45,10 @@ export async function expireProposals(db: Db, limit = 50): Promise<number> {
     const bookings = { id: { in: due.map((row) => row.bookingId) }, status: "ALTERNATIVE_PROPOSED" as const };
     await tx.ride.updateMany({ where: { booking: bookings, status: "PENDING" }, data: { status: "NOT_ACCEPTED" } });
     await tx.booking.updateMany({ where: bookings, data: { status: "EXPIRED", decidedAt: now, revision: { increment: 1 } } });
+    for (const { bookingId } of due) {
+      await notifyStaff(tx, bookingId, "proposal.expired");
+      await enqueue(tx, { eventKey: `booking-expired:${bookingId}`, type: "booking.expired", payload: { bookingId } });
+    }
     return due.length;
   });
 }

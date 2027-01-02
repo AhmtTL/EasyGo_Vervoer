@@ -222,7 +222,8 @@
     "arrivalTime": "Varış saati",
     "hour": "Saat",
     "minute": "Dakika",
-    "done": "Bu saati kullan"
+    "done": "Bu saati kullan",
+    "freeHint": "Bunlar şu an boş olan saatler. Yolculuğunuz biz onaylayınca kesinleşir."
   },
   "calendar": {
     "label": "Takvim",
@@ -504,7 +505,18 @@
     "TERMS_CHANGED": "Koşullarımız az önce değişti. Sayfayı yenileyip yeniden okuyun.",
     "ALREADY_DECIDED": "Talebinizi zaten yanıtladık. Sayfayı yenileyin.",
     "LINK_UNKNOWN": "Bu bağlantı çalışmıyor.",
-    "LINK_EXPIRED": "Bu bağlantının süresi doldu."
+    "LINK_EXPIRED": "Bu bağlantının süresi doldu.",
+    "PLAN_CONFLICT": "Bu saat artık boş değil. Aşağıdaki planlama güncellendi.",
+    "PICKUP_PASSED": "Alış saati geçti. Talebi reddedin veya başka saat önerin.",
+    "NO_REPLY_TIME": "Müşterinin yanıt için yeterli süresi yok",
+    "PROPOSAL_CLOSED": "Bu öneri artık geçerli değil.",
+    "RIDE_STARTED": "Bu yolculuk başlamış veya bitmiş.",
+    "OWNER_NEEDED": "Bu fiyatı yalnız işletme sahibi verebilir.",
+    "HOURS_OVERLAP": "Bu saatler çakışıyor.",
+    "HOURS_AFFECT_RIDES": "Bu saatlerin dışında kalan yolculuklar var.",
+    "EXCEPTION_EXISTS": "Bu günler için zaten bir istisna var.",
+    "EXCEPTION_HAS_RIDES": "Bu günlerde yolculuk var. Önce onları çözün.",
+    "TIME_TAKEN": "Bu saat az önce doldu."
   },
   "users": {
     "title": "Kullanıcılar ve yetkiler",
@@ -573,7 +585,8 @@
     "cancellation": "İptal ve iade",
     "cancellationText": "Ücretsiz süre ve azami kesinti",
     "region": "Hizmet bölgesi ve popüler yerler",
-    "regionText": "Nerede çalıştığınız ve müşterilerin hızlı seçimleri"
+    "regionText": "Nerede çalıştığınız ve müşterilerin hızlı seçimleri",
+    "availabilityText": "Çalışma saatleri, izin günleri ve müşterinin gördükleri."
   },
   "security": {
     "subtitle": "Kendi hesabınız için.",
@@ -636,7 +649,11 @@
     "maintenance": "Bakım planla",
     "maintenanceText": "O dönemdeki yolculukları önce görürsünüz. Kendiliğinden kaybolmazlar.",
     "takeOut": "Aracı hizmet dışına al",
-    "saved": "Araç kaydedildi"
+    "saved": "Araç kaydedildi",
+    "base": "Araç üssü",
+    "baseText": "Yolculuktan önceki ve sonraki boş kilometreler buradan hesaplanır.",
+    "baseNew": "Yeni üs",
+    "baseSave": "Üssü kaydet"
   },
   "drivers": {
     "subtitle": "Yolculukları kim yapıyor.",
@@ -674,7 +691,7 @@
     "close": "Hizmet dışına al",
     "absent": "İzinli yap",
     "closed": "Dönem kapatıldı",
-    "affected": "{count, plural, one {Planlanmış # yolculuk var} other {Planlanmış # yolculuk var}}",
+    "affected": "{count, plural, other {# yolculuk hâlâ planlı}}",
     "affectedCar": "Başka bir araç seçin veya müşteriyle yeni saat kararlaştırın. Hiçbir şey değişmedi.",
     "affectedDriver": "Başka bir şoför seçin veya müşteriyle yeni saat kararlaştırın. Hiçbir şey değişmedi."
   },
@@ -687,7 +704,8 @@
       "resources": "Araç ve şoförler",
       "customers": "Müşteriler",
       "fares": "Tarife ve kurallar",
-      "region": "Hizmet bölgesi"
+      "region": "Hizmet bölgesi",
+      "rides": "Yolculuklar ve takvim"
     },
     "time": "Zaman",
     "who": "Kim",
@@ -742,7 +760,7 @@
         "saved": "İç maliyetler değişti"
       },
       "operation": {
-        "saved": "Bölge dışı kontrolü değişti"
+        "saved": "Talep ayarları değişti"
       },
       "area": {
         "created": "Bölge eklendi",
@@ -752,6 +770,25 @@
         "created": "Popüler yer eklendi",
         "updated": "Popüler yer değişti",
         "moved": "Yer sırası değişti"
+      },
+      "booking": {
+        "confirmed": "Yolculuk onaylandı",
+        "rejected": "Talep reddedildi"
+      },
+      "proposal": {
+        "sent": "Başka saat önerildi",
+        "resent": "Öneri yeniden gönderildi",
+        "withdrawn": "Öneri geri alındı"
+      },
+      "ride": {
+        "reassigned": "Araç veya şoför değişti"
+      },
+      "hours": {
+        "saved": "Çalışma saatleri değişti"
+      },
+      "exception": {
+        "added": "Gün istisnası eklendi",
+        "removed": "Gün istisnası silindi"
       }
     },
     "fields": {
@@ -798,7 +835,7 @@
       "subject": "{when} için yeni yolculuk talebi {ref}",
       "heading": "Yeni bir talep bekliyor",
       "text": "Karar vermeden önce rotayı ve planı kontrol edin.",
-      "button": "Müşteriyi aç"
+      "button": "Talebi değerlendir"
     },
     "withdrawn": {
       "subject": "{ref} numaralı talep geri çekildi",
@@ -824,6 +861,35 @@
         "CAPACITY": "Müşteri araca sığandan fazla kişiyle yolculuk ediyor."
       },
       "button": "Müşteriye yanıt ver"
+    },
+    "confirmed": {
+      "subject": "{ref} yolculuğunuz onaylandı",
+      "heading": "Yolculuğunuz onaylandı",
+      "online": "Kararlaştırılan saatte geliyoruz. Ödemeyi çevrim içi yaparsınız.",
+      "inTaxi": "Kararlaştırılan saatte geliyoruz. Ödemeyi yolculuktan sonra takside yaparsınız.",
+      "button": "Yolculuğunuzu görün"
+    },
+    "proposed": {
+      "subject": "{ref} için başka bir alış saati uyar mı?",
+      "heading": "Başka bir saat size uyar mı?",
+      "text": "İstediğiniz saatte taksimiz dolu. Bu saati sizin için tutuyoruz.",
+      "until": "Geçerlilik: {when}",
+      "untilText": "Sonrasında önerimiz düşer. Ücret ödemezsiniz.",
+      "oldTime": "İstediğiniz",
+      "oldPrice": "Talebinizin fiyatı",
+      "button": "Öneriyi görün ve seçiminizi bildirin"
+    },
+    "rejected": {
+      "subject": "{ref} talebi için taksi yok",
+      "heading": "Ne yazık ki bu yolculuğu yapamıyoruz",
+      "text": "Hiçbir ücret ödemezsiniz.",
+      "button": "Başka saat seç"
+    },
+    "expired": {
+      "subject": "{ref} talebi için önerimizin süresi doldu",
+      "heading": "Önerimizin süresi doldu",
+      "text": "Yanıt alamadık. Yolculuğunuz yok; hiçbir ücret ödemezsiniz.",
+      "button": "Yeniden talep et"
     }
   },
   "versions": {
@@ -1165,7 +1231,8 @@
       "TOO_FAR": "Bu tarih çok ileride",
       "RETURN_EARLY": "Dönüş, gidişten sonra olmalı",
       "RETURN_BUSY": "O saatte gidiş yolculuğunuz hâlâ sürüyor.",
-      "TOO_LATE": "Bu saate artık yetişemeyiz."
+      "TOO_LATE": "Bu saate artık yetişemeyiz.",
+      "TAKEN": "Bu saat dolu."
     },
     "promise": "Fiyatınızı hemen göreceksiniz",
     "promise1": "KDV dahil",
@@ -1187,7 +1254,8 @@
     "removeTitle": "{name} kaldırılsın mı?",
     "removeConfirm": "Yolculuğu kaldır",
     "removeText": "Diğer yolculuklarınız olduğu gibi kalır.",
-    "removeWithReturn": "Buna bağlı dönüş yolculuğu da kaldırılır."
+    "removeWithReturn": "Buna bağlı dönüş yolculuğu da kaldırılır.",
+    "noFree": "Bu günde boş saat yok. Başka bir tarih seçin."
   },
   "cookies": {
     "title": "Bu sitedeki çerezler",
@@ -1682,6 +1750,22 @@
       "other": {
         "title": "Talebiniz {ref}",
         "text": "Güncel durum yukarıda yazıyor."
+      },
+      "confirmed": {
+        "title": "Yolculuğunuz onaylandı",
+        "text": "Alış zamanınız: {when}."
+      },
+      "rejected": {
+        "title": "Ne yazık ki bu yolculuğu yapamıyoruz",
+        "text": "Hiçbir ücret ödemezsiniz."
+      },
+      "declined": {
+        "title": "Öneriyi reddettiniz",
+        "text": "Talebiniz sona erdi. Hiçbir ücret ödemezsiniz."
+      },
+      "expired": {
+        "title": "Önerimizin süresi doldu",
+        "text": "Yolculuğunuz yok; hiçbir ücret ödemezsiniz."
       }
     },
     "next": {
@@ -1718,6 +1802,62 @@
         "title": "Bu bağlantı çalışmıyor",
         "text": "E-postanızdaki bağlantının tamamını kopyalayıp yeniden deneyin."
       }
+    },
+    "yourRidesAdmin": "İstenen yolculuklar",
+    "taken": "{time} az önce doldu",
+    "takenText": "Bilgileriniz duruyor. Başka bir boş saat seçin.",
+    "takenOther": "Bilgileriniz duruyor. Geri dönüp başka bir saat seçin.",
+    "otherTime": "Başka saat seç",
+    "again": "Yeniden talep et",
+    "cancelTerms": "{when} anına kadar ücretsiz iptal edebilirsiniz. Sonrasında en çok {limit} ödersiniz.",
+    "reasons": {
+      "NO_TAXI": "İstediğiniz saatte taksimiz müsait değil.",
+      "OUTSIDE_AREA": "Bu yolculuk hizmet bölgemizin dışında.",
+      "OUTSIDE_HOURS": "Bu saatte çalışmıyoruz.",
+      "TOO_MANY_PASSENGERS": "Taksimizde grubunuz için yeterli yer yok.",
+      "OTHER": "Ne yazık ki bu yolculuğu yapamıyoruz."
+    },
+    "sure": {
+      "pickup": "Sizi alırız",
+      "pickupText": "{when}, {place}",
+      "online": "Çevrim içi ödersiniz",
+      "onlineText": "{amount} için güvenli bir ödeme bağlantısı göndeririz.",
+      "inTaxi": "Takside ödersiniz",
+      "inTaxiText": "{amount}, yolculuktan sonra."
+    },
+    "failedNext": {
+      "title": "Ne yapabilirsiniz?",
+      "time": "Başka bir saat seçin",
+      "timeText": "Rotanızı aktarırız. Gerekirse adresi listeden yeniden seçin.",
+      "call": "Görüşmek ister misiniz?",
+      "callText": "Yardımcı olmaktan memnun oluruz."
+    },
+    "offer": {
+      "one": {
+        "title": "{time} size uyar mı?",
+        "yes": "Evet, {time} uygun",
+        "acceptTitle": "{time} kabul edilsin mi?"
+      },
+      "many": {
+        "title": "Bu saatler size uyar mı?",
+        "yes": "Evet, bu saatler uygun",
+        "acceptTitle": "Bu saatler kabul edilsin mi?"
+      },
+      "text": "İstediğiniz saatte taksimiz dolu. Bu saati sizin için tutuyoruz.",
+      "before": "{when} anından önce yanıt verin",
+      "beforeText": "Sonrasında önerimiz düşer. Yolculuğunuz olmaz, ücret ödemezsiniz.",
+      "compare": "Talebiniz ve önerimiz",
+      "asked": "Talebiniz",
+      "ours": "Önerimiz",
+      "proposal": "Öneri",
+      "changed": "Değişti",
+      "no": "Hayır, uymuyor",
+      "notYet": "Öneriyi kabul edince yolculuğunuz kesinleşir.",
+      "accept": "Evet, kabul et",
+      "acceptText": "Yolculuğunuz: {when}. Fiyat {amount}. Ardından yolculuğunuz hemen onaylanır.",
+      "declineTitle": "Öneri reddedilsin mi?",
+      "declineTitleAction": "Öneriyi reddet",
+      "declineText": "Talebiniz sona erer. Ücret ödemezsiniz ve her zaman yeni yolculuk isteyebilirsiniz."
     }
   },
   "quote": {
@@ -1733,5 +1873,306 @@
     "sentText": "Fiyatı {email} adresine göndereceğiz. Henüz bir yolculuk talep edilmedi.",
     "another": "Başka yolculuk planla",
     "noMoment": "Saat girilmedi"
+  },
+  "plan": {
+    "title": "Planlama",
+    "collides": "Bu yolculuk {ref} ile çakışıyor",
+    "notPossible": "Bu yolculuk plana sığmıyor",
+    "allFree": "Boş: {names}",
+    "enoughTime": "Yolculuktan önce ve sonra yeterli süre var.",
+    "free": "Bu yolculuk için boş",
+    "assigned": "Bu yolculuğa atandı",
+    "isFree": "boş",
+    "isBusy": "dolu",
+    "unknown": "bilinmiyor",
+    "none": "Yok",
+    "previous": "Önceki yolculuk",
+    "next": "Sonraki yolculuk",
+    "until": "{ref}, {time} bitiş",
+    "at": "{ref}, {time}",
+    "approach": "Alışa boş sürüş",
+    "onwardNext": "Sonraki işe boş sürüş",
+    "onwardBase": "Üsse boş dönüş",
+    "car": "Araç",
+    "driver": "Şoför",
+    "carAndDriver": "Araç ve şoför",
+    "assignment": "Atama",
+    "saveAssignment": "Atamayı kaydet",
+    "assignmentSaved": "Atama kaydedildi",
+    "internalCosts": "İç maliyet",
+    "internalCostsText": "Yalnız yöneticiler görür",
+    "costsUnknown": "Sonuç bilinmiyor",
+    "costsMissing": "Önce kilometre ve saat başına maliyetinizi girin.",
+    "driveMissing": "Boş kilometreler şu an hesaplanamıyor.",
+    "fillCosts": "Maliyet gir",
+    "totalDriven": "Toplam sürüş",
+    "costs": "Tahmini maliyet",
+    "result": "Tahmini sonuç (KDV hariç)",
+    "conflicts": {
+      "INACTIVE": "{resource} kullanımda değil.",
+      "CAPACITY": "{resource} yeterli koltuğa sahip değil.",
+      "HOURS": "{resource} o saatte çalışmıyor.",
+      "RIDE": "{resource} {from}–{to} arasında dolu (ara süre dahil).",
+      "HOLD": "{resource} {from}–{to} arasında bir öneri için tutuluyor.",
+      "CLOSED": "{resource} {from}–{to} arasında kapalı.",
+      "TRAVEL_BEFORE": "{resource} {ref} işinden yetişemiyor; {to} saatinde boşalıyor.",
+      "TRAVEL_AFTER": "{resource} {from} saatindeki {ref} işine yetişemez."
+    }
+  },
+  "requests": {
+    "add": "Yolculuk ekle",
+    "view": "Görüntüle",
+    "clear": "Süzgeçleri temizle",
+    "search": "Ad, telefon veya referans",
+    "all": "Tümü",
+    "resource": "Araç veya şoför",
+    "allRides": "Tüm yolculuklar",
+    "found": "{count, plural, other {# yolculuk bulundu}}",
+    "open": "{count, plural, =0 {Açık talep yok.} other {# talep sonuçlanmadı.}}",
+    "rides": "{count, plural, other {# yolculuk}}",
+    "tabs": {
+      "label": "Talepler ve yolculuklar",
+      "open": "Açık talepler",
+      "all": "Tüm yolculuklar"
+    },
+    "states": {
+      "new": "Yeni",
+      "conflict": "Çakışma",
+      "proposed": "Öneri gönderildi",
+      "passed": "Alış saati geçti"
+    },
+    "blocked": "{count, plural, other {{refs} şu an onaylanamaz}}",
+    "blockedText": "Araç veya şoför o saatte boş değil.",
+    "title": "Talep {ref}",
+    "rideTitle": "Yolculuk {ref}",
+    "receivedAt": "Alındı: {when}",
+    "passedTitle": "Alış saati geçmiş",
+    "passedText": "Artık onaylanamaz. Başka saat önerin veya talebi reddedin.",
+    "planUnknown": "Planlama şu an denetlenemiyor",
+    "planUnknownText": "Sürüş süreleri şu an alınamıyor. Birazdan yeniden deneyin.",
+    "held": "{time}, {until} saatine kadar tutuluyor",
+    "heldText": "Müşterinin {minutes} dakikası kaldı. Araç ve şoför o zamana kadar başka işe verilmez.",
+    "asked": "İstenen yolculuk",
+    "distance": "Mesafe ve süre",
+    "standardPrice": "Tarife fiyatı",
+    "priceReason": "Farklı fiyatın nedeni",
+    "customer": "Müşteri",
+    "call": "Ara",
+    "email": "E-posta yaz",
+    "callCustomer": "Müşteriyi ara",
+    "openCustomer": "Müşteriyi aç",
+    "history": "Geçmiş",
+    "by": "{action}: {name}",
+    "received": "Talep siteden geldi",
+    "receivedManual": "Giren: {name}",
+    "note": "İç not",
+    "noteHint": "Yalnız yöneticiler görür",
+    "current": "Güncel durum",
+    "decision": "Karar",
+    "decidedBy": "Veren",
+    "decidedAt": "Zaman",
+    "back": "Taleplere dön",
+    "decide": "Kararınız",
+    "solve": "Bunu nasıl çözmek istersiniz?",
+    "whatNow": "Ne yapabilirsiniz?",
+    "propose": "Başka saat öner",
+    "confirm": "Yolculuğu onayla",
+    "reject": "Talebi reddet",
+    "confirmBlocked": "Planlama uygun olunca onaylayabilirsiniz.",
+    "confirmOnline": "Onaydan sonra müşteriye hemen e-posta gider.",
+    "confirmInTaxi": "Müşteriye hemen e-posta gider; ödeme takside yapılır.",
+    "confirmTitle": "{ref} yolculuğu onaylansın mı?",
+    "confirmText": "Müşteriye hemen e-posta gider.",
+    "confirmed": "Yolculuk onaylandı",
+    "rejected": "Talep reddedildi",
+    "customerReason": "Müşteriye yazılacak neden",
+    "reasons": {
+      "NO_TAXI": "Bu saatte müsait değil",
+      "OUTSIDE_AREA": "Hizmet bölgesi dışında",
+      "OUTSIDE_HOURS": "Çalışma saatleri dışında",
+      "TOO_MANY_PASSENGERS": "Yolcu sayısı fazla",
+      "OTHER": "Başka neden"
+    },
+    "resend": "Öneriyi yeniden gönder",
+    "resent": "Öneri yeniden gönderildi",
+    "withdraw": "Öneriyi geri al",
+    "withdrawTitle": "Öneri geri alınsın mı?",
+    "withdrawText": "Tutulan saat boşalır ve talep yeniden kararınızı bekler. Müşteri bu öneriyi artık kabul edemez.",
+    "withdrawn": "Öneri geri alındı"
+  },
+  "proposal": {
+    "subtitle": "Kararı müşteri verir. O zamana kadar saati tutarız.",
+    "choose": "Boş bir saat seçin",
+    "askedFor": "İstenen: {when}",
+    "included": "Ara süre ve boş sürüş hesaba katıldı.",
+    "noTimes": "Bu günde boş saat yok. Başka tarih seçin.",
+    "price": "Fiyat",
+    "priceHint": "Farklı fiyat için neden ve müşterinin onayı gerekir",
+    "priceError": "1,00 € veya üstü bir tutar girin",
+    "message": "Müşteriye mesaj",
+    "messageHint": "İsteğe bağlı. Müşterinin dilinde yazın.",
+    "customerSees": "Müşterinin göreceği",
+    "was": "Eski",
+    "becomes": "Yeni",
+    "reply": "Yanıt süresi",
+    "minutes": "{count} dakika",
+    "pickFirst": "Önce boş bir saat seçin.",
+    "noReplyText": "Daha geç bir saat seçin veya müşteriyi arayın.",
+    "send": "Öneriyi gönder",
+    "sendText": "Bu saati tutarız. Yanıt gelmezse kendiliğinden boşalır.",
+    "sent": "Öneri gönderildi"
+  },
+  "manual": {
+    "subtitle": "Telefonla veya yüz yüze istenen yolculuk için.",
+    "steps": {
+      "customer": "Müşteri",
+      "rides": "Yolculuklar",
+      "planning": "Planlama",
+      "price": "Fiyat",
+      "agreement": "Onay"
+    },
+    "heads": {
+      "customer": "Kim arıyor?",
+      "rides": "Nereye ve ne zaman?",
+      "planning": "Yolculuğu kim yapacak?",
+      "price": "Yolculuğun fiyatı ne?",
+      "agreement": "Müşteri kabul ediyor mu?"
+    },
+    "next": {
+      "customer": "Yolculuklara geç",
+      "rides": "Planlamaya geç",
+      "planning": "Fiyata geç",
+      "price": "Onaya geç",
+      "agreement": "Yolculuğu onayla"
+    },
+    "find": "Müşteri ara",
+    "choose": "Seç",
+    "chosen": "Seçildi",
+    "unknown": "Bu müşteri henüz kayıtlı değil.",
+    "createCustomer": "Yeni müşteri ekle",
+    "searchInstead": "Kayıtlı müşteri ara",
+    "pickError": "Bir müşteri seçin veya yeni ekleyin",
+    "emailHint": "Onay ve fatura için gerekli",
+    "ride": "Yolculuk {number}",
+    "note": "Görüşme notu",
+    "noteHint": "Yalnız planlama için; ödeme bilgisi yazmayın",
+    "readAloud": "Bunu müşteriye okuyun",
+    "method": "Müşteri nasıl kabul etti?",
+    "methodNote": "Açıklama",
+    "methods": {
+      "WEB": "Siteden",
+      "PHONE": "Telefonda kabul etti",
+      "EMAIL": "E-postayla kabul etti",
+      "IN_PERSON": "Yüz yüze kabul etti"
+    },
+    "accepted": "Müşteri saat, fiyat ve iptal kurallarını kabul etti",
+    "acceptedError": "Müşteri kabul etmeden yolculuğu onaylayamazsınız",
+    "sendMail": "Müşteriye onay e-postası gönder",
+    "newRide": "Yeni yolculuk",
+    "notConfirmed": "Henüz onaylanmadı",
+    "done": "Yolculuk takvimde",
+    "doneText": "Araç ve şoför ayrıldı.",
+    "summary": "Özet",
+    "viewRide": "Yolculuğu aç",
+    "another": "Bir yolculuk daha ekle"
+  },
+  "overview": {
+    "morning": "Günaydın",
+    "afternoon": "İyi günler",
+    "evening": "İyi akşamlar",
+    "waiting": "Karar bekliyor",
+    "conflicts": "Çakışmalar",
+    "rides": "Bugünkü yolculuklar",
+    "first": "İlk alış: {when}",
+    "firstRide": "İlki {time}",
+    "nothingWaiting": "Hepsi sonuçlandı",
+    "noConflicts": "Çakışma yok",
+    "noRides": "Bugün yolculuk yok.",
+    "done": "Bekleyen karar yok",
+    "doneText": "Yeni talepler burada görünür.",
+    "attention": "İlginizi bekleyenler",
+    "states": {
+      "new": "{ref} kararınızı bekliyor",
+      "conflict": "{ref} plana sığmıyor",
+      "proposed": "{ref} müşterinin yanıtını bekliyor",
+      "passed": "{ref} alış saati geçti"
+    },
+    "solve": "Çöz",
+    "today": "Bugün, {day}",
+    "openCalendar": "Takvimi aç"
+  },
+  "agenda": {
+    "subtitle": "Tüm yolculuklar, kapanışlar ve tutulan saatler.",
+    "block": "Saati kapat",
+    "blocked": "Saat kapatıldı",
+    "conflicts": "{count} çakışma: {refs}",
+    "conflictsText": "Onaylamadan önce çözün.",
+    "ride": "Yolculuk {ref}",
+    "until": "Bitiş",
+    "heldUntil": "Tutulma bitişi",
+    "openRide": "Yolculuğu aç",
+    "openException": "İstisnaları aç"
+  },
+  "availability": {
+    "title": "Müsaitlik",
+    "subtitle": "Yolculuk yapabildiğiniz zamanlar.",
+    "tabs": {
+      "label": "Müsaitlik",
+      "week": "Haftalık program",
+      "exceptions": "İstisnalar",
+      "resources": "Araç ve şoför",
+      "customers": "Müşteri ayarları"
+    },
+    "week": "Sabit haftalık program",
+    "weekText": "Kendi saatlerinizi girene kadar bunlar örnek saatlerdir.",
+    "closed": "Kapalı",
+    "fromDate": "{date} tarihinden itibaren: {hours}",
+    "openOn": "Açık: {day}",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "timeError": "Bitiş, başlangıçtan sonra olmalı",
+    "overlap": "Önceki aralıkla çakışıyor",
+    "addSpan": "Aralık ekle",
+    "removeSpan": "{time} ile başlayan aralığı sil",
+    "validFrom": "Geçerlilik başlangıcı",
+    "validFromHint": "Önceki günler eski saatlerle kalır",
+    "saved": "Çalışma saatleri kaydedildi",
+    "keepRides": "Yine de kaydet, yolculukları koru",
+    "affected": "{count} yolculuk yeni saatlerin dışında kalıyor",
+    "affectedText": "Yerinde kalırlar; kendiliğinden iptal edilmezler.",
+    "exceptions": "İstisnalar ve izin günleri",
+    "noExceptions": "Planlanmış bir şey yok.",
+    "addException": "İstisna ekle",
+    "exceptionSaved": "İstisna kaydedildi",
+    "exceptionRemoved": "İstisna silindi",
+    "blockHours": "Takvimde birkaç saati kapat",
+    "period": "{from} – {to}",
+    "kind": "Tür",
+    "hours": "Saatler",
+    "for": "Kimin için",
+    "everyone": "Herkes",
+    "kinds": {
+      "CLOSED": "Kapalı",
+      "OTHER_HOURS": "Farklı çalışma saatleri",
+      "HOLIDAY": "Resmî tatil",
+      "VACATION": "Tatil"
+    },
+    "customers": "Müşterinin gördüğü ve seçebildiği",
+    "showOn": "Müşteri yalnız şu an boş saatleri görür. Her yolculuğu yine siz onaylarsınız.",
+    "showOff": "Müşteri her saati isteyebilir; boş olup olmadığını görmez.",
+    "settings": {
+      "slotMinutes": "Saat aralığı",
+      "showAvailability": "Uygun saatleri göster",
+      "bufferMinutes": "Yolculuklar arası süre",
+      "minimumNoticeMinutes": "En az önceden talep",
+      "maximumAdvanceDays": "En çok önceden talep",
+      "quoteValidityMinutes": "Fiyatın geçerliliği",
+      "proposalReplyMinutes": "Öneriye yanıt süresi",
+      "airportMarginMinutes": "Schiphol için ek pay"
+    },
+    "days": "gün",
+    "numberError": "{min} ile {max} arasında tam sayı girin",
+    "settingsSaved": "Ayarlar kaydedildi",
+    "resourcesText": "Tam günleri kapatmak için aracı veya şoförü açın."
   }
 }

@@ -3,7 +3,7 @@
 import dayGridPlugin from "@fullcalendar/daygrid";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
-import { ArrowLeftRight, Ban, CarFront, Check, ChevronLeft, ChevronRight, Clock, Flag, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Button, IconButton } from "@/components/ui/button";
@@ -11,32 +11,11 @@ import { Segmented } from "@/components/ui/controls";
 import { cx } from "@/components/ui/cx";
 import { addDays, addMonths, startOfMonth, startOfWeek, toLocal } from "@/domain/local-time";
 import { useFormat } from "@/i18n/use-format";
+import { AgendaRow, kinds, type CalendarItem } from "./calendar-row";
 
-const kinds = {
-  confirmed: [Check, "border-success bg-success-soft", "text-success"],
-  pending: [Clock, "border-dashed border-warning bg-warning-soft", "text-warning"],
-  hold: [ArrowLeftRight, "border-dashed border-info bg-info-soft", "text-info"],
-  inProgress: [CarFront, "border-info bg-info-soft", "text-info"],
-  completed: [Flag, "border-outline bg-subtle", "text-muted"],
-  cancelled: [X, "border-danger bg-danger-soft", "text-danger"],
-  conflict: [TriangleAlert, "border-dashed border-danger bg-danger-soft", "text-danger"],
-  blocked: [Ban, "border-dashed border-outline bg-subtle hatched", "text-muted"],
-  buffer: [Clock, "border-dashed border-outline bg-subtle hatched", "text-muted"],
-} satisfies Record<string, [LucideIcon, string, string]>;
+export { AgendaRow, type CalendarItem, type CalendarKind } from "./calendar-row";
 
-export type CalendarKind = keyof typeof kinds;
 export type CalendarView = "day" | "week" | "month" | "agenda";
-
-/** Veri sunucuda role göre süzülmüş gelir; bileşen satır gizlemez. */
-export interface CalendarItem {
-  id: string;
-  kind: CalendarKind;
-  start: string;
-  end: string;
-  /** Referans numarası veya tür adı */
-  title: string;
-  detail?: string;
-}
 
 interface CalendarProps {
   view: CalendarView;
@@ -134,6 +113,8 @@ export function Calendar({ view, onViewChange, date, onDateChange, now, items, o
                 return view === "month" ? format.weekday(day) : `${format.weekday(day)} ${format.dayNumber(day)}`;
               }}
               dayCellContent={({ date: value }) => view === "month" && format.dayNumber(value.toISOString().slice(0, 10))}
+              // Hücrenin adı yalnız gün numarası değil, içindeki işleri de kapsar.
+              dayCellDidMount={({ el }) => el.removeAttribute("aria-labelledby")}
               moreLinkContent={({ num }) => t("more", { count: num })}
               moreLinkHint={(count) => t("more", { count })}
               moreLinkClick={({ date: value }) => {
@@ -175,33 +156,6 @@ export function CalendarEvent({ item, compact }: { item: CalendarItem; compact?:
       </p>
       {!compact && item.detail && <p className="truncate">{item.detail}</p>}
     </div>
-  );
-}
-
-export function AgendaRow({ item, onSelect }: { item: CalendarItem; onSelect?: (item: CalendarItem) => void }) {
-  const t = useTranslations("calendar");
-  const format = useFormat();
-  const [Icon, , color] = kinds[item.kind];
-  const soft = { confirmed: "bg-success-soft", pending: "bg-warning-soft", hold: "bg-info-soft", inProgress: "bg-info-soft", cancelled: "bg-danger-soft", conflict: "bg-danger-soft", completed: "bg-subtle", blocked: "bg-subtle", buffer: "bg-subtle" }[item.kind];
-  const content = (
-    <>
-      <Icon aria-hidden className={cx("size-5 shrink-0", color)} />
-      <span className="min-w-0 flex-1">
-        <span className="numeric block font-semibold">
-          {format.time(item.start)}–{format.time(item.end)} · {item.title}
-        </span>
-        <span className="block text-label">{[t(`kind.${item.kind}`), item.detail].filter((part) => part && part !== item.title).join(" · ")}</span>
-      </span>
-      {onSelect && <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />}
-    </>
-  );
-  const style = cx("flex min-h-16 w-full items-center gap-3 rounded-card px-4 py-3 text-left", soft);
-  return onSelect ? (
-    <button type="button" onClick={() => onSelect(item)} className={style}>
-      {content}
-    </button>
-  ) : (
-    <div className={style}>{content}</div>
   );
 }
 

@@ -3,7 +3,12 @@ import { TERMS_VERSION } from "@/domain/contact";
 import { issueToken, tokenFor } from "@/server/action-token";
 import { ApiError } from "@/server/api-error";
 import { sha256 } from "@/server/crypto";
+import { findConflicts, nearestStarts } from "@/server/availability";
 import type { Db } from "@/server/db";
+import { currentDrive } from "@/server/drive";
+import { currentOperation } from "@/server/operations";
+import { jobOf } from "@/server/planning";
+import { closeProposal, notifyStaff } from "@/server/expire-proposals";
 import { enqueue } from "@/server/outbox";
 import { nextRef } from "@/server/sequence";
 import { quoteRides, rideView } from "@/server/trips";
@@ -25,7 +30,7 @@ export interface BookingInput {
 }
 
 /** Süre ve tek kullanım veritabanı saatiyle, tek koşullu yazımda denetlenir. */
-async function consumeQuote(tx: Tx, quoteId: string): Promise<void> {
+export async function consumeQuote(tx: Tx, quoteId: string): Promise<void> {
   const consumed = await tx.$executeRaw`UPDATE quotes SET consumed_at = now() WHERE id = ${quoteId}::uuid AND consumed_at IS NULL AND expires_at > now()`;
   if (consumed === 1) return;
   const quote = await tx.quote.findUnique({ where: { id: quoteId }, select: { consumedAt: true } });
@@ -44,6 +49,12 @@ export async function createBooking(tx: Tx, secret: string, input: BookingInput)
   if (termsVersion !== TERMS_VERSION) throw new ApiError(409, "TERMS_CHANGED");
   await consumeQuote(tx, quoteId);
   const quote = await tx.quote.findUniqueOrThrow({ where: { id: quoteId }, include: quoteRides });
+  // AC-09: saat gösterimi açıkken hesap ile gönderim arasında dolan saat kabul edilmez; müşteri yakın saatlerden seçer.
+  if ((await currentOperation(tx)).showAvailability) {
+    const jobs = quote.rides.map(jobOf);
+    const [taken] = await findConflicts(tx as Db, currentDrive(), jobs);
+    if (taken) throw new ApiError(409, "TIME_TAKEN", { ride: taken.ride, starts: await nearestStarts(tx as Db, currentDrive(), jobs[taken.ride]!, 4, { earliest: Date.now() + (await currentOperation(tx)).minimumNoticeMinutes * 60_000 }) });
+  }
   const booking = await tx.booking.create({
     data: {
       ref: await nextRef(tx, "booking"),
@@ -61,15 +72,14 @@ export async function createBooking(tx: Tx, secret: string, input: BookingInput)
     },
   });
   const tokenId = await issueViewToken(tx, secret, booking.id, quote.rides.map((ride) => ride.pickupAt));
-  const staff = await tx.user.findMany({ where: { status: "ACTIVE", role: { in: ["OWNER", "ADMIN"] } }, select: { id: true } });
-  await tx.notification.createMany({ data: staff.map((user) => ({ userId: user.id, kind: "booking.requested", bookingId: booking.id })) });
+  await notifyStaff(tx, booking.id, "booking.requested");
   await enqueue(tx, { eventKey: `booking-received:${booking.id}`, type: "booking.received", payload: { bookingId: booking.id, tokenId } });
   const operation = await tx.operationSetting.findFirst({ orderBy: { version: "desc" }, select: { adminEmailEnabled: true } });
   if (operation?.adminEmailEnabled) await enqueue(tx, { eventKey: `booking-requested:${booking.id}`, type: "booking.requested", payload: { bookingId: booking.id } });
   return tokenId;
 }
 
-function issueViewToken(tx: Tx, secret: string, bookingId: string, pickups: Date[]) {
+export function issueViewToken(tx: Tx, secret: string, bookingId: string, pickups: Date[]) {
   const last = Math.max(Date.now(), ...pickups.map((at) => at.getTime()));
   return issueToken(tx, secret, { bookingId, purpose: "BOOKING_VIEW", expiresAt: new Date(last + VIEW_DAYS * DAY) });
 }
@@ -81,7 +91,7 @@ export async function bookingReceipt(db: Db, secret: string, tokenId: string) {
 }
 
 /** Bilinmeyen bağlantı hep aynı yanıtı alır; süresi biten ayrıca söylenir ama rezervasyon bilgisi verilmez. */
-async function readViewToken(db: Pick<Tx, "actionToken">, token: string): Promise<string> {
+export async function readViewToken(db: Pick<Tx, "actionToken">, token: string): Promise<string> {
   const found = await db.actionToken.findUnique({ where: { digest: sha256(token) }, select: { bookingId: true, purpose: true, expiresAt: true, revokedAt: true } });
   if (!found || found.purpose !== "BOOKING_VIEW" || found.revokedAt) throw new ApiError(404, "LINK_UNKNOWN");
   if (found.expiresAt <= new Date()) throw new ApiError(410, "LINK_EXPIRED");
@@ -92,7 +102,9 @@ export const bookingDetail = { rides: { orderBy: { seq: "asc" }, include: { acce
 
 /** Misafirin kendi başvurusu. Telefon, iç not ve karar veren kişi yanıtta yoktur. */
 export async function viewBooking(db: Db, token: string) {
-  const booking = await db.booking.findUniqueOrThrow({ where: { id: await readViewToken(db, token) }, include: bookingDetail });
+  const booking = await db.booking.findUniqueOrThrow({ where: { id: await readViewToken(db, token) }, include: { ...bookingDetail, proposals: { orderBy: { createdAt: "desc" }, take: 1, include: { quote: { include: quoteRides } } } } });
+  const [proposal] = booking.proposals;
+  const offered = proposal && { ACTIVE: booking.status === "ALTERNATIVE_PROPOSED", DECLINED: true, EXPIRED: booking.status === "EXPIRED" }[proposal.status as "ACTIVE"];
   const withdrawn = booking.status === "CANCELLED" && booking.rides.every((ride) => ride.status === "NOT_ACCEPTED");
   return {
     ref: booking.ref,
@@ -103,6 +115,8 @@ export async function viewBooking(db: Db, token: string) {
     reason: booking.customerReason,
     rides: booking.rides.map((ride) => rideView(ride.acceptedQuoteRide)),
     totalCents: booking.rides.reduce((sum, ride) => sum + ride.acceptedQuoteRide.grossCents, 0),
+    /** Karar bekleyen, reddedilen veya süresi biten son öneri. */
+    proposal: offered ? { id: proposal.id, open: proposal.status === "ACTIVE" && proposal.expiresAt > new Date(), expiresAt: proposal.expiresAt.toISOString(), message: proposal.message, rides: proposal.quote.rides.map(rideView), totalCents: proposal.quote.totalCents } : null,
   };
 }
 export type BookingView = Awaited<ReturnType<typeof viewBooking>>;
@@ -114,7 +128,8 @@ export async function withdrawBooking(db: Db, token: string): Promise<void> {
     await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${id}::uuid FOR UPDATE`;
     const booking = await tx.booking.findUniqueOrThrow({ where: { id }, select: { status: true, rides: { select: { status: true } } } });
     if (booking.status === "CANCELLED" && booking.rides.every((ride) => ride.status === "NOT_ACCEPTED")) return;
-    if (booking.status !== "PENDING") throw new ApiError(409, "ALREADY_DECIDED");
+    if (booking.status !== "PENDING" && booking.status !== "ALTERNATIVE_PROPOSED") throw new ApiError(409, "ALREADY_DECIDED");
+    await closeProposal(tx, id, "WITHDRAWN");
     await tx.booking.update({ where: { id }, data: { status: "CANCELLED", decidedAt: new Date(), revision: { increment: 1 } } });
     await tx.ride.updateMany({ where: { bookingId: id }, data: { status: "NOT_ACCEPTED" } });
     // Karar bekleyen iş kalmadı.

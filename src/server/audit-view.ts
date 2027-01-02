@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Db } from "@/server/db";
 
-export const auditGroups = { rights: ["user", "invitation"], resources: ["driver", "vehicle", "block"], customers: ["customer"], fares: ["pricing", "policy", "costs"], region: ["area", "place", "operation"] } as const;
+export const auditGroups = { rights: ["user", "invitation"], resources: ["driver", "vehicle", "block"], rides: ["booking", "availability"], customers: ["customer"], fares: ["pricing", "policy", "costs"], region: ["area", "place", "operation"] } as const;
 export type AuditGroup = keyof typeof auditGroups;
 export const AUDIT_PAGE_SIZE = 10;
 const DAYS = 30;
@@ -26,7 +26,7 @@ export async function listAudit(db: Db, { search = "", group, page = 1 }: { sear
   ]);
 
   const ids = entries.map((entry) => entry.targetId).filter((id) => id !== null);
-  const [users, invitations, drivers, vehicles, customers, pricing, policies, costs, areas, places] = await Promise.all([
+  const [users, invitations, drivers, vehicles, customers, pricing, policies, costs, areas, places, bookings] = await Promise.all([
     db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
     db.staffInvitation.findMany({ where: { id: { in: ids } }, select: { id: true, email: true } }),
     db.driver.findMany({ where: { resourceId: { in: ids } }, select: { resourceId: true, name: true } }),
@@ -37,12 +37,14 @@ export async function listAudit(db: Db, { search = "", group, page = 1 }: { sear
     db.costSetting.findMany({ where: { id: { in: ids } }, select: { id: true, version: true } }),
     db.serviceArea.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
     db.popularPlace.findMany({ where: { id: { in: ids } }, select: { id: true, address: true } }),
+    db.booking.findMany({ where: { id: { in: ids } }, select: { id: true, ref: true } }),
   ]);
   const names = new Map<string, string>([
     ...[...users, ...customers, ...areas].map((item) => [item.id, item.name] as const),
     ...[...pricing, ...policies].map((item) => [item.id, `v${item.number}`] as const),
     ...costs.map((item) => [item.id, `v${item.version}`] as const),
     ...places.map((item) => [item.id, item.address] as const),
+    ...bookings.map((item) => [item.id, item.ref] as const),
     ...invitations.map((item) => [item.id, item.email] as const),
     ...[...drivers, ...vehicles].map((item) => [item.resourceId, item.name] as const),
   ]);

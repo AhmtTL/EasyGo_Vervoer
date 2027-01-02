@@ -4,7 +4,7 @@ import { deliverEmail } from "@/server/email-delivery";
 import { expireProposals } from "@/server/expire-proposals";
 import { claimNext, fail, finish, PermanentError, type ClaimedEvent } from "@/server/outbox";
 import { removeStaleQuotes } from "@/server/trips";
-import { linkMail, quoteRequestMail, receivedMail, requestedMail, withdrawnMail } from "@/worker/booking-mail";
+import { confirmedMail, expiredMail, linkMail, proposedMail, quoteRequestMail, receivedMail, rejectedMail, requestedMail, withdrawnMail } from "@/worker/booking-mail";
 import { contactMail } from "@/worker/contact-mail";
 import { invitationMail, loginMail } from "@/worker/auth-mail";
 
@@ -40,6 +40,14 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
     case "booking.withdrawn":
     case "booking.withdrawn_office":
       return deliverEmail(context.db, context.mailer, event.id, await withdrawnMail(context, event, event.type === "booking.withdrawn_office"));
+    case "booking.confirmed":
+      return deliverEmail(context.db, context.mailer, event.id, await confirmedMail(context, event));
+    case "booking.proposed":
+      return deliverEmail(context.db, context.mailer, event.id, await proposedMail(context, event));
+    case "booking.rejected":
+      return deliverEmail(context.db, context.mailer, event.id, await rejectedMail(context, event));
+    case "booking.expired":
+      return deliverEmail(context.db, context.mailer, event.id, await expiredMail(context, event));
     case "booking.link":
       return deliverEmail(context.db, context.mailer, event.id, await linkMail(context, event));
     case "quote.requested":

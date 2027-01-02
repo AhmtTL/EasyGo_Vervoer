@@ -36,3 +36,16 @@ export function RuleTabs({ current }: { current: "rules" | "test" | "versions" }
   const href = { rules: RULES, test: `${RULES}/test`, versions: `${RULES}/versions` };
   return <Tabs label={t("label")} current={href[current]} items={(["rules", "test", "versions"] as const).map((key) => ({ href: href[key], label: t(key) }))} />;
 }
+
+export function RequestTabs({ current }: { current: "open" | "all" }) {
+  const t = useTranslations("requests.tabs");
+  const href = { open: "/admin/requests", all: "/admin/requests?tab=all" };
+  return <Tabs label={t("label")} current={href[current]} items={(["open", "all"] as const).map((key) => ({ href: href[key], label: t(key) }))} />;
+}
+
+const HOURS = "/admin/settings/availability";
+export function AvailabilityTabs({ current }: { current: "week" | "exceptions" | "resources" | "customers" }) {
+  const t = useTranslations("availability.tabs");
+  const href = { week: HOURS, exceptions: `${HOURS}/exceptions`, resources: `${HOURS}/resources`, customers: `${HOURS}/customers` };
+  return <Tabs label={t("label")} current={href[current]} items={(["week", "exceptions", "resources", "customers"] as const).map((key) => ({ href: href[key], label: t(key) }))} />;
+}

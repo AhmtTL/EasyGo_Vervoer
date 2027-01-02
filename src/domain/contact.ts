@@ -7,3 +7,7 @@ export const paymentLabel = (choice: string | undefined, method: string | null |
 
 /** Koşul metninin sürümü. Metin değişince artırılır; kabul edilen sürüm rezervasyonda saklanır. */
 export const TERMS_VERSION = "concept-2027-01";
+
+/** Müşteriye kendi dilinde açıklanan ret nedenleri; kayıtta yalnız kod durur. */
+export const rejectionReasons = ["NO_TAXI", "OUTSIDE_AREA", "OUTSIDE_HOURS", "TOO_MANY_PASSENGERS", "OTHER"] as const;
+export type RejectionReason = (typeof rejectionReasons)[number];

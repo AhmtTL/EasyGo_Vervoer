@@ -222,7 +222,8 @@
     "arrivalTime": "Aankomsttijd",
     "hour": "Uur",
     "minute": "Minuten",
-    "done": "Tijd gebruiken"
+    "done": "Tijd gebruiken",
+    "freeHint": "Dit zijn de tijden die nu vrij zijn. Uw rit staat pas vast na onze bevestiging."
   },
   "calendar": {
     "label": "Agenda",
@@ -504,7 +505,18 @@
     "TERMS_CHANGED": "Onze voorwaarden zijn net gewijzigd. Vernieuw de pagina en lees ze opnieuw.",
     "ALREADY_DECIDED": "We hebben al op uw aanvraag geantwoord. Vernieuw de pagina.",
     "LINK_UNKNOWN": "Deze link werkt niet.",
-    "LINK_EXPIRED": "Deze link is verlopen."
+    "LINK_EXPIRED": "Deze link is verlopen.",
+    "PLAN_CONFLICT": "Deze tijd is niet meer vrij. De planning hieronder is bijgewerkt.",
+    "PICKUP_PASSED": "De ophaaltijd is voorbij. Wijs de aanvraag af of stel een andere tijd voor.",
+    "NO_REPLY_TIME": "De klant heeft te weinig tijd om te antwoorden",
+    "PROPOSAL_CLOSED": "Dit voorstel geldt niet meer.",
+    "RIDE_STARTED": "Deze rit is al begonnen of afgerond.",
+    "OWNER_NEEDED": "Alleen een eigenaar kan deze prijs geven.",
+    "HOURS_OVERLAP": "Deze tijden overlappen elkaar.",
+    "HOURS_AFFECT_RIDES": "Er vallen ritten buiten deze tijden.",
+    "EXCEPTION_EXISTS": "Voor deze dagen bestaat al een uitzondering.",
+    "EXCEPTION_HAS_RIDES": "Er staan ritten op deze dagen. Los die eerst op.",
+    "TIME_TAKEN": "Deze tijd is net bezet geraakt."
   },
   "users": {
     "title": "Gebruikers en rechten",
@@ -573,7 +585,8 @@
     "cancellation": "Annuleren en terugbetalen",
     "cancellationText": "Kosteloze termijn en maximale kosten",
     "region": "Werkgebied en populaire plaatsen",
-    "regionText": "Waar u rijdt en wat klanten snel kiezen"
+    "regionText": "Waar u rijdt en wat klanten snel kiezen",
+    "availabilityText": "Werktijden, vrije dagen en wat klanten zien."
   },
   "security": {
     "subtitle": "Voor uw eigen account.",
@@ -636,7 +649,11 @@
     "maintenance": "Onderhoud plannen",
     "maintenanceText": "Ritten in die periode ziet u eerst. Ze verdwijnen niet vanzelf.",
     "takeOut": "Auto uit dienst nemen",
-    "saved": "Auto opgeslagen"
+    "saved": "Auto opgeslagen",
+    "base": "Standplaats",
+    "baseText": "Vanaf hier rekenen we de lege kilometers voor en na een rit.",
+    "baseNew": "Nieuwe standplaats",
+    "baseSave": "Standplaats opslaan"
   },
   "drivers": {
     "subtitle": "Wie de ritten rijdt.",
@@ -687,7 +704,8 @@
       "resources": "Auto's en chauffeurs",
       "customers": "Klanten",
       "fares": "Tarieven en regels",
-      "region": "Werkgebied"
+      "region": "Werkgebied",
+      "rides": "Ritten en agenda"
     },
     "time": "Tijd",
     "who": "Wie",
@@ -742,7 +760,7 @@
         "saved": "Interne kosten gewijzigd"
       },
       "operation": {
-        "saved": "Controle buiten de regio gewijzigd"
+        "saved": "Instellingen voor aanvragen gewijzigd"
       },
       "area": {
         "created": "Gebied toegevoegd",
@@ -752,6 +770,25 @@
         "created": "Populaire plaats toegevoegd",
         "updated": "Populaire plaats gewijzigd",
         "moved": "Volgorde van plaatsen gewijzigd"
+      },
+      "booking": {
+        "confirmed": "Rit bevestigd",
+        "rejected": "Aanvraag afgewezen"
+      },
+      "proposal": {
+        "sent": "Andere tijd voorgesteld",
+        "resent": "Voorstel opnieuw gemaild",
+        "withdrawn": "Voorstel ingetrokken"
+      },
+      "ride": {
+        "reassigned": "Auto of chauffeur gewijzigd"
+      },
+      "hours": {
+        "saved": "Werktijden gewijzigd"
+      },
+      "exception": {
+        "added": "Uitzondering toegevoegd",
+        "removed": "Uitzondering verwijderd"
       }
     },
     "fields": {
@@ -798,7 +835,7 @@
       "subject": "Nieuwe ritaanvraag {ref} voor {when}",
       "heading": "Er wacht een nieuwe aanvraag",
       "text": "Controleer de route en de planning voordat u beslist.",
-      "button": "Klant openen"
+      "button": "Aanvraag beoordelen"
     },
     "withdrawn": {
       "subject": "Aanvraag {ref} is ingetrokken",
@@ -824,6 +861,35 @@
         "CAPACITY": "De klant reist met meer personen dan er in de auto passen."
       },
       "button": "Klant antwoorden"
+    },
+    "confirmed": {
+      "subject": "Uw rit {ref} is bevestigd",
+      "heading": "Uw rit is bevestigd",
+      "online": "We rijden op de afgesproken tijd. U betaalt online.",
+      "inTaxi": "We rijden op de afgesproken tijd. U betaalt in de taxi, na de rit.",
+      "button": "Uw rit bekijken"
+    },
+    "proposed": {
+      "subject": "Past een andere ophaaltijd voor rit {ref}?",
+      "heading": "Kunt u ook op een andere tijd?",
+      "text": "Op uw gewenste tijd is onze taxi bezet. We houden deze tijd voor u vast.",
+      "until": "Geldig tot {when}",
+      "untilText": "Daarna vervalt ons voorstel. U betaalt dan niets.",
+      "oldTime": "U vroeg",
+      "oldPrice": "Prijs van uw aanvraag",
+      "button": "Bekijk het voorstel en geef uw keuze door"
+    },
+    "rejected": {
+      "subject": "Geen taxi beschikbaar voor aanvraag {ref}",
+      "heading": "We kunnen deze rit helaas niet rijden",
+      "text": "U betaalt niets.",
+      "button": "Andere tijd kiezen"
+    },
+    "expired": {
+      "subject": "Ons voorstel voor aanvraag {ref} is verlopen",
+      "heading": "Ons voorstel is verlopen",
+      "text": "We hebben geen antwoord ontvangen. U heeft geen rit en betaalt niets.",
+      "button": "Opnieuw aanvragen"
     }
   },
   "versions": {
@@ -1165,7 +1231,8 @@
       "TOO_FAR": "Deze datum is te ver vooruit",
       "RETURN_EARLY": "De terugrit moet na de heenrit zijn",
       "RETURN_BUSY": "Uw heenrit is dan nog bezig.",
-      "TOO_LATE": "Dit halen we niet meer."
+      "TOO_LATE": "Dit halen we niet meer.",
+      "TAKEN": "Deze tijd is niet vrij."
     },
     "promise": "U ziet straks direct uw prijs",
     "promise1": "Inclusief btw",
@@ -1187,7 +1254,8 @@
     "removeTitle": "{name} verwijderen?",
     "removeConfirm": "Rit verwijderen",
     "removeText": "Uw andere ritten blijven staan.",
-    "removeWithReturn": "De terugrit die erbij hoort, verdwijnt ook."
+    "removeWithReturn": "De terugrit die erbij hoort, verdwijnt ook.",
+    "noFree": "Op deze dag zijn er geen vrije tijden. Kies een andere datum."
   },
   "cookies": {
     "title": "Cookies op deze website",
@@ -1682,6 +1750,22 @@
       "other": {
         "title": "Uw aanvraag {ref}",
         "text": "Hierboven ziet u de actuele status."
+      },
+      "confirmed": {
+        "title": "Uw rit is bevestigd",
+        "text": "We halen u op: {when}."
+      },
+      "rejected": {
+        "title": "We kunnen deze rit helaas niet rijden",
+        "text": "U betaalt niets."
+      },
+      "declined": {
+        "title": "U heeft het voorstel afgewezen",
+        "text": "Uw aanvraag is gestopt. U betaalt niets."
+      },
+      "expired": {
+        "title": "Ons voorstel is verlopen",
+        "text": "U heeft geen rit en betaalt niets."
       }
     },
     "next": {
@@ -1718,6 +1802,62 @@
         "title": "Deze link werkt niet",
         "text": "Kopieer de hele link uit uw e-mail en probeer het opnieuw."
       }
+    },
+    "yourRidesAdmin": "Gevraagde ritten",
+    "taken": "{time} is net bezet geraakt",
+    "takenText": "Uw gegevens staan er nog. Kies een andere vrije tijd.",
+    "takenOther": "Uw gegevens staan er nog. Ga terug en kies een andere tijd.",
+    "otherTime": "Andere tijd kiezen",
+    "again": "Opnieuw aanvragen",
+    "cancelTerms": "Kosteloos annuleren kan tot en met {when}. Daarna betaalt u maximaal {limit}.",
+    "reasons": {
+      "NO_TAXI": "Op uw gewenste tijd is onze taxi niet beschikbaar.",
+      "OUTSIDE_AREA": "Deze rit ligt buiten ons werkgebied.",
+      "OUTSIDE_HOURS": "Op deze tijd rijden wij niet.",
+      "TOO_MANY_PASSENGERS": "Onze taxi heeft te weinig plaatsen voor uw groep.",
+      "OTHER": "We kunnen deze rit helaas niet rijden."
+    },
+    "sure": {
+      "pickup": "Wij halen u op",
+      "pickupText": "{when}, {place}",
+      "online": "U betaalt online",
+      "onlineText": "We sturen u een beveiligde betaallink voor {amount}.",
+      "inTaxi": "U betaalt in de taxi",
+      "inTaxiText": "{amount}, na de rit."
+    },
+    "failedNext": {
+      "title": "Wat kunt u doen?",
+      "time": "Kies een andere tijd",
+      "timeText": "We nemen uw route over. Kies zo nodig het adres opnieuw uit de lijst.",
+      "call": "Liever overleggen?",
+      "callText": "Wij denken graag met u mee."
+    },
+    "offer": {
+      "one": {
+        "title": "Kunt u ook om {time}?",
+        "yes": "Ja, {time} is goed",
+        "acceptTitle": "{time} accepteren?"
+      },
+      "many": {
+        "title": "Passen deze andere tijden?",
+        "yes": "Ja, deze tijden zijn goed",
+        "acceptTitle": "Deze tijden accepteren?"
+      },
+      "text": "Op uw gewenste tijd is onze taxi bezet. We houden deze tijd voor u vast.",
+      "before": "Laat het ons weten vóór {when}",
+      "beforeText": "Daarna vervalt ons voorstel. U heeft dan geen rit en betaalt niets.",
+      "compare": "Uw aanvraag en ons voorstel",
+      "asked": "Uw aanvraag",
+      "ours": "Ons voorstel",
+      "proposal": "Het voorstel",
+      "changed": "Gewijzigd",
+      "no": "Nee, dit past niet",
+      "notYet": "Uw rit staat pas vast als u het voorstel accepteert.",
+      "accept": "Ja, accepteren",
+      "acceptText": "Uw rit wordt: {when}. De prijs is {amount}. Uw rit is daarna meteen bevestigd.",
+      "declineTitle": "Voorstel afwijzen?",
+      "declineTitleAction": "Voorstel afwijzen",
+      "declineText": "Uw aanvraag stopt dan. U betaalt niets en kunt altijd een nieuwe rit aanvragen."
     }
   },
   "quote": {
@@ -1733,5 +1873,306 @@
     "sentText": "We mailen een prijs naar {email}. Er is nog geen rit aangevraagd.",
     "another": "Andere rit plannen",
     "noMoment": "Tijd niet ingevuld"
+  },
+  "plan": {
+    "title": "Planning",
+    "collides": "Deze rit botst met {ref}",
+    "notPossible": "Deze rit past niet in de planning",
+    "allFree": "Vrij: {names}",
+    "enoughTime": "Er is genoeg tijd voor en na deze rit.",
+    "free": "Vrij voor deze rit",
+    "assigned": "Toegewezen aan deze rit",
+    "isFree": "vrij",
+    "isBusy": "bezet",
+    "unknown": "onbekend",
+    "none": "Geen",
+    "previous": "Vorige rit",
+    "next": "Volgende rit",
+    "until": "{ref}, tot {time}",
+    "at": "{ref}, om {time}",
+    "approach": "Leeg rijden ernaartoe",
+    "onwardNext": "Leeg naar de volgende rit",
+    "onwardBase": "Leeg terug naar de standplaats",
+    "car": "Auto",
+    "driver": "Chauffeur",
+    "carAndDriver": "Auto en chauffeur",
+    "assignment": "Toewijzing",
+    "saveAssignment": "Toewijzing opslaan",
+    "assignmentSaved": "Toewijzing is opgeslagen",
+    "internalCosts": "Interne kosten",
+    "internalCostsText": "Alleen zichtbaar voor beheerders",
+    "costsUnknown": "Resultaat is onbekend",
+    "costsMissing": "Vul eerst uw kosten per kilometer en per uur in.",
+    "driveMissing": "De lege kilometers zijn nu niet te berekenen.",
+    "fillCosts": "Kosten invullen",
+    "totalDriven": "Totaal gereden",
+    "costs": "Geschatte kosten",
+    "result": "Geschat resultaat excl. btw",
+    "conflicts": {
+      "INACTIVE": "{resource} is niet in gebruik.",
+      "CAPACITY": "{resource} heeft te weinig plaatsen.",
+      "HOURS": "{resource} werkt dan niet.",
+      "RIDE": "{resource} is bezet van {from} tot {to}, inclusief buffer.",
+      "HOLD": "{resource} wordt van {from} tot {to} vastgehouden voor een voorstel.",
+      "CLOSED": "{resource} is geblokkeerd van {from} tot {to}.",
+      "TRAVEL_BEFORE": "{resource} komt te laat van {ref} en is pas om {to} vrij.",
+      "TRAVEL_AFTER": "{resource} haalt {ref} om {from} dan niet meer."
+    }
+  },
+  "requests": {
+    "add": "Rit toevoegen",
+    "view": "Bekijken",
+    "clear": "Filters wissen",
+    "search": "Naam, telefoon of referentie",
+    "all": "Alle",
+    "resource": "Auto of chauffeur",
+    "allRides": "Alle ritten",
+    "found": "{count, plural, one {# rit gevonden} other {# ritten gevonden}}",
+    "open": "{count, plural, =0 {Er zijn geen open aanvragen.} one {# aanvraag is nog niet afgerond.} other {# aanvragen zijn nog niet afgerond.}}",
+    "rides": "{count, plural, one {# rit} other {# ritten}}",
+    "tabs": {
+      "label": "Aanvragen en ritten",
+      "open": "Open aanvragen",
+      "all": "Alle ritten"
+    },
+    "states": {
+      "new": "Nieuw",
+      "conflict": "Conflict",
+      "proposed": "Voorstel verstuurd",
+      "passed": "Ophaaltijd voorbij"
+    },
+    "blocked": "{count, plural, one {{refs} kan nu niet worden bevestigd} other {{refs} kunnen nu niet worden bevestigd}}",
+    "blockedText": "De auto of chauffeur is dan niet vrij.",
+    "title": "Aanvraag {ref}",
+    "rideTitle": "Rit {ref}",
+    "receivedAt": "Ontvangen op {when}",
+    "passedTitle": "De ophaaltijd is al voorbij",
+    "passedText": "Bevestigen kan niet meer. Stel een andere tijd voor of wijs de aanvraag af.",
+    "planUnknown": "We kunnen de planning nu niet controleren",
+    "planUnknownText": "De rijtijden zijn even niet beschikbaar. Probeer het zo opnieuw.",
+    "held": "{time} wordt vastgehouden tot {until}",
+    "heldText": "{minutes, plural, one {De klant heeft nog # minuut.} other {De klant heeft nog # minuten.}} De auto en chauffeur zijn tot dan niet vrij voor een andere rit.",
+    "asked": "Gevraagde rit",
+    "distance": "Afstand en duur",
+    "standardPrice": "Prijs volgens tarief",
+    "priceReason": "Reden voor andere prijs",
+    "customer": "Klant",
+    "call": "Bellen",
+    "email": "E-mailen",
+    "callCustomer": "Klant bellen",
+    "openCustomer": "Klant openen",
+    "history": "Geschiedenis",
+    "by": "{action} door {name}",
+    "received": "Aanvraag ontvangen via de website",
+    "receivedManual": "Ingevoerd door {name}",
+    "note": "Interne notitie",
+    "noteHint": "Alleen zichtbaar voor beheerders",
+    "current": "Actuele stand",
+    "decision": "Besluit",
+    "decidedBy": "Door",
+    "decidedAt": "Op",
+    "back": "Naar aanvragen",
+    "decide": "Uw besluit",
+    "solve": "Hoe wilt u dit oplossen?",
+    "whatNow": "Wat kunt u doen?",
+    "propose": "Andere tijd voorstellen",
+    "confirm": "Rit bevestigen",
+    "reject": "Aanvraag afwijzen",
+    "confirmBlocked": "Bevestigen kan pas als de planning klopt.",
+    "confirmOnline": "Na bevestigen krijgt de klant direct een e-mail.",
+    "confirmInTaxi": "De klant krijgt direct een e-mail en betaalt in de taxi.",
+    "confirmTitle": "Rit {ref} bevestigen?",
+    "confirmText": "De klant krijgt direct een e-mail.",
+    "confirmed": "Rit is bevestigd",
+    "rejected": "Aanvraag is afgewezen",
+    "customerReason": "Reden voor de klant",
+    "reasons": {
+      "NO_TAXI": "Op deze tijd niet beschikbaar",
+      "OUTSIDE_AREA": "Buiten ons werkgebied",
+      "OUTSIDE_HOURS": "Buiten onze werktijden",
+      "TOO_MANY_PASSENGERS": "Te veel personen",
+      "OTHER": "Andere reden"
+    },
+    "resend": "Voorstel opnieuw mailen",
+    "resent": "Voorstel is opnieuw gemaild",
+    "withdraw": "Voorstel intrekken",
+    "withdrawTitle": "Voorstel intrekken?",
+    "withdrawText": "De vastgehouden tijd komt vrij en de aanvraag wacht weer op uw besluit. De klant kan dit voorstel niet meer accepteren.",
+    "withdrawn": "Voorstel is ingetrokken"
+  },
+  "proposal": {
+    "subtitle": "De klant kiest zelf. Tot dan houden we de tijd vast.",
+    "choose": "Kies een vrije tijd",
+    "askedFor": "Gevraagd: {when}",
+    "included": "Buffer en aanrijtijd zijn meegerekend.",
+    "noTimes": "Op deze dag is er geen vrije tijd. Kies een andere datum.",
+    "price": "Prijs",
+    "priceHint": "Een andere prijs vraagt een reden en akkoord van de klant",
+    "priceError": "Vul een bedrag van € 1,00 of hoger in",
+    "message": "Bericht aan de klant",
+    "messageHint": "Niet verplicht. Schrijf in de taal van de klant.",
+    "customerSees": "Dit ziet de klant",
+    "was": "Was",
+    "becomes": "Wordt",
+    "reply": "Reactietijd",
+    "minutes": "{count, plural, one {# minuut} other {# minuten}}",
+    "pickFirst": "Kies eerst een vrije tijd.",
+    "noReplyText": "Kies een latere tijd of bel de klant.",
+    "send": "Voorstel versturen",
+    "sendText": "Wij houden deze tijd vast. Zonder reactie komt die vanzelf weer vrij.",
+    "sent": "Voorstel is verstuurd"
+  },
+  "manual": {
+    "subtitle": "Voor een rit die telefonisch of persoonlijk is aangevraagd.",
+    "steps": {
+      "customer": "Klant",
+      "rides": "Ritten",
+      "planning": "Planning",
+      "price": "Prijs",
+      "agreement": "Akkoord"
+    },
+    "heads": {
+      "customer": "Wie belt er?",
+      "rides": "Waar en wanneer?",
+      "planning": "Wie rijdt de rit?",
+      "price": "Wat kost de rit?",
+      "agreement": "Gaat de klant akkoord?"
+    },
+    "next": {
+      "customer": "Verder naar ritten",
+      "rides": "Verder naar planning",
+      "planning": "Verder naar prijs",
+      "price": "Verder naar akkoord",
+      "agreement": "Rit bevestigen"
+    },
+    "find": "Zoek een klant",
+    "choose": "Kies",
+    "chosen": "Gekozen",
+    "unknown": "Deze klant is nog niet bekend.",
+    "createCustomer": "Nieuwe klant maken",
+    "searchInstead": "Bestaande klant zoeken",
+    "pickError": "Kies een klant of maak een nieuwe aan",
+    "emailHint": "Nodig voor de bevestiging en factuur",
+    "ride": "Rit {number}",
+    "note": "Notitie van het gesprek",
+    "noteHint": "Alleen voor de planning, zet hier geen betaalgegevens",
+    "readAloud": "Lees dit voor aan de klant",
+    "method": "Hoe ging de klant akkoord?",
+    "methodNote": "Toelichting",
+    "methods": {
+      "WEB": "Via de website",
+      "PHONE": "Telefonisch akkoord",
+      "EMAIL": "Akkoord per e-mail",
+      "IN_PERSON": "Persoonlijk akkoord"
+    },
+    "accepted": "De klant is akkoord met tijd, prijs en annuleringsregels",
+    "acceptedError": "Zonder akkoord van de klant kunt u de rit niet bevestigen",
+    "sendMail": "Bevestiging mailen aan de klant",
+    "newRide": "Nieuwe rit",
+    "notConfirmed": "Nog niet bevestigd",
+    "done": "De rit staat in de agenda",
+    "doneText": "De auto en chauffeur zijn vastgezet.",
+    "summary": "Samenvatting",
+    "viewRide": "Rit bekijken",
+    "another": "Nog een rit toevoegen"
+  },
+  "overview": {
+    "morning": "Goedemorgen",
+    "afternoon": "Goedemiddag",
+    "evening": "Goedenavond",
+    "waiting": "Wacht op besluit",
+    "conflicts": "Conflicten",
+    "rides": "Ritten vandaag",
+    "first": "Eerste ophaaltijd: {when}",
+    "firstRide": "Eerste om {time}",
+    "nothingWaiting": "Alles behandeld",
+    "noConflicts": "Geen overlap",
+    "noRides": "Er zijn vandaag geen ritten.",
+    "done": "Er zijn geen openstaande besluiten",
+    "doneText": "Nieuwe aanvragen ziet u hier direct.",
+    "attention": "Dit vraagt uw aandacht",
+    "states": {
+      "new": "{ref} wacht op uw besluit",
+      "conflict": "{ref} past niet in de planning",
+      "proposed": "{ref} wacht op antwoord van de klant",
+      "passed": "De ophaaltijd van {ref} is voorbij"
+    },
+    "solve": "Oplossen",
+    "today": "Vandaag, {day}",
+    "openCalendar": "Agenda openen"
+  },
+  "agenda": {
+    "subtitle": "Alle ritten, blokken en vastgehouden tijden.",
+    "block": "Tijd blokkeren",
+    "blocked": "Tijd is geblokkeerd",
+    "conflicts": "{count, plural, one {# conflict: {refs}} other {# conflicten: {refs}}}",
+    "conflictsText": "Los dit op voordat u bevestigt.",
+    "ride": "Rit {ref}",
+    "until": "Tot",
+    "heldUntil": "Vastgehouden tot",
+    "openRide": "Rit openen",
+    "openException": "Uitzonderingen openen"
+  },
+  "availability": {
+    "title": "Beschikbaarheid",
+    "subtitle": "Wanneer u ritten kunt rijden.",
+    "tabs": {
+      "label": "Beschikbaarheid",
+      "week": "Weekrooster",
+      "exceptions": "Uitzonderingen",
+      "resources": "Auto en chauffeur",
+      "customers": "Klantinstellingen"
+    },
+    "week": "Vast weekrooster",
+    "weekText": "Dit zijn voorbeeldtijden tot u uw eigen werktijden invult.",
+    "closed": "Gesloten",
+    "fromDate": "Vanaf {date}: {hours}",
+    "openOn": "Open op {day}",
+    "from": "Van",
+    "to": "Tot",
+    "timeError": "De eindtijd moet na de begintijd liggen",
+    "overlap": "Overlapt met het vorige tijdvak",
+    "addSpan": "Tijdvak toevoegen",
+    "removeSpan": "Tijdvak vanaf {time} verwijderen",
+    "validFrom": "Geldt vanaf",
+    "validFromHint": "Eerdere dagen houden de oude tijden",
+    "saved": "Werktijden zijn opgeslagen",
+    "keepRides": "Toch opslaan, ritten behouden",
+    "affected": "{count, plural, one {# rit valt buiten de nieuwe tijden} other {# ritten vallen buiten de nieuwe tijden}}",
+    "affectedText": "Ze blijven staan en worden niet automatisch geannuleerd.",
+    "exceptions": "Uitzonderingen en vrije dagen",
+    "noExceptions": "Er is niets gepland.",
+    "addException": "Uitzondering toevoegen",
+    "exceptionSaved": "Uitzondering is opgeslagen",
+    "exceptionRemoved": "Uitzondering is verwijderd",
+    "blockHours": "Een paar uur blokkeren in de agenda",
+    "period": "{from} t/m {to}",
+    "kind": "Soort",
+    "hours": "Tijden",
+    "for": "Voor",
+    "everyone": "Iedereen",
+    "kinds": {
+      "CLOSED": "Gesloten",
+      "OTHER_HOURS": "Andere werktijden",
+      "HOLIDAY": "Feestdag",
+      "VACATION": "Vakantie"
+    },
+    "customers": "Wat klanten zien en kunnen kiezen",
+    "showOn": "Klanten zien alleen tijden die nu vrij zijn. U bevestigt elke rit nog steeds zelf.",
+    "showOff": "Klanten kunnen elke tijd aanvragen. Ze zien niet of die vrij is.",
+    "settings": {
+      "slotMinutes": "Tijden per",
+      "showAvailability": "Beschikbare tijden tonen",
+      "bufferMinutes": "Buffer tussen ritten",
+      "minimumNoticeMinutes": "Minimaal vooraf aanvragen",
+      "maximumAdvanceDays": "Maximaal vooraf aanvragen",
+      "quoteValidityMinutes": "Prijs blijft geldig",
+      "proposalReplyMinutes": "Reactietijd voor een voorstel",
+      "airportMarginMinutes": "Extra marge voor Schiphol"
+    },
+    "days": "dagen",
+    "numberError": "Vul een heel getal van {min} tot {max} in",
+    "settingsSaved": "Instellingen zijn opgeslagen",
+    "resourcesText": "Open een auto of chauffeur om hele dagen te sluiten."
   }
 }

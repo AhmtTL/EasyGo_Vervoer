@@ -1,5 +1,6 @@
 import type { Prisma, ResourceType, VehicleStatus } from "@/generated/prisma/client";
 import { addDays, resolveLocalTime, toLocal, today } from "@/domain/local-time";
+import { instantOf } from "@/domain/planning";
 import { ApiError } from "@/server/api-error";
 import { audit, type Actor } from "@/server/audit";
 import type { Db } from "@/server/db";
@@ -86,6 +87,7 @@ function view({ id, type, vehicle, driver, blocks }: Loaded) {
     passengerCapacity: vehicle?.passengerCapacity ?? null,
     status: vehicle?.status ?? null,
     statusNote: vehicle?.statusNote ?? null,
+    baseLabel: vehicle?.baseLatitude ? vehicle.baseLabel : null,
     closures: blocks
       .filter((block) => block.type === "CLOSED")
       // Bitiş anı hariçtir; son kapalı gün bir önceki andır.
@@ -186,12 +188,40 @@ export async function updateResource(tx: Tx, actor: Actor, id: string, input: Re
   return id;
 }
 
+/** Boş sürüş bu noktadan hesaplanır. Nokta sağlayıcıdan doğrulanmış gelir. */
+export async function setBase(tx: Tx, actor: Actor, id: string, base: { label: string; latitude: number; longitude: number; settlementCode: string | null }): Promise<string> {
+  await lockResource(tx, id);
+  const vehicle = await tx.vehicle.findUnique({ where: { resourceId: id }, select: { baseLabel: true } });
+  if (!vehicle) throw new ApiError(404, "NOT_FOUND");
+  const area = base.settlementCode ? await tx.serviceAreaSettlement.findFirst({ where: { settlementCode: base.settlementCode }, select: { serviceAreaId: true } }) : null;
+  await tx.vehicle.update({ where: { resourceId: id }, data: { baseLabel: base.label, baseLatitude: base.latitude, baseLongitude: base.longitude, baseAreaId: area?.serviceAreaId ?? null } });
+  await audit(tx, actor, { action: "vehicle.updated", targetType: "vehicle", targetId: id, before: { base: vehicle.baseLabel ?? "–" }, after: { base: base.label } });
+  return id;
+}
+
 /** Bakım veya izin için kaynağı tam günlerle kapatır. Aynı aralıktaki işler önce çözülmelidir. */
-export async function closeResource(tx: Tx, actor: Actor, input: { resourceId: string; dateFrom: string; dateTo: string; reason: string }): Promise<string> {
-  const { resourceId, dateFrom, dateTo, reason } = input;
+export interface ClosureInput {
+  /** null: bütün araç ve şoförler. */
+  resourceId: string | null;
+  dateFrom: string;
+  dateTo: string;
+  /** Yalnız tek günde; boşsa gün tam kapanır. */
+  startMinute?: number | null;
+  endMinute?: number | null;
+  reason: string;
+}
+export async function closeResource(tx: Tx, actor: Actor, input: ClosureInput): Promise<string> {
+  const ids = input.resourceId ? [input.resourceId] : (await tx.resource.findMany({ select: { id: true } })).map((item) => item.id).sort();
+  let last = "";
+  for (const resourceId of ids) last = await closeOne(tx, actor, { ...input, resourceId });
+  return last;
+}
+
+async function closeOne(tx: Tx, actor: Actor, input: ClosureInput & { resourceId: string }): Promise<string> {
+  const { resourceId, dateFrom, dateTo, startMinute, endMinute, reason } = input;
   const now = new Date();
-  const endsAt = midnight(addDays(dateTo, 1));
-  const opening = midnight(dateFrom);
+  const endsAt = endMinute == null ? midnight(addDays(dateTo, 1)) : new Date(instantOf(dateTo, endMinute, "end"));
+  const opening = startMinute == null ? midnight(dateFrom) : new Date(instantOf(dateFrom, startMinute, "start"));
   const startsAt = opening > now ? opening : now;
   if (dateTo < dateFrom || endsAt <= now) throw new ApiError(422, "INVALID_PERIOD", { field: "dateTo" });
 

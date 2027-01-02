@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import type { TripIssue } from "@/domain/trip";
+import type { PlanConflict } from "@/server/requests";
 import type { AffectedRide } from "@/server/resources";
 
 export interface SubmitError {
@@ -11,6 +12,10 @@ export interface SubmitError {
   fields?: string[];
   rides?: AffectedRide[];
   issues?: TripIssue[];
+  /** Takvimdeki engeller ve önerilen başlangıçlar. */
+  conflicts?: PlanConflict[];
+  starts?: string[];
+  ride?: number;
   matches?: { id: string; name: string }[];
   /** Çakışan sabit rota. */
   route?: { id: string; label: string; priceCents: number; from: string | null; to: string | null };

@@ -222,7 +222,8 @@
     "arrivalTime": "Arrival time",
     "hour": "Hour",
     "minute": "Minutes",
-    "done": "Use this time"
+    "done": "Use this time",
+    "freeHint": "These times are free now. Your ride is only final after we confirm it."
   },
   "calendar": {
     "label": "Calendar",
@@ -504,7 +505,18 @@
     "TERMS_CHANGED": "Our terms have just changed. Refresh the page and read them again.",
     "ALREADY_DECIDED": "We have already answered your request. Refresh the page.",
     "LINK_UNKNOWN": "This link does not work.",
-    "LINK_EXPIRED": "This link has expired."
+    "LINK_EXPIRED": "This link has expired.",
+    "PLAN_CONFLICT": "This time is no longer free. The planning below has been updated.",
+    "PICKUP_PASSED": "The pickup time has passed. Reject the request or offer another time.",
+    "NO_REPLY_TIME": "The customer has too little time to reply",
+    "PROPOSAL_CLOSED": "This offer is no longer valid.",
+    "RIDE_STARTED": "This ride has already started or finished.",
+    "OWNER_NEEDED": "Only an owner can give this price.",
+    "HOURS_OVERLAP": "These times overlap.",
+    "HOURS_AFFECT_RIDES": "Some rides fall outside these hours.",
+    "EXCEPTION_EXISTS": "There is already an exception for these days.",
+    "EXCEPTION_HAS_RIDES": "There are rides on these days. Resolve those first.",
+    "TIME_TAKEN": "This time has just been taken."
   },
   "users": {
     "title": "Users and permissions",
@@ -573,7 +585,8 @@
     "cancellation": "Cancellation and refunds",
     "cancellationText": "Free period and maximum costs",
     "region": "Service area and popular places",
-    "regionText": "Where you drive and what customers pick quickly"
+    "regionText": "Where you drive and what customers pick quickly",
+    "availabilityText": "Working hours, days off and what customers see."
   },
   "security": {
     "subtitle": "For your own account.",
@@ -636,7 +649,11 @@
     "maintenance": "Plan maintenance",
     "maintenanceText": "You see the rides in that period first. They do not disappear by themselves.",
     "takeOut": "Take car out of service",
-    "saved": "Car saved"
+    "saved": "Car saved",
+    "base": "Base",
+    "baseText": "We calculate the empty kilometres before and after a ride from here.",
+    "baseNew": "New base",
+    "baseSave": "Save base"
   },
   "drivers": {
     "subtitle": "Who drives the rides.",
@@ -687,7 +704,8 @@
       "resources": "Cars and drivers",
       "customers": "Customers",
       "fares": "Fares and rules",
-      "region": "Service area"
+      "region": "Service area",
+      "rides": "Rides and calendar"
     },
     "time": "Time",
     "who": "Who",
@@ -742,7 +760,7 @@
         "saved": "Internal costs changed"
       },
       "operation": {
-        "saved": "Out-of-area check changed"
+        "saved": "Request settings changed"
       },
       "area": {
         "created": "Area added",
@@ -752,6 +770,25 @@
         "created": "Popular place added",
         "updated": "Popular place changed",
         "moved": "Order of places changed"
+      },
+      "booking": {
+        "confirmed": "Ride confirmed",
+        "rejected": "Request rejected"
+      },
+      "proposal": {
+        "sent": "Other time offered",
+        "resent": "Offer sent again",
+        "withdrawn": "Offer withdrawn"
+      },
+      "ride": {
+        "reassigned": "Car or driver changed"
+      },
+      "hours": {
+        "saved": "Working hours changed"
+      },
+      "exception": {
+        "added": "Exception added",
+        "removed": "Exception removed"
       }
     },
     "fields": {
@@ -798,7 +835,7 @@
       "subject": "New ride request {ref} for {when}",
       "heading": "A new request is waiting",
       "text": "Check the route and the schedule before you decide.",
-      "button": "Open customer"
+      "button": "Review request"
     },
     "withdrawn": {
       "subject": "Request {ref} has been withdrawn",
@@ -824,6 +861,35 @@
         "CAPACITY": "The customer travels with more people than fit in the car."
       },
       "button": "Reply to customer"
+    },
+    "confirmed": {
+      "subject": "Your ride {ref} is confirmed",
+      "heading": "Your ride is confirmed",
+      "online": "We will drive at the agreed time. You pay online.",
+      "inTaxi": "We will drive at the agreed time. You pay in the taxi, after the ride.",
+      "button": "View your ride"
+    },
+    "proposed": {
+      "subject": "Would another pickup time work for ride {ref}?",
+      "heading": "Would another time also work?",
+      "text": "Our taxi is busy at your requested time. We are holding this time for you.",
+      "until": "Valid until {when}",
+      "untilText": "After that our offer expires. You then pay nothing.",
+      "oldTime": "You asked for",
+      "oldPrice": "Price of your request",
+      "button": "View the offer and tell us your choice"
+    },
+    "rejected": {
+      "subject": "No taxi available for request {ref}",
+      "heading": "Unfortunately we cannot drive this ride",
+      "text": "You pay nothing.",
+      "button": "Choose another time"
+    },
+    "expired": {
+      "subject": "Our offer for request {ref} has expired",
+      "heading": "Our offer has expired",
+      "text": "We did not receive a reply. You have no ride and pay nothing.",
+      "button": "Request again"
     }
   },
   "versions": {
@@ -1165,7 +1231,8 @@
       "TOO_FAR": "This date is too far ahead",
       "RETURN_EARLY": "The return trip must be after the outward trip",
       "RETURN_BUSY": "Your outward trip is still under way then.",
-      "TOO_LATE": "We can no longer make this time."
+      "TOO_LATE": "We can no longer make this time.",
+      "TAKEN": "This time is not free."
     },
     "promise": "You will see your price straight away",
     "promise1": "Including VAT",
@@ -1187,7 +1254,8 @@
     "removeTitle": "Remove {name}?",
     "removeConfirm": "Remove trip",
     "removeText": "Your other trips stay as they are.",
-    "removeWithReturn": "The return trip that belongs to it is removed too."
+    "removeWithReturn": "The return trip that belongs to it is removed too.",
+    "noFree": "There are no free times on this day. Choose another date."
   },
   "cookies": {
     "title": "Cookies on this website",
@@ -1682,6 +1750,22 @@
       "other": {
         "title": "Your request {ref}",
         "text": "The current status is shown above."
+      },
+      "confirmed": {
+        "title": "Your ride is confirmed",
+        "text": "We will pick you up: {when}."
+      },
+      "rejected": {
+        "title": "Unfortunately we cannot drive this ride",
+        "text": "You pay nothing."
+      },
+      "declined": {
+        "title": "You declined the offer",
+        "text": "Your request has ended. You pay nothing."
+      },
+      "expired": {
+        "title": "Our offer has expired",
+        "text": "You have no ride and pay nothing."
       }
     },
     "next": {
@@ -1718,6 +1802,62 @@
         "title": "This link does not work",
         "text": "Copy the whole link from your email and try again."
       }
+    },
+    "yourRidesAdmin": "Requested rides",
+    "taken": "{time} has just been taken",
+    "takenText": "Your details are still here. Choose another free time.",
+    "takenOther": "Your details are still here. Go back and choose another time.",
+    "otherTime": "Choose another time",
+    "again": "Request again",
+    "cancelTerms": "You can cancel free of charge until {when}. After that you pay at most {limit}.",
+    "reasons": {
+      "NO_TAXI": "Our taxi is not available at your requested time.",
+      "OUTSIDE_AREA": "This ride is outside our area.",
+      "OUTSIDE_HOURS": "We do not drive at this time.",
+      "TOO_MANY_PASSENGERS": "Our taxi has too few seats for your group.",
+      "OTHER": "Unfortunately we cannot drive this ride."
+    },
+    "sure": {
+      "pickup": "We will pick you up",
+      "pickupText": "{when}, {place}",
+      "online": "You pay online",
+      "onlineText": "We will send you a secure payment link for {amount}.",
+      "inTaxi": "You pay in the taxi",
+      "inTaxiText": "{amount}, after the ride."
+    },
+    "failedNext": {
+      "title": "What can you do?",
+      "time": "Choose another time",
+      "timeText": "We keep your route. If needed, choose the address from the list again.",
+      "call": "Prefer to talk?",
+      "callText": "We are happy to help."
+    },
+    "offer": {
+      "one": {
+        "title": "Would {time} also work?",
+        "yes": "Yes, {time} is fine",
+        "acceptTitle": "Accept {time}?"
+      },
+      "many": {
+        "title": "Would these other times work?",
+        "yes": "Yes, these times are fine",
+        "acceptTitle": "Accept these times?"
+      },
+      "text": "Our taxi is busy at your requested time. We are holding this time for you.",
+      "before": "Let us know before {when}",
+      "beforeText": "After that our offer expires. You then have no ride and pay nothing.",
+      "compare": "Your request and our offer",
+      "asked": "Your request",
+      "ours": "Our offer",
+      "proposal": "The offer",
+      "changed": "Changed",
+      "no": "No, this does not work",
+      "notYet": "Your ride is only final once you accept the offer.",
+      "accept": "Yes, accept",
+      "acceptText": "Your ride becomes: {when}. The price is {amount}. Your ride is then confirmed right away.",
+      "declineTitle": "Decline offer?",
+      "declineTitleAction": "Decline offer",
+      "declineText": "Your request then ends. You pay nothing and can always request a new ride."
     }
   },
   "quote": {
@@ -1733,5 +1873,306 @@
     "sentText": "We will email a price to {email}. No trip has been requested yet.",
     "another": "Plan another trip",
     "noMoment": "No time entered"
+  },
+  "plan": {
+    "title": "Planning",
+    "collides": "This ride conflicts with {ref}",
+    "notPossible": "This ride does not fit the planning",
+    "allFree": "Free: {names}",
+    "enoughTime": "There is enough time before and after this ride.",
+    "free": "Free for this ride",
+    "assigned": "Assigned to this ride",
+    "isFree": "free",
+    "isBusy": "busy",
+    "unknown": "unknown",
+    "none": "None",
+    "previous": "Previous ride",
+    "next": "Next ride",
+    "until": "{ref}, until {time}",
+    "at": "{ref}, at {time}",
+    "approach": "Empty drive there",
+    "onwardNext": "Empty to the next ride",
+    "onwardBase": "Empty back to base",
+    "car": "Car",
+    "driver": "Driver",
+    "carAndDriver": "Car and driver",
+    "assignment": "Assignment",
+    "saveAssignment": "Save assignment",
+    "assignmentSaved": "Assignment saved",
+    "internalCosts": "Internal costs",
+    "internalCostsText": "Only visible to staff",
+    "costsUnknown": "Result is unknown",
+    "costsMissing": "First enter your costs per kilometre and per hour.",
+    "driveMissing": "The empty kilometres cannot be calculated now.",
+    "fillCosts": "Enter costs",
+    "totalDriven": "Total driven",
+    "costs": "Estimated costs",
+    "result": "Estimated result excl. VAT",
+    "conflicts": {
+      "INACTIVE": "{resource} is not in use.",
+      "CAPACITY": "{resource} has too few seats.",
+      "HOURS": "{resource} is not working then.",
+      "RIDE": "{resource} is busy from {from} to {to}, including buffer.",
+      "HOLD": "{resource} is held from {from} to {to} for an offer.",
+      "CLOSED": "{resource} is blocked from {from} to {to}.",
+      "TRAVEL_BEFORE": "{resource} arrives too late from {ref} and is only free at {to}.",
+      "TRAVEL_AFTER": "{resource} would not make {ref} at {from}."
+    }
+  },
+  "requests": {
+    "add": "Add ride",
+    "view": "View",
+    "clear": "Clear filters",
+    "search": "Name, phone or reference",
+    "all": "All",
+    "resource": "Car or driver",
+    "allRides": "All rides",
+    "found": "{count, plural, one {# ride found} other {# rides found}}",
+    "open": "{count, plural, =0 {There are no open requests.} one {# request is still open.} other {# requests are still open.}}",
+    "rides": "{count, plural, one {# ride} other {# rides}}",
+    "tabs": {
+      "label": "Requests and rides",
+      "open": "Open requests",
+      "all": "All rides"
+    },
+    "states": {
+      "new": "New",
+      "conflict": "Conflict",
+      "proposed": "Offer sent",
+      "passed": "Pickup time passed"
+    },
+    "blocked": "{count, plural, other {{refs} cannot be confirmed now}}",
+    "blockedText": "The car or driver is not free then.",
+    "title": "Request {ref}",
+    "rideTitle": "Ride {ref}",
+    "receivedAt": "Received on {when}",
+    "passedTitle": "The pickup time has already passed",
+    "passedText": "You can no longer confirm. Offer another time or reject the request.",
+    "planUnknown": "We cannot check the planning now",
+    "planUnknownText": "Driving times are unavailable for the moment. Try again shortly.",
+    "held": "{time} is held until {until}",
+    "heldText": "{minutes, plural, one {The customer has # minute left.} other {The customer has # minutes left.}} The car and driver are not free for another ride until then.",
+    "asked": "Requested ride",
+    "distance": "Distance and time",
+    "standardPrice": "Price by fare",
+    "priceReason": "Reason for other price",
+    "customer": "Customer",
+    "call": "Call",
+    "email": "Email",
+    "callCustomer": "Call customer",
+    "openCustomer": "Open customer",
+    "history": "History",
+    "by": "{action} by {name}",
+    "received": "Request received from the website",
+    "receivedManual": "Entered by {name}",
+    "note": "Internal note",
+    "noteHint": "Only visible to staff",
+    "current": "Current status",
+    "decision": "Decision",
+    "decidedBy": "By",
+    "decidedAt": "On",
+    "back": "To requests",
+    "decide": "Your decision",
+    "solve": "How do you want to solve this?",
+    "whatNow": "What can you do?",
+    "propose": "Offer another time",
+    "confirm": "Confirm ride",
+    "reject": "Reject request",
+    "confirmBlocked": "You can confirm once the planning fits.",
+    "confirmOnline": "The customer gets an email right after you confirm.",
+    "confirmInTaxi": "The customer gets an email right away and pays in the taxi.",
+    "confirmTitle": "Confirm ride {ref}?",
+    "confirmText": "The customer gets an email right away.",
+    "confirmed": "Ride confirmed",
+    "rejected": "Request rejected",
+    "customerReason": "Reason for the customer",
+    "reasons": {
+      "NO_TAXI": "Not available at this time",
+      "OUTSIDE_AREA": "Outside our area",
+      "OUTSIDE_HOURS": "Outside our working hours",
+      "TOO_MANY_PASSENGERS": "Too many passengers",
+      "OTHER": "Other reason"
+    },
+    "resend": "Send offer again",
+    "resent": "Offer sent again",
+    "withdraw": "Withdraw offer",
+    "withdrawTitle": "Withdraw offer?",
+    "withdrawText": "The held time becomes free and the request waits for your decision again. The customer can no longer accept this offer.",
+    "withdrawn": "Offer withdrawn"
+  },
+  "proposal": {
+    "subtitle": "The customer decides. We hold the time until then.",
+    "choose": "Choose a free time",
+    "askedFor": "Requested: {when}",
+    "included": "Buffer and driving time are included.",
+    "noTimes": "There is no free time on this day. Choose another date.",
+    "price": "Price",
+    "priceHint": "Another price needs a reason and the customer's agreement",
+    "priceError": "Enter an amount of €1.00 or more",
+    "message": "Message to the customer",
+    "messageHint": "Optional. Write in the customer's language.",
+    "customerSees": "The customer sees this",
+    "was": "Was",
+    "becomes": "Becomes",
+    "reply": "Time to reply",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "pickFirst": "Choose a free time first.",
+    "noReplyText": "Choose a later time or call the customer.",
+    "send": "Send offer",
+    "sendText": "We hold this time. Without a reply it becomes free again.",
+    "sent": "Offer sent"
+  },
+  "manual": {
+    "subtitle": "For a ride requested by phone or in person.",
+    "steps": {
+      "customer": "Customer",
+      "rides": "Rides",
+      "planning": "Planning",
+      "price": "Price",
+      "agreement": "Agreement"
+    },
+    "heads": {
+      "customer": "Who is calling?",
+      "rides": "Where and when?",
+      "planning": "Who drives the ride?",
+      "price": "What does the ride cost?",
+      "agreement": "Does the customer agree?"
+    },
+    "next": {
+      "customer": "Continue to rides",
+      "rides": "Continue to planning",
+      "planning": "Continue to price",
+      "price": "Continue to agreement",
+      "agreement": "Confirm ride"
+    },
+    "find": "Find a customer",
+    "choose": "Choose",
+    "chosen": "Chosen",
+    "unknown": "This customer is not known yet.",
+    "createCustomer": "Create new customer",
+    "searchInstead": "Find an existing customer",
+    "pickError": "Choose a customer or create a new one",
+    "emailHint": "Needed for the confirmation and invoice",
+    "ride": "Ride {number}",
+    "note": "Note of the call",
+    "noteHint": "For planning only, do not enter payment details here",
+    "readAloud": "Read this to the customer",
+    "method": "How did the customer agree?",
+    "methodNote": "Details",
+    "methods": {
+      "WEB": "On the website",
+      "PHONE": "Agreed by phone",
+      "EMAIL": "Agreed by email",
+      "IN_PERSON": "Agreed in person"
+    },
+    "accepted": "The customer agrees with the time, price and cancellation rules",
+    "acceptedError": "You cannot confirm the ride without the customer's agreement",
+    "sendMail": "Email the confirmation to the customer",
+    "newRide": "New ride",
+    "notConfirmed": "Not confirmed yet",
+    "done": "The ride is in the calendar",
+    "doneText": "The car and driver are reserved.",
+    "summary": "Summary",
+    "viewRide": "View ride",
+    "another": "Add another ride"
+  },
+  "overview": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "waiting": "Waiting for a decision",
+    "conflicts": "Conflicts",
+    "rides": "Rides today",
+    "first": "First pickup: {when}",
+    "firstRide": "First at {time}",
+    "nothingWaiting": "All handled",
+    "noConflicts": "No overlap",
+    "noRides": "There are no rides today.",
+    "done": "There are no open decisions",
+    "doneText": "You will see new requests here right away.",
+    "attention": "This needs your attention",
+    "states": {
+      "new": "{ref} is waiting for your decision",
+      "conflict": "{ref} does not fit the planning",
+      "proposed": "{ref} is waiting for the customer's reply",
+      "passed": "The pickup time of {ref} has passed"
+    },
+    "solve": "Solve",
+    "today": "Today, {day}",
+    "openCalendar": "Open calendar"
+  },
+  "agenda": {
+    "subtitle": "All rides, blocks and held times.",
+    "block": "Block time",
+    "blocked": "Time is blocked",
+    "conflicts": "{count, plural, one {# conflict: {refs}} other {# conflicts: {refs}}}",
+    "conflictsText": "Solve this before you confirm.",
+    "ride": "Ride {ref}",
+    "until": "Until",
+    "heldUntil": "Held until",
+    "openRide": "Open ride",
+    "openException": "Open exceptions"
+  },
+  "availability": {
+    "title": "Availability",
+    "subtitle": "When you can drive rides.",
+    "tabs": {
+      "label": "Availability",
+      "week": "Week schedule",
+      "exceptions": "Exceptions",
+      "resources": "Car and driver",
+      "customers": "Customer settings"
+    },
+    "week": "Fixed week schedule",
+    "weekText": "These are sample times until you enter your own working hours.",
+    "closed": "Closed",
+    "fromDate": "From {date}: {hours}",
+    "openOn": "Open on {day}",
+    "from": "From",
+    "to": "To",
+    "timeError": "The end time must be after the start time",
+    "overlap": "Overlaps the previous period",
+    "addSpan": "Add period",
+    "removeSpan": "Remove period from {time}",
+    "validFrom": "Valid from",
+    "validFromHint": "Earlier days keep the old hours",
+    "saved": "Working hours saved",
+    "keepRides": "Save anyway, keep rides",
+    "affected": "{count, plural, one {# ride falls outside the new hours} other {# rides fall outside the new hours}}",
+    "affectedText": "They stay planned and are not cancelled automatically.",
+    "exceptions": "Exceptions and days off",
+    "noExceptions": "Nothing is planned.",
+    "addException": "Add exception",
+    "exceptionSaved": "Exception saved",
+    "exceptionRemoved": "Exception removed",
+    "blockHours": "Block a few hours in the calendar",
+    "period": "{from} to {to}",
+    "kind": "Type",
+    "hours": "Hours",
+    "for": "For",
+    "everyone": "Everyone",
+    "kinds": {
+      "CLOSED": "Closed",
+      "OTHER_HOURS": "Other working hours",
+      "HOLIDAY": "Public holiday",
+      "VACATION": "Vacation"
+    },
+    "customers": "What customers see and can choose",
+    "showOn": "Customers only see times that are free now. You still confirm every ride yourself.",
+    "showOff": "Customers can request any time. They do not see whether it is free.",
+    "settings": {
+      "slotMinutes": "Times every",
+      "showAvailability": "Show available times",
+      "bufferMinutes": "Buffer between rides",
+      "minimumNoticeMinutes": "Minimum notice",
+      "maximumAdvanceDays": "Maximum advance",
+      "quoteValidityMinutes": "Price stays valid",
+      "proposalReplyMinutes": "Time to reply to an offer",
+      "airportMarginMinutes": "Extra margin for Schiphol"
+    },
+    "days": "days",
+    "numberError": "Enter a whole number from {min} to {max}",
+    "settingsSaved": "Settings saved",
+    "resourcesText": "Open a car or driver to close full days."
   }
 }

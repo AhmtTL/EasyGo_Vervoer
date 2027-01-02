@@ -2,6 +2,7 @@ import { z } from "zod";
 import { normalizePhone, PHONE } from "@/domain/contact";
 import { MAX_RIDES, MAX_STOPS } from "@/domain/trip";
 import { contactSubjects } from "@/server/contact";
+import { rejectionReasons } from "@/domain/contact";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) =>
@@ -37,6 +38,10 @@ const moment = {
   passengers: z.int().min(1).max(60),
 };
 const bookingToken = z.string().min(20).max(200);
+const dayMinute = z.int().min(0).max(1440);
+const assignment = z.object({ vehicleId: z.uuid(), driverId: z.uuid() });
+const chosenMoment = { date: moment.date, time: moment.time, occurrence: moment.occurrence };
+const specialPrice = z.object({ cents: cents.min(100), reason: text(300) });
 
 export const schemas = {
   loginLink: z.object({ email }),
@@ -57,7 +62,50 @@ export const schemas = {
       statusNote: optionalText(300),
     }),
   ]),
-  block: z.object({ resourceId: z.uuid(), dateFrom: date, dateTo: date, reason: text(300) }),
+  block: z
+    .object({ resourceId: z.uuid().nullable(), dateFrom: date, dateTo: date, startMinute: dayMinute.nullish(), endMinute: dayMinute.nullish(), reason: text(300) })
+    .refine((value) => (value.startMinute == null) === (value.endMinute == null) && (value.startMinute == null || (value.dateFrom === value.dateTo && value.endMinute! > value.startMinute)), { path: ["endMinute"] }),
+  approve: z.object({ assignments: z.array(assignment).min(1).max(MAX_RIDES) }),
+  reject: z.object({ reason: z.enum(rejectionReasons), note: optionalText(2000) }),
+  proposal: z.object({ rides: z.array(z.object({ ...chosenMoment, ...assignment.shape })).min(1).max(MAX_RIDES), prices: z.array(specialPrice.nullable()).max(MAX_RIDES), message: optionalText(600) }),
+  proposalOptions: z.object({ rides: z.array(z.object(chosenMoment)).min(1).max(MAX_RIDES), prices: z.array(specialPrice.nullable()).max(MAX_RIDES) }),
+  assignment,
+  base: z.object({ placeId: z.string().min(1).max(100) }),
+  manualBooking: z
+    .object({
+      quoteId: z.uuid(),
+      customerId: z.uuid().nullable(),
+      name: text(120),
+      email,
+      phone,
+      locale,
+      paymentChoice: z.enum(["ONLINE", "IN_VEHICLE"]),
+      inVehicleMethod: z.enum(["CASH", "PIN"]).nullable(),
+      acceptanceMethod: z.enum(["PHONE", "EMAIL", "IN_PERSON"]),
+      acceptanceNote: optionalText(600),
+      internalNote: optionalText(2000),
+      accepted: z.literal(true),
+      sendMail: z.boolean(),
+      assignments: z.array(assignment).min(1).max(MAX_RIDES),
+    })
+    .refine((value) => (value.paymentChoice === "IN_VEHICLE") === (value.inVehicleMethod !== null), { path: ["inVehicleMethod"] }),
+  quotePlan: z.object({ assignments: z.array(assignment.nullable()).max(MAX_RIDES) }),
+  dayHours: z.object({ weekday: z.int().min(1).max(7), validFrom: date, hours: z.array(z.object({ startMinute: dayMinute, endMinute: dayMinute })).max(4), keepRides: z.boolean() }),
+  exception: z
+    .object({ kind: z.enum(["CLOSED", "OTHER_HOURS", "HOLIDAY", "VACATION"]), dateFrom: date, dateTo: date, startMinute: dayMinute.nullable(), endMinute: dayMinute.nullable(), resourceId: z.uuid().nullable(), reason: optionalText(300) })
+    .refine((value) => value.kind !== "OTHER_HOURS" || (value.startMinute !== null && value.endMinute !== null && value.endMinute > value.startMinute), { path: ["endMinute"] }),
+  customerSettings: z.object({
+    showAvailability: z.boolean(),
+    slotMinutes: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20), z.literal(30), z.literal(60)]),
+    bufferMinutes: z.int().min(0).max(240),
+    minimumNoticeMinutes: z.int().min(0).max(10_080),
+    maximumAdvanceDays: z.int().min(1).max(730),
+    quoteValidityMinutes: z.int().min(5).max(1440),
+    proposalReplyMinutes: z.int().min(5).max(10_080),
+    airportMarginMinutes: z.int().min(0).max(240),
+  }),
+  availability: z.object({ locale, points: z.array(z.string().min(1).max(100)).min(2).max(MAX_STOPS + 2), date, passengers: z.int().min(1).max(60) }),
+  proposalAnswer: z.object({ token: bookingToken, proposalId: z.uuid(), decision: z.enum(["ACCEPT", "DECLINE"]) }),
   customer: z.object({ name: text(120), email, phone, companyName: optionalText(160), locale, internalNote: optionalText(2000) }),
   /** Kapalı kalemin değeri de doğrulanır; yeniden açıldığında geçersiz değer yayına girmez. */
   tariff: z
@@ -133,6 +181,8 @@ export const schemas = {
   move: z.object({ direction: z.enum(["up", "down"]) }),
   review: z.object({ reviewOutOfRegion: z.boolean() }),
   trip: z.object({
+    /** Yalnız yönetici ucunda okunur. */
+    prices: z.array(specialPrice.nullable()).max(MAX_RIDES).optional(),
     locale,
     rides: z
       .array(

@@ -14,7 +14,7 @@ test("ilk Owner e-postadaki davetle panele ulaşır; iki adımlı giriş isteğe
   await page.goto(await mailLink(page, `owner-${process.env.E2E_RUN}@example.test`));
   await page.getByLabel("Naam").fill("Beheerder 1");
   await page.getByRole("button", { name: "Uitnodiging accepteren" }).click();
-  await expect(page).toHaveURL(/\/admin\/customers$/);
+  await expect(page).toHaveURL(/\/admin$/);
   await page.goto("/admin/settings/security");
   const twoStep = page.getByRole("switch", { name: /Inloggen in twee stappen/ });
   await expect(twoStep).not.toBeChecked();

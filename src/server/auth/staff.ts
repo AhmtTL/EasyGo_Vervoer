@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Locale, Theme, UserRole } from "@/generated/prisma/client";
 import { ApiError } from "@/server/api-error";
-import type { Actor } from "@/server/audit";
+import type { StaffActor } from "@/server/audit";
 import type { Auth } from "@/server/auth/auth";
 import { getAuth } from "@/server/auth/login";
 
@@ -44,7 +44,7 @@ export function authorize(staff: Staff | undefined, access: Access): Staff {
   return staff;
 }
 
-export const actorOf = (staff: Staff, requestId?: string): Actor => ({ id: staff.id, label: staff.name, requestId });
+export const actorOf = (staff: Staff, requestId?: string): StaffActor => ({ id: staff.id, label: staff.name, requestId });
 
 export const currentStaff = cache(async () => findStaff(getAuth(), await headers()));
 

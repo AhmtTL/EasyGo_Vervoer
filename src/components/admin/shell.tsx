@@ -1,6 +1,6 @@
 "use client";
 
-import { CarFront, EuroIcon, Globe, IdCard, LogOut, Settings, UserRound, Users } from "lucide-react";
+import { CalendarDays, CarFront, EuroIcon, Globe, IdCard, Inbox, LayoutDashboard, LogOut, MoreHorizontal, Settings, UserRound, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -16,6 +16,9 @@ export function AdminShell({ name, email, children }: { name: string; email: str
   const toast = useToast();
   const { submit } = useSubmit();
   const items = [
+    { href: "/admin", label: t("admin.overview"), icon: LayoutDashboard },
+    { href: "/admin/requests", label: t("admin.requests"), icon: Inbox },
+    { href: "/admin/calendar", label: t("admin.calendar"), icon: CalendarDays },
     { href: "/admin/customers", label: t("admin.customers"), icon: Users },
     { href: "/admin/vehicles", label: t("admin.vehicles"), icon: CarFront },
     { href: "/admin/drivers", label: t("admin.drivers"), icon: IdCard },
@@ -23,10 +26,10 @@ export function AdminShell({ name, email, children }: { name: string; email: str
     { href: "/admin/settings", label: t("admin.settings"), icon: Settings },
     { href: "/", label: t("nav.website"), icon: Globe },
   ];
-  const current = items.find((item) => path === item.href || path.startsWith(`${item.href}/`))?.href ?? "";
-  // Alt çubukta yer dar; telefonda tarifelere Ayarlar, siteye hesap menüsü ve logo üzerinden gidilir.
-  const mobile = items.filter((item) => item.href !== "/admin/fares" && item.href !== "/");
-  const mobileCurrent = current === "/admin/fares" ? "/admin/settings" : current;
+  const current = items.find((item) => path === item.href || (item.href.length > 6 && path.startsWith(`${item.href}/`)))?.href ?? "";
+  // Alt çubukta yer dar; kalan bölümler "Meer" sayfasındadır.
+  const mobile = [...items.slice(0, 3), { href: "/admin/more", label: t("admin.more"), icon: MoreHorizontal }];
+  const mobileCurrent = mobile.some((item) => item.href === current) ? current : "/admin/more";
   const signOut = async () => {
     if (await submit({ method: "POST", path: "/auth/sign-out" })) go({ next: "login" });
     else toast({ kind: "error", message: t("errors.UNEXPECTED") });

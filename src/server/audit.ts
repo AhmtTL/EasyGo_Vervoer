@@ -6,9 +6,12 @@ export interface Actor {
   requestId?: string;
 }
 
+/** Oturumla çalışan yönetici. */
+export type StaffActor = Actor & { id: string };
+
 interface AuditEntry {
   action: string;
-  targetType: "user" | "invitation" | "driver" | "vehicle" | "block" | "customer" | "pricing" | "policy" | "costs" | "operation" | "area" | "place";
+  targetType: "user" | "invitation" | "driver" | "vehicle" | "block" | "customer" | "pricing" | "policy" | "costs" | "operation" | "area" | "place" | "booking" | "availability";
   targetId: string;
   before?: Prisma.InputJsonObject;
   after?: Prisma.InputJsonObject;

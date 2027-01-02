@@ -2,7 +2,7 @@
 
 Baarn ve Utrecht merkezli, önceden rezervasyonla çalışan taksi işletmesi için web sitesi, rezervasyon ve yönetim uygulaması. Arayüz dilleri Hollandaca (varsayılan), İngilizce ve Türkçe.
 
-**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları), S04 (genel site, adres ve rota) ve S05 (misafir rezervasyonu ve teklif) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Talepler kaydedilir ve e-postayla bildirilir; panelden karar verme S06 ile gelir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
+**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları), S04 (genel site, adres ve rota), S05 (misafir rezervasyonu ve teklif) ve S06 (talep kararları, takvim ve müsaitlik) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Talepler panelden onaylanır, reddedilir veya başka saat önerilir; telefonla alınan yolculuk elle girilir. Aracın başlangıç noktası yer tutucudur (Station Baarn); gerçek nokta **Voertuigen** ekranından girilmelidir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
 
 Yerel kurulum dış servise bağlanmaz, gerçek mesaj göndermez ve ödeme almaz.
 

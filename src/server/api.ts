@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { ApiError } from "@/server/api-error";
-import type { Actor } from "@/server/audit";
+import type { StaffActor } from "@/server/audit";
 import { getAuth } from "@/server/auth/login";
 import { actorOf, authorize, findStaff, type Access, type Staff } from "@/server/auth/staff";
 import { getDb, type Db } from "@/server/db";
@@ -110,7 +110,7 @@ export const staffRoute =
 
 interface WriteCall<T> {
   tx: Prisma.TransactionClient;
-  actor: Actor;
+  actor: StaffActor;
   staff: Staff;
   body: T;
   id: string;

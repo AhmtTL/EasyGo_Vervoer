@@ -12,6 +12,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Alert } from "@/components/ui/feedback";
 import { Card, DetailRow, SkeletonCard } from "@/components/ui/surface";
 import { normalizePhone, paymentLabel, TERMS_VERSION } from "@/domain/contact";
+import { momentOf } from "@/domain/moment";
 import { useFormat } from "@/i18n/use-format";
 import { ArrivalNotice } from "./airport";
 import { contactProblems, emptyContact, nameIn, useStep } from "./details-form";
@@ -47,6 +48,14 @@ export function Review({ popular }: { popular: PlaceOption[] }) {
   // Yenilenen teklifte önceki gönderimin hatası geçmez.
   const error = sentQuote === quote.quoteId ? lastError : undefined;
   const expired = minutes === 0 || error?.code === "QUOTE_EXPIRED";
+  const taken = error?.code === "TIME_TAKEN" ? error : undefined;
+  /** Yakın saat seçilince yalnız o yolculuk değişir ve yeni fiyat alınır. */
+  const pick = async (at: string) => {
+    setAccepted(false);
+    setAsked(false);
+    saveDraft({ rides: draft.rides.map((ride, index) => (index === taken!.ride ? { ...ride, occurrence: undefined, ...momentOf(at) } : ride)) });
+    if (!(await renewal.calculate(true))) saveDraft({ quote: undefined, calculate: true });
+  };
   const used = error?.code === "QUOTE_USED" || error?.code === "IDEMPOTENCY_MISMATCH";
   const send = async () => {
     setAsked(true);
@@ -169,7 +178,23 @@ export function Review({ popular }: { popular: PlaceOption[] }) {
             ),
           })}
         </p>
-        {error && !expired && (
+        {taken && (
+          <div className="grid gap-3">
+            <Alert tone="warning" live title={t("booking.taken", { time: format.time(quote.rides[taken.ride ?? 0]!.pickupAt) })}>
+              {t(draft.rides[taken.ride ?? 0]?.arrival || !taken.starts?.length ? "booking.takenOther" : "booking.takenText")}
+            </Alert>
+            {!draft.rides[taken.ride ?? 0]?.arrival &&
+              taken.starts?.map((at) => (
+                <Button key={at} variant="secondary" loading={renewal.pending} onClick={() => void pick(at)}>
+                  {format.dateTime(at)}
+                </Button>
+              ))}
+            <ButtonLink href="/reserveren" variant="quiet">
+              {t("booking.otherTime")}
+            </ButtonLink>
+          </div>
+        )}
+        {error && !expired && !taken && (
           <Alert tone="danger" live title={used ? t("booking.used") : t("booking.failed")}>
             {used ? t("booking.usedText") : error.code === "OFFLINE" || error.code === "UNEXPECTED" ? t("booking.failedText") : message}
           </Alert>
@@ -179,7 +204,7 @@ export function Review({ popular }: { popular: PlaceOption[] }) {
             {t("booking.newLink")}
           </ButtonLink>
         ) : (
-          <Button variant="accent" block disabled={expired} loading={pending || done} onClick={() => void send()}>
+          <Button variant="accent" block disabled={expired || Boolean(taken)} loading={pending || done} onClick={() => void send()}>
             {t("actions.request")}
           </Button>
         )}

@@ -325,6 +325,30 @@ export function RideSummary({ ride, nameOf }: { ride: DraftRide; nameOf: (point:
   );
 }
 
+/** Gösterim açıksa o günün uygun saatleri. Yanıt alınamazsa bütün dilimler kalır; sunucu yine denetler. */
+function useFreeTimes(ride: DraftRide, limits: TripLimits): string[] | undefined {
+  const locale = useLocale();
+  const [found, setFound] = useState<{ key: string; times: string[] }>();
+  const points = ride.points.map((point) => point.place?.id);
+  const ready = limits.showAvailability && !ride.arrival && ride.date && ride.passengers <= limits.capacity && points.every(Boolean);
+  const key = ready ? JSON.stringify({ locale: locale.toUpperCase(), points, date: ride.date, passengers: ride.passengers }) : "";
+  useEffect(() => {
+    if (!key) return;
+    const stop = new AbortController();
+    void (async () => {
+      try {
+        const response = await fetch("/api/v1/availability", { method: "POST", headers: { "content-type": "application/json" }, body: key, signal: stop.signal });
+        const body = (await response.json()) as { visible?: boolean; starts?: string[] };
+        if (response.ok && body.visible) setFound({ key, times: [...new Set(body.starts!.map((at) => toLocal(at).time))] });
+      } catch {
+        // Yanıt yoksa bütün dilimler gösterilir.
+      }
+    })();
+    return () => stop.abort();
+  }, [key]);
+  return key && found?.key === key ? found.times : undefined;
+}
+
 interface RideFieldsProps {
   ride: DraftRide;
   onChange: (ride: DraftRide) => void;
@@ -336,7 +360,7 @@ interface RideFieldsProps {
   onRequestQuote?: () => void;
 }
 
-function RideFields({ ride, onChange, limits, popular, airportId, issueOf, text, onRequestQuote }: RideFieldsProps) {
+export function RideFields({ ride, onChange, limits, popular, airportId, issueOf, text, onRequestQuote }: RideFieldsProps) {
   const t = useTranslations();
   const locale = useLocale();
   const format = useFormat();
@@ -344,6 +368,7 @@ function RideFields({ ride, onChange, limits, popular, airportId, issueOf, text,
   const earliest = issueOf("time")?.earliest;
   const proposal = earliest ? toLocal(earliest) : undefined;
   const fromAirport = Boolean(airportId) && ride.points[0]!.place?.id === airportId;
+  const free = useFreeTimes(ride, limits);
   const { points } = ride;
   const last = points.length - 1;
   const stops = points.slice(1, last);
@@ -390,7 +415,7 @@ function RideFields({ ride, onChange, limits, popular, airportId, issueOf, text,
       )}
       {ride.arrival && <p className="font-semibold">{t("booking.arrivalQuestion")}</p>}
       {fromAirport && <p className="rounded-field bg-info-soft px-3 py-2.5 text-label">{t("booking.meeting", { place: translated(points[0]!.place)!.detail })}</p>}
-      <DateTimeFields arrival={ride.arrival} value={ride} onChange={({ date, time, occurrence }) => onChange({ ...ride, date, time, occurrence })} limits={limits} errors={{ date: problems("date"), time: proposal ? `${problems("time")} ${t("trip.orLater", { time: proposal.date === ride.date ? proposal.time : `${format.dateNumeric(proposal.date)} ${proposal.time}` })}` : problems("time") }} />
+      <DateTimeFields arrival={ride.arrival} free={free} value={ride} onChange={({ date, time, occurrence }) => onChange({ ...ride, date, time, occurrence })} limits={limits} errors={{ date: problems("date"), time: proposal ? `${problems("time")} ${t("trip.orLater", { time: proposal.date === ride.date ? proposal.time : `${format.dateNumeric(proposal.date)} ${proposal.time}` })}` : problems("time") }} />
       {proposal && (
         <Button variant="secondary" className="justify-self-start" onClick={() => onChange({ ...ride, ...proposal, occurrence: undefined })}>
           {t("trip.choose", { time: proposal.date === ride.date ? proposal.time : `${format.dateNumeric(proposal.date)} ${proposal.time}` })}
