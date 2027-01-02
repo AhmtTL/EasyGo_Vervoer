@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { addDays, today } from "@/domain/local-time";
 
 export const themes = ["light", "dark"] as const;
 export const locales = ["nl", "en", "tr"] as const;
@@ -61,4 +62,24 @@ export async function mailLink(page: Page, to: string): Promise<string> {
     await page.waitForTimeout(250);
   }
   throw new Error(`${to} için ileti gelmedi`);
+}
+
+export const consent = (page: Page) => page.context().addCookies([{ name: "easygo_consent", value: "p0s0", domain: "127.0.0.1", path: "/" }]);
+
+export async function choose(page: Page, label: string, query: string, option: RegExp, scope = page.locator("main")) {
+  await scope.getByRole("combobox", { name: label }).fill(query);
+  await page.getByRole("option", { name: option }).click();
+}
+
+export async function pickDate(page: Page, scope = page.locator("main"), days = 7) {
+  const date = addDays(today(), days);
+  await scope.getByRole("button", { name: /^Datum/ }).click();
+  // Ay değiştiyse ileri gidilir.
+  if (date.slice(0, 7) !== today().slice(0, 7)) await scope.getByRole("button", { name: "Volgende maand" }).click();
+  await scope.getByRole("gridcell").locator("button:not([disabled])").getByText(String(Number(date.slice(8))), { exact: true }).click();
+  return date;
+}
+export async function pickMoment(page: Page, scope = page.locator("main"), time = "14:00", days = 7) {
+  await pickDate(page, scope, days);
+  await scope.getByRole("radio", { name: time }).locator("xpath=..").click();
 }

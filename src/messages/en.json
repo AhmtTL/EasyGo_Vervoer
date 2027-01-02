@@ -218,7 +218,11 @@
     "first": "First {time}",
     "second": "Second {time}",
     "summer": "Summer time",
-    "winter": "Winter time"
+    "winter": "Winter time",
+    "arrivalTime": "Arrival time",
+    "hour": "Hour",
+    "minute": "Minutes",
+    "done": "Use this time"
   },
   "calendar": {
     "label": "Calendar",
@@ -357,8 +361,11 @@
     },
     "notFound": {
       "title": "This page does not exist",
-      "text": "Check the address or go back to the home page.",
-      "action": "Go to the home page"
+      "text": "The page has moved or the address is not correct.",
+      "action": "Go to the home page",
+      "kept": "Your trips",
+      "keptText": "Nothing has changed in your trips.",
+      "panel": "Go to the admin panel"
     },
     "received": {
       "title": "We have received your request",
@@ -472,7 +479,8 @@
       "latitude": "Enter a latitude in the Netherlands, such as 52.2094",
       "longitude": "Enter a longitude in the Netherlands, such as 5.2849",
       "settlements": "Enter one 4-digit code and name per line",
-      "message": "Briefly describe your question"
+      "message": "Briefly describe your question",
+      "reference": "Enter your reference"
     },
     "TWO_FACTOR_INACTIVE": "Two-step sign-in is already off.",
     "VERSION_PUBLISHED": "This version is already published and can no longer be changed.",
@@ -490,7 +498,13 @@
     "LOCATIONS_UNAVAILABLE": "Address search is not available right now.",
     "ROUTE_UNAVAILABLE": "We cannot calculate this route right now.",
     "ROUTE_NOT_FOUND": "We cannot find a route between these addresses.",
-    "TRIP_INVALID": "Check the highlighted fields."
+    "TRIP_INVALID": "Check the highlighted fields.",
+    "QUOTE_EXPIRED": "This price has expired. Request a new price.",
+    "QUOTE_USED": "A trip has already been requested with this price.",
+    "TERMS_CHANGED": "Our terms have just changed. Refresh the page and read them again.",
+    "ALREADY_DECIDED": "We have already answered your request. Refresh the page.",
+    "LINK_UNKNOWN": "This link does not work.",
+    "LINK_EXPIRED": "This link has expired."
   },
   "users": {
     "title": "Users and permissions",
@@ -765,6 +779,51 @@
       "text": "You will get access to the admin area as {role}.",
       "button": "Accept invitation",
       "note": "The invitation is valid until {until} and works once."
+    },
+    "greeting": "Dear {name},",
+    "closing": "Kind regards, EasyGo Vervoer",
+    "office": "This message is for the EasyGo Vervoer administrator.",
+    "received": {
+      "subject": "We have received your ride request {ref}",
+      "heading": "We have received your request",
+      "text": "We are checking whether our taxi is available. You will get our answer by email. You do not have to pay anything now.",
+      "pending": "Not confirmed yet",
+      "pendingText": "Your ride is only final once we confirm it.",
+      "cancel": "Cancelling",
+      "cancelText": "You can cancel this ride free of charge up to and including {date} at {time}. After that we assess the documented loss. The charge is at most {rate} of the fare and never more than {limit}.",
+      "button": "View your request",
+      "note": "You receive this email because you requested a ride with us. You can simply reply."
+    },
+    "requested": {
+      "subject": "New ride request {ref} for {when}",
+      "heading": "A new request is waiting",
+      "text": "Check the route and the schedule before you decide.",
+      "button": "Open customer"
+    },
+    "withdrawn": {
+      "subject": "Request {ref} has been withdrawn",
+      "heading": "Your request has been withdrawn",
+      "text": "You have no ride and pay nothing.",
+      "button": "Plan a new ride",
+      "officeHeading": "A customer has withdrawn a request",
+      "officeText": "You no longer need to decide. There are no costs.",
+      "officeButton": "Open customer"
+    },
+    "link": {
+      "subject": "Your new link for request {ref}",
+      "heading": "Your new link",
+      "text": "Use this link to view your request.",
+      "note": "Did you not request this? Then you do not need to do anything."
+    },
+    "quote": {
+      "subject": "New quote request {ref}",
+      "heading": "A quote request is waiting",
+      "reasons": {
+        "ROUTE": "We could not calculate a price for this route.",
+        "ADDRESS_UNKNOWN": "The customer did not find the address in the list.",
+        "CAPACITY": "The customer travels with more people than fit in the car."
+      },
+      "button": "Reply to customer"
     }
   },
   "versions": {
@@ -1104,7 +1163,9 @@
       "TIME_TWICE": "Choose which of the two times you mean",
       "TOO_SOON": "This time is too soon. Choose a later time",
       "TOO_FAR": "This date is too far ahead",
-      "RETURN_EARLY": "The return trip must be after the outward trip"
+      "RETURN_EARLY": "The return trip must be after the outward trip",
+      "RETURN_BUSY": "Your outward trip is still under way then.",
+      "TOO_LATE": "We can no longer make this time."
     },
     "promise": "You will see your price straight away",
     "promise1": "Including VAT",
@@ -1115,13 +1176,18 @@
     "minimum": "Minimum per trip",
     "fare": "Trip price",
     "notBinding": "This is a price. Your trip is only final after we confirm.",
-    "requestSoon": "Online requests are coming soon. Send us a message and we will plan your trip with you.",
-    "sendMessage": "Send a message",
     "attribution": "Route based on OpenStreetMap",
-    "summary": "{name}: {route}. {when}. {passengers, plural, one {# passenger} other {# passengers}}.",
     "unknown": "not chosen yet",
-    "quoteIntro": "I would like a quote for this trip:",
-    "noTimes": "There are no times left today. Choose another date."
+    "noTimes": "There are no times left today. Choose another date.",
+    "orLater": "Choose {time} or later.",
+    "choose": "Choose {time}",
+    "repeat": "Repeat on another day",
+    "remove": "Remove",
+    "saveRide": "Save trip",
+    "removeTitle": "Remove {name}?",
+    "removeConfirm": "Remove trip",
+    "removeText": "Your other trips stay as they are.",
+    "removeWithReturn": "The return trip that belongs to it is removed too."
   },
   "cookies": {
     "title": "Cookies on this website",
@@ -1552,5 +1618,120 @@
         "text": "[Contact address to follow.]"
       }
     }
+  },
+  "booking": {
+    "pageTitle": "Your request",
+    "direction": "Direction",
+    "toAirport": "To Schiphol",
+    "fromAirport": "From Schiphol",
+    "arrivalQuestion": "What time do you want to be at Schiphol?",
+    "meeting": "Your driver waits here: {place}. Allow time for your luggage and passport control.",
+    "dayBefore": "Please note: we pick you up the day before",
+    "pickupAt": "We pick you up: {when}",
+    "arrivalText": "Pick-up on {pickup}. Arrival on {arrival}. That is {minutes} min driving and a {margin} min margin.",
+    "atAirport": "At Schiphol",
+    "noWaiting": "The taxi does not wait between your trips. You only pay for the trips themselves.",
+    "change": "Change",
+    "detailsTitle": "Who can we contact?",
+    "detailsIntro": "You do not need an account.",
+    "emailHint": "We send our answer here",
+    "payTitle": "How would you like to pay?",
+    "payText": "You only pay after we have confirmed your trip.",
+    "methodTitle": "Cash or card?",
+    "cash": "Cash",
+    "cashHint": "You pay the driver",
+    "pin": "Card",
+    "pinHint": "With your card or phone",
+    "toReview": "Continue to review",
+    "summary": "Your booking",
+    "yourRides": "Your trips",
+    "reviewTitle": "Is everything correct?",
+    "reviewIntro": "This is your request. Your trip is only final after we confirm.",
+    "detailsAndPay": "Your details and payment",
+    "freeUntil": "Free cancellation up to and including",
+    "limit": "After that you pay at most",
+    "cancelling": "Cancelling",
+    "price": "Price incl. VAT",
+    "damageOnly": "After the free period you only pay loss that we can prove, never more than the maximum shown.",
+    "termsLinks": "Read the <terms>terms and conditions</terms> and the <cancel>cancellation rules</cancel>.",
+    "acceptError": "Tick this box to continue. We cannot request the trip without your agreement.",
+    "payNothing": "You pay nothing now.",
+    "expired": "Your price has expired",
+    "expiredText": "Your details are still there. Request a new price.",
+    "renew": "Get a new price",
+    "failed": "Sending did not work",
+    "failedText": "Your details are still there. Try again, you will never get two trips.",
+    "used": "We already have your request",
+    "usedText": "A trip has already been requested with this price. Check your email or request a new link.",
+    "sending": "Your request is being sent",
+    "sendingText": "Do not close this window. We send your request only once.",
+    "loading": "We are loading your request",
+    "head": {
+      "received": {
+        "title": "We have received your request",
+        "text": "Your trip is not confirmed yet. Your reference is {ref}."
+      },
+      "waiting": {
+        "title": "We are looking at your request",
+        "text": "Your trip is not confirmed yet. You do not need to do anything now."
+      },
+      "withdrawn": {
+        "title": "Your request has been withdrawn",
+        "text": "You have no trip and pay nothing. We have also sent this by email."
+      },
+      "other": {
+        "title": "Your request {ref}",
+        "text": "The current status is shown above."
+      }
+    },
+    "next": {
+      "title": "What happens next?",
+      "check": "We check your trip",
+      "checkText": "We see whether we can drive at your time.",
+      "mail": "You get an email",
+      "mailText": "We send our answer to {email}.",
+      "pay": "Only then do you pay",
+      "payOnline": "After we confirm you get a payment link.",
+      "payInTaxi": "You pay the driver after the trip.",
+      "answer": "We email you our answer",
+      "answerText": "Check your spam folder too.",
+      "hurry": "In a hurry or a change?",
+      "hurryText": "Contact us and mention {ref}."
+    },
+    "viewMine": "View my request",
+    "planNew": "Plan a new trip",
+    "withdrawFree": "Withdrawing is free as long as your trip is not confirmed.",
+    "withdrawTitle": "Withdraw request?",
+    "withdrawText": "Your trip is not confirmed yet. Withdrawing costs nothing.",
+    "newLink": "Request a new link",
+    "link": {
+      "title": "Request a new link",
+      "intro": "We send it to the email address of your request.",
+      "referenceHint": "Such as EG-1042",
+      "sent": "Check your email",
+      "sentText": "If these details are correct, the new link will be in your email within a few minutes.",
+      "expired": {
+        "title": "This link has expired",
+        "text": "Request a new link. We send it to the email address of your request."
+      },
+      "unknown": {
+        "title": "This link does not work",
+        "text": "Copy the whole link from your email and try again."
+      }
+    }
+  },
+  "quote": {
+    "title": "Request a quote",
+    "intro": "We work out your route ourselves and email you a price. This is not a trip yet.",
+    "note": "What should we know about the address?",
+    "incomplete": "First enter where you are coming from and where you want to go.",
+    "after": "What happens next?",
+    "after1": "You get a price by email",
+    "after2": "You decide whether to request the trip",
+    "after3": "You pay nothing now",
+    "sent": "We have received your quote request",
+    "sentText": "We will email a price to {email}. No trip has been requested yet.",
+    "another": "Plan another trip",
+    "noMoment": "No time entered"
   }
 }

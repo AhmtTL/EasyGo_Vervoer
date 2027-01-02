@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizePhone, PHONE } from "@/domain/contact";
 import { MAX_RIDES, MAX_STOPS } from "@/domain/trip";
 import { contactSubjects } from "@/server/contact";
 
@@ -11,11 +12,11 @@ const optionalText = (max: number) =>
     .nullish()
     .transform((value) => value || null);
 const email = z.email().max(254);
-/** Ülke koduyla telefon; 06… Hollanda numarası sayılır, boşluk ve ayraçlar saklanmaz. */
 const phone = z
   .string()
-  .transform((value) => value.replace(/[\s()./-]/g, "").replace(/^00/, "+").replace(/^0(?=[1-9])/, "+31"))
-  .pipe(z.string().regex(/^\+\d{8,15}$/));
+  .max(40)
+  .transform(normalizePhone)
+  .pipe(z.string().regex(PHONE));
 const optionalPhone = z
   .string()
   .nullish()
@@ -28,6 +29,14 @@ const cents = z.int().min(0).max(10_000_000);
 const factor = z.int().min(10_000).max(100_000);
 const bps = z.int().min(0).max(10_000);
 const minute = z.int().min(0).max(1439);
+const moment = {
+  date: z.union([date, z.literal("")]),
+  time: z.union([z.iso.time({ precision: -1 }), z.literal("")]),
+  occurrence: z.enum(["first", "second"]).optional(),
+  arrival: z.boolean().optional(),
+  passengers: z.int().min(1).max(60),
+};
+const bookingToken = z.string().min(20).max(200);
 
 export const schemas = {
   loginLink: z.object({ email }),
@@ -130,12 +139,36 @@ export const schemas = {
         z.object({
           kind: z.enum(["OUT", "RETURN", "EXTRA"]),
           points: z.array(z.string().min(1).max(100).nullable()).min(2).max(MAX_STOPS + 2),
-          date: z.union([date, z.literal("")]),
-          time: z.union([z.iso.time({ precision: -1 }), z.literal("")]),
-          occurrence: z.enum(["first", "second"]).optional(),
-          passengers: z.int().min(1).max(60),
+          ...moment,
         }),
       )
+      .min(1)
+      .max(MAX_RIDES),
+  }),
+  /** Fiyat gibi tanınmayan alanlar sessizce atılmaz, istek reddedilir. */
+  booking: z
+    .strictObject({
+      quoteId: z.uuid(),
+      name: text(120),
+      email,
+      phone,
+      locale,
+      paymentChoice: z.enum(["ONLINE", "IN_VEHICLE"]),
+      inVehicleMethod: z.enum(["CASH", "PIN"]).nullable(),
+      termsVersion: text(40),
+      accepted: z.literal(true),
+    })
+    .refine((value) => (value.paymentChoice === "IN_VEHICLE") === (value.inVehicleMethod !== null), { path: ["inVehicleMethod"] }),
+  bookingToken: z.object({ token: bookingToken }),
+  bookingLink: z.object({ reference: text(40), email }),
+  quoteRequest: z.object({
+    name: text(120),
+    email,
+    phone,
+    locale,
+    message: optionalText(2000),
+    rides: z
+      .array(z.object({ ...moment, points: z.array(z.object({ id: z.string().min(1).max(100).nullable(), text: text(200) })).min(2).max(MAX_STOPS + 2) }))
       .min(1)
       .max(MAX_RIDES),
   }),

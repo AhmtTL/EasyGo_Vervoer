@@ -2,6 +2,8 @@ import { addDays, resolveLocalTime, toLocal } from "@/domain/local-time";
 
 export const MAX_RIDES = 6;
 export const MAX_STOPS = 6;
+/** Varış saati ve ondan hesaplanan alış bu adımla yazılır. */
+export const ARRIVAL_STEP = 5;
 
 export interface TripLimits {
   slotMinutes: number;
@@ -19,14 +21,24 @@ export interface TripRide {
   /** Sonbaharda iki kez yaşanan saatte hangisi. */
   occurrence?: "first" | "second";
   passengers: number;
+  /** Saat, alış değil havalimanında istenen varış saatidir. */
+  arrival?: boolean;
 }
 
-export type TripProblem = "PLACE" | "SAME_PLACE" | "DATE" | "TIME" | "TIME_TWICE" | "TOO_SOON" | "TOO_FAR" | "CAPACITY" | "RETURN_EARLY";
+export type TripProblem = "PLACE" | "SAME_PLACE" | "DATE" | "TIME" | "TIME_TWICE" | "TOO_SOON" | "TOO_FAR" | "CAPACITY" | "RETURN_EARLY" | "RETURN_BUSY" | "TOO_LATE";
 export interface TripIssue {
   ride: number;
   field: "date" | "time" | "passengers" | `point.${number}`;
   problem: TripProblem;
+  /** Uygun en erken an; yolcuya önerilir, kendiliğinden uygulanmaz. */
+  earliest?: string;
 }
+
+const MINUTE = 60_000;
+/** BR-04: hedef varış − sürüş − trafik payı. Küsurat yolcunun lehine, daha erken alışa yuvarlanır. */
+export const pickupForArrival = (arrivalAt: string, seconds: number, marginMinutes: number) => new Date(Math.floor((Date.parse(arrivalAt) - seconds * 1000 - marginMinutes * MINUTE) / (ARRIVAL_STEP * MINUTE)) * ARRIVAL_STEP * MINUTE).toISOString();
+/** Anı sonraki dilime yuvarlar; Amsterdam farkı tam saat olduğundan dilimler UTC ile aynıdır. */
+export const nextSlot = (at: number, stepMinutes: number) => new Date(Math.ceil(at / (stepMinutes * MINUTE)) * stepMinutes * MINUTE).toISOString();
 
 /** Kesin an; eksik, geçersiz veya hangisi olduğu seçilmemiş saatte undefined. */
 export function pickupInstant({ date, time, occurrence }: Pick<TripRide, "date" | "time" | "occurrence">): string | undefined {
@@ -53,11 +65,12 @@ export function checkTrip(rides: TripRide[], limits: TripLimits, now: Date): Tri
 
     const at = pickupInstant(ride);
     if (!at) return add("time", resolveLocalTime(ride.date, ride.time).kind === "ambiguous" ? "TIME_TWICE" : "TIME");
-    if (Number(ride.time.slice(3)) % limits.slotMinutes) return add("time", "TIME");
+    if (Number(ride.time.slice(3)) % (ride.arrival ? ARRIVAL_STEP : limits.slotMinutes)) return add("time", "TIME");
     if (Date.parse(at) < earliest) return add("time", "TOO_SOON");
     if (ride.date > lastDay) return add("date", "TOO_FAR");
     const outward = rides[index - 1];
-    const outwardAt = ride.kind === "RETURN" && outward && pickupInstant(outward);
+    // Varış saatli dönüşün alışı ancak rota hesaplanınca bilinir; onu sunucu denetler.
+    const outwardAt = !ride.arrival && !outward?.arrival && ride.kind === "RETURN" && outward && pickupInstant(outward);
     if (outwardAt && Date.parse(at) <= Date.parse(outwardAt)) add("time", "RETURN_EARLY");
   });
   return issues;

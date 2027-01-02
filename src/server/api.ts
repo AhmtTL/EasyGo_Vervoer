@@ -65,6 +65,20 @@ export const publicRoute =
     }
   };
 
+interface PublicWriteCall<T> extends Call {
+  body: T;
+  /** İşi tekillik anahtarıyla bir kez çalıştırır, oluşan kaydın kimliğini döndürür. */
+  once: (run: (tx: Prisma.TransactionClient) => Promise<string>) => Promise<string>;
+}
+
+/** Oturumsuz yazmalar. Yinelenen istek aynı kaydı bulur; hız sınırı ve yanıt uca aittir. */
+export const publicWrite = <T>(action: string, schema: z.ZodType<T>, run: (call: PublicWriteCall<T>) => Promise<Response>) =>
+  publicRoute(schema, async (call) => {
+    const key = call.request.headers.get("idempotency-key");
+    if (!key || key.length > 200) throw new ApiError(400, "IDEMPOTENCY_KEY_REQUIRED");
+    return run({ ...call, once: async (work) => (await writeOnce(call.db, { actorKey: "public", action, key, body: call.body }, work)).id });
+  });
+
 /** Oturum gerektirmeyen okuma uçları. */
 export const publicGet =
   (run: (call: Call) => Promise<Response>) =>

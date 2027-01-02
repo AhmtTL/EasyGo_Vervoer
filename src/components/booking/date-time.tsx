@@ -5,10 +5,11 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { DatePicker } from "@/components/patterns/date-picker";
 import { RepeatedTime, TimeOptions } from "@/components/patterns/time-picker";
+import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { FieldNote, frameTone } from "@/components/ui/field";
 import { addDays, resolveLocalTime, today } from "@/domain/local-time";
-import type { TripLimits } from "@/domain/trip";
+import { ARRIVAL_STEP, type TripLimits } from "@/domain/trip";
 import { useFormat } from "@/i18n/use-format";
 
 interface Value {
@@ -21,6 +22,8 @@ interface DateTimeFieldsProps {
   onChange: (value: Value) => void;
   limits: TripLimits;
   errors: { date?: string; time?: string };
+  /** Alış yerine istenen varış saati sorulur. */
+  arrival?: boolean;
 }
 
 /** Seçilen günde bugünden itibaren açık olan dilimler; yazın atlanan saat listeye girmez. */
@@ -36,7 +39,11 @@ function slots(date: string, { slotMinutes, minimumNoticeMinutes }: TripLimits) 
   return times;
 }
 
-export function DateTimeFields({ value, onChange, limits, errors }: DateTimeFieldsProps) {
+const two = (value: number) => String(value).padStart(2, "0");
+const hours = Array.from({ length: 24 }, (_, hour) => ({ time: two(hour) }));
+const minutes = Array.from({ length: 60 / ARRIVAL_STEP }, (_, index) => ({ time: two(index * ARRIVAL_STEP) }));
+
+export function DateTimeFields({ value, onChange, limits, errors, arrival }: DateTimeFieldsProps) {
   const t = useTranslations("dateTime");
   const trip = useTranslations("trip");
   const format = useFormat();
@@ -50,7 +57,7 @@ export function DateTimeFields({ value, onChange, limits, errors }: DateTimeFiel
     <div ref={fields} className="grid gap-4">
       <div className="grid grid-cols-2 items-start gap-3">
         <PickerButton icon={Calendar} label={t("date")} text={value.date && format.dateNumeric(value.date)} placeholder={trip("chooseDate")} error={errors.date} open={open === "date"} onClick={() => toggle("date")} />
-        <PickerButton icon={Clock} label={t("pickupTime")} text={value.time} placeholder={trip("chooseTime")} error={errors.time} open={open === "time"} onClick={() => toggle("time")} />
+        <PickerButton icon={Clock} label={arrival ? t("arrivalTime") : t("pickupTime")} text={value.time} placeholder={trip("chooseTime")} error={errors.time} open={open === "time"} onClick={() => toggle("time")} />
       </div>
       {open === "date" && (
         <DatePicker
@@ -63,7 +70,22 @@ export function DateTimeFields({ value, onChange, limits, errors }: DateTimeFiel
           }}
         />
       )}
-      {open === "time" && (
+      {open === "time" && arrival && (
+        <div className="grid gap-4 rounded-card border border-hairline bg-elevated p-4 shadow-menu">
+          <TimeOptions label={t("hour")} times={hours} value={value.time.slice(0, 2) || undefined} onChange={(hour) => onChange({ date: value.date, time: `${hour}:${value.time.slice(3) || "00"}` })} />
+          <TimeOptions label={t("minute")} times={minutes} value={value.time.slice(3) || undefined} onChange={(minute) => onChange({ date: value.date, time: `${value.time.slice(0, 2) || "12"}:${minute}` })} />
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setOpen(undefined);
+              fields.current?.querySelector<HTMLElement>("[data-time]")?.focus();
+            }}
+          >
+            {t("done")}
+          </Button>
+        </div>
+      )}
+      {open === "time" && !arrival && (
         <div onPointerDown={() => (pointer.current = true)} onKeyDown={() => (pointer.current = false)} className="rounded-card border border-hairline bg-elevated p-4 shadow-menu">
           {/* Gece saatleri listede kalır; görünüm sabah 08:00'den açılır. */}
           <div

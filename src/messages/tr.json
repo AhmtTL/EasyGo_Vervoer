@@ -218,7 +218,11 @@
     "first": "İlk {time}",
     "second": "İkinci {time}",
     "summer": "Yaz saati",
-    "winter": "Kış saati"
+    "winter": "Kış saati",
+    "arrivalTime": "Varış saati",
+    "hour": "Saat",
+    "minute": "Dakika",
+    "done": "Bu saati kullan"
   },
   "calendar": {
     "label": "Takvim",
@@ -357,8 +361,11 @@
     },
     "notFound": {
       "title": "Böyle bir sayfa yok",
-      "text": "Adresi kontrol edin veya ana sayfaya dönün.",
-      "action": "Ana sayfaya dön"
+      "text": "Sayfa taşınmış veya adres yanlış olabilir.",
+      "action": "Ana sayfaya git",
+      "kept": "Yolculuklarınız",
+      "keptText": "Yolculuklarınızda hiçbir şey değişmedi.",
+      "panel": "Yönetim paneline git"
     },
     "received": {
       "title": "Talebinizi aldık",
@@ -472,7 +479,8 @@
       "latitude": "Hollanda içinde bir enlem girin, örneğin 52,2094",
       "longitude": "Hollanda içinde bir boylam girin, örneğin 5,2849",
       "settlements": "Her satıra 4 haneli kod ve ad yazın",
-      "message": "Sorunuzu kısaca yazın"
+      "message": "Sorunuzu kısaca yazın",
+      "reference": "Referansınızı girin"
     },
     "TWO_FACTOR_INACTIVE": "İki adımlı giriş zaten kapalı.",
     "VERSION_PUBLISHED": "Bu sürüm yayımlanmış, artık değiştirilemez.",
@@ -490,7 +498,13 @@
     "LOCATIONS_UNAVAILABLE": "Adres araması şu an çalışmıyor.",
     "ROUTE_UNAVAILABLE": "Bu rotayı şu an hesaplayamıyoruz.",
     "ROUTE_NOT_FOUND": "Bu adresler arasında rota bulamadık.",
-    "TRIP_INVALID": "İşaretli alanları kontrol edin."
+    "TRIP_INVALID": "İşaretli alanları kontrol edin.",
+    "QUOTE_EXPIRED": "Bu fiyatın süresi doldu. Yeni bir fiyat isteyin.",
+    "QUOTE_USED": "Bu fiyatla bir yolculuk zaten talep edildi.",
+    "TERMS_CHANGED": "Koşullarımız az önce değişti. Sayfayı yenileyip yeniden okuyun.",
+    "ALREADY_DECIDED": "Talebinizi zaten yanıtladık. Sayfayı yenileyin.",
+    "LINK_UNKNOWN": "Bu bağlantı çalışmıyor.",
+    "LINK_EXPIRED": "Bu bağlantının süresi doldu."
   },
   "users": {
     "title": "Kullanıcılar ve yetkiler",
@@ -765,6 +779,51 @@
       "text": "Yönetim paneline {role} olarak erişeceksiniz.",
       "button": "Daveti kabul et",
       "note": "Davet {until} zamanına kadar geçerlidir ve bir kez çalışır."
+    },
+    "greeting": "Merhaba {name},",
+    "closing": "Saygılarımızla, EasyGo Vervoer",
+    "office": "Bu bildirim EasyGo Vervoer yöneticisi içindir.",
+    "received": {
+      "subject": "{ref} numaralı yolculuk talebinizi aldık",
+      "heading": "Talebinizi aldık",
+      "text": "Taksimizin uygun olup olmadığına bakıyoruz. Yanıtımızı e-postayla alacaksınız. Şimdi ödeme yapmanız gerekmez.",
+      "pending": "Henüz onaylanmadı",
+      "pendingText": "Yolculuğunuz ancak onayımızla kesinleşir.",
+      "cancel": "İptal",
+      "cancelText": "Bu yolculuğu {date} {time} dahil ücretsiz iptal edebilirsiniz. Sonrasında belgelenebilir zarar incelenir. Kesinti yolculuk bedelinin {rate} oranını ve {limit} tutarını aşamaz.",
+      "button": "Talebinizi görüntüleyin",
+      "note": "Bu e-postayı bizden yolculuk talep ettiğiniz için alıyorsunuz. Doğrudan yanıtlayabilirsiniz."
+    },
+    "requested": {
+      "subject": "{when} için yeni yolculuk talebi {ref}",
+      "heading": "Yeni bir talep bekliyor",
+      "text": "Karar vermeden önce rotayı ve planı kontrol edin.",
+      "button": "Müşteriyi aç"
+    },
+    "withdrawn": {
+      "subject": "{ref} numaralı talep geri çekildi",
+      "heading": "Talebiniz geri çekildi",
+      "text": "Yolculuğunuz yok ve hiçbir ödeme yapmazsınız.",
+      "button": "Yeni yolculuk planla",
+      "officeHeading": "Bir müşteri talebini geri çekti",
+      "officeText": "Karar vermeniz gerekmez. Ücret yoktur.",
+      "officeButton": "Müşteriyi aç"
+    },
+    "link": {
+      "subject": "{ref} numaralı talebiniz için yeni bağlantı",
+      "heading": "Yeni bağlantınız",
+      "text": "Bu bağlantıyla talebinizi görüntülersiniz.",
+      "note": "Bunu siz istemediyseniz bir şey yapmanız gerekmez."
+    },
+    "quote": {
+      "subject": "Yeni teklif isteği {ref}",
+      "heading": "Bir teklif isteği bekliyor",
+      "reasons": {
+        "ROUTE": "Bu rota için fiyat hesaplanamadı.",
+        "ADDRESS_UNKNOWN": "Müşteri adresi listede bulamadı.",
+        "CAPACITY": "Müşteri araca sığandan fazla kişiyle yolculuk ediyor."
+      },
+      "button": "Müşteriye yanıt ver"
     }
   },
   "versions": {
@@ -1104,7 +1163,9 @@
       "TIME_TWICE": "İki saatten hangisini istediğinizi seçin",
       "TOO_SOON": "Bu saat çok yakın. Daha geç bir saat seçin",
       "TOO_FAR": "Bu tarih çok ileride",
-      "RETURN_EARLY": "Dönüş, gidişten sonra olmalı"
+      "RETURN_EARLY": "Dönüş, gidişten sonra olmalı",
+      "RETURN_BUSY": "O saatte gidiş yolculuğunuz hâlâ sürüyor.",
+      "TOO_LATE": "Bu saate artık yetişemeyiz."
     },
     "promise": "Fiyatınızı hemen göreceksiniz",
     "promise1": "KDV dahil",
@@ -1115,13 +1176,18 @@
     "minimum": "Yolculuk başına en az",
     "fare": "Yolculuk ücreti",
     "notBinding": "Bu bir fiyattır. Yolculuğunuz ancak onayımızla kesinleşir.",
-    "requestSoon": "Çevrim içi talep yakında geliyor. Şimdilik bize yazın, yolculuğunuzu birlikte planlayalım.",
-    "sendMessage": "Mesaj gönder",
     "attribution": "Rota verisi: OpenStreetMap",
-    "summary": "{name}: {route}. {when}. {passengers, plural, one {# yolcu} other {# yolcu}}.",
     "unknown": "henüz seçilmedi",
-    "quoteIntro": "Bu yolculuk için teklif rica ediyorum:",
-    "noTimes": "Bugün için uygun saat kalmadı. Başka bir tarih seçin."
+    "noTimes": "Bugün için uygun saat kalmadı. Başka bir tarih seçin.",
+    "orLater": "{time} veya sonrasını seçin.",
+    "choose": "{time} seç",
+    "repeat": "Başka gün tekrarla",
+    "remove": "Kaldır",
+    "saveRide": "Yolculuğu kaydet",
+    "removeTitle": "{name} kaldırılsın mı?",
+    "removeConfirm": "Yolculuğu kaldır",
+    "removeText": "Diğer yolculuklarınız olduğu gibi kalır.",
+    "removeWithReturn": "Buna bağlı dönüş yolculuğu da kaldırılır."
   },
   "cookies": {
     "title": "Bu sitedeki çerezler",
@@ -1552,5 +1618,120 @@
         "text": "[İletişim adresi eklenecek.]"
       }
     }
+  },
+  "booking": {
+    "pageTitle": "Talebiniz",
+    "direction": "Yön",
+    "toAirport": "Schiphol'e",
+    "fromAirport": "Schiphol'den",
+    "arrivalQuestion": "Saat kaçta Schiphol'de olmak istiyorsunuz?",
+    "meeting": "Şoförünüz sizi burada bekler: {place}. Bagaj ve pasaport kontrolü için zaman bırakın.",
+    "dayBefore": "Dikkat: sizi bir gün önceden alıyoruz",
+    "pickupAt": "Sizi alma zamanımız: {when}",
+    "arrivalText": "Alış: {pickup}. Varış: {arrival}. {minutes} dk sürüş ve {margin} dk pay hesaplandı.",
+    "atAirport": "Schiphol'de",
+    "noWaiting": "Taksi yolculuklarınız arasında beklemez. Yalnız yolculukların ücretini ödersiniz.",
+    "change": "Değiştir",
+    "detailsTitle": "Kime ulaşabiliriz?",
+    "detailsIntro": "Hesap açmanız gerekmez.",
+    "emailHint": "Yanıtımızı buraya göndeririz",
+    "payTitle": "Nasıl ödemek istersiniz?",
+    "payText": "Ancak biz yolculuğunuzu onayladıktan sonra ödersiniz.",
+    "methodTitle": "Nakit mi, kart mı?",
+    "cash": "Nakit",
+    "cashHint": "Şoföre ödersiniz",
+    "pin": "Kart",
+    "pinHint": "Kartınızla veya telefonunuzla",
+    "toReview": "Kontrole geç",
+    "summary": "Rezervasyonunuz",
+    "yourRides": "Yolculuklarınız",
+    "reviewTitle": "Her şey doğru mu?",
+    "reviewIntro": "Bu sizin talebiniz. Yolculuğunuz ancak onayımızla kesinleşir.",
+    "detailsAndPay": "Bilgileriniz ve ödeme",
+    "freeUntil": "Ücretsiz iptal için son an",
+    "limit": "Sonrasında en fazla ödersiniz",
+    "cancelling": "İptal",
+    "price": "KDV dahil fiyat",
+    "damageOnly": "Ücretsiz süreden sonra yalnız belgeleyebildiğimiz zararı ödersiniz; yazılı üst sınır aşılmaz.",
+    "termsLinks": "<terms>Genel koşulları</terms> ve <cancel>iptal kurallarını</cancel> okuyun.",
+    "acceptError": "Devam etmek için bu kutuyu işaretleyin. Kabulünüz olmadan talebi gönderemeyiz.",
+    "payNothing": "Şimdi hiçbir ödeme yapmazsınız.",
+    "expired": "Fiyatınızın süresi doldu",
+    "expiredText": "Bilgileriniz duruyor. Yeni bir fiyat isteyin.",
+    "renew": "Yeni fiyat al",
+    "failed": "Gönderilemedi",
+    "failedText": "Bilgileriniz duruyor. Yeniden deneyin, asla iki yolculuk oluşmaz.",
+    "used": "Talebiniz zaten bizde",
+    "usedText": "Bu fiyatla bir yolculuk zaten talep edildi. E-postanıza bakın veya yeni bağlantı isteyin.",
+    "sending": "Talebiniz gönderiliyor",
+    "sendingText": "Bu pencereyi kapatmayın. Talebiniz yalnız bir kez gönderilir.",
+    "loading": "Talebiniz açılıyor",
+    "head": {
+      "received": {
+        "title": "Talebinizi aldık",
+        "text": "Yolculuğunuz henüz onaylanmadı. Referansınız {ref}."
+      },
+      "waiting": {
+        "title": "Talebinizi inceliyoruz",
+        "text": "Yolculuğunuz henüz onaylanmadı. Şimdi bir şey yapmanız gerekmez."
+      },
+      "withdrawn": {
+        "title": "Talebiniz geri çekildi",
+        "text": "Yolculuğunuz yok ve hiçbir ödeme yapmazsınız. Bunu e-postayla da gönderdik."
+      },
+      "other": {
+        "title": "Talebiniz {ref}",
+        "text": "Güncel durum yukarıda yazıyor."
+      }
+    },
+    "next": {
+      "title": "Şimdi ne olacak?",
+      "check": "Yolculuğunuzu kontrol ediyoruz",
+      "checkText": "İstediğiniz saatte gidip gidemeyeceğimize bakıyoruz.",
+      "mail": "E-posta alırsınız",
+      "mailText": "Yanıtımızı {email} adresine göndeririz.",
+      "pay": "Ödemeyi ancak sonra yaparsınız",
+      "payOnline": "Onayımızdan sonra ödeme bağlantısı alırsınız.",
+      "payInTaxi": "Yolculuktan sonra şoföre ödersiniz.",
+      "answer": "Yanıtımızı e-postayla göndeririz",
+      "answerText": "İstenmeyen e-posta klasörüne de bakın.",
+      "hurry": "Aceleniz veya değişiklik mi var?",
+      "hurryText": "Bize yazın ve {ref} numarasını belirtin."
+    },
+    "viewMine": "Talebimi görüntüle",
+    "planNew": "Yeni yolculuk planla",
+    "withdrawFree": "Yolculuğunuz onaylanmadığı sürece geri çekmek ücretsizdir.",
+    "withdrawTitle": "Talep geri çekilsin mi?",
+    "withdrawText": "Yolculuğunuz henüz onaylanmadı. Geri çekmek ücretsizdir.",
+    "newLink": "Yeni bağlantı iste",
+    "link": {
+      "title": "Yeni bağlantı isteyin",
+      "intro": "Bağlantıyı talebinizdeki e-posta adresine göndeririz.",
+      "referenceHint": "Örneğin EG-1042",
+      "sent": "E-postanıza bakın",
+      "sentText": "Bilgiler doğruysa yeni bağlantı birkaç dakika içinde e-postanızda olur.",
+      "expired": {
+        "title": "Bu bağlantının süresi doldu",
+        "text": "Yeni bir bağlantı isteyin. Talebinizdeki e-posta adresine göndeririz."
+      },
+      "unknown": {
+        "title": "Bu bağlantı çalışmıyor",
+        "text": "E-postanızdaki bağlantının tamamını kopyalayıp yeniden deneyin."
+      }
+    }
+  },
+  "quote": {
+    "title": "Teklif isteyin",
+    "intro": "Rotanızı biz inceler, fiyatı e-postayla göndeririz. Bu henüz bir yolculuk değildir.",
+    "note": "Adres hakkında bilmemiz gereken bir şey var mı?",
+    "incomplete": "Önce nereden nereye gideceğinizi yazın.",
+    "after": "Sonra ne olacak?",
+    "after1": "Fiyatı e-postayla alırsınız",
+    "after2": "Yolculuğu isteyip istemediğinize siz karar verirsiniz",
+    "after3": "Şimdi hiçbir ödeme yapmazsınız",
+    "sent": "Teklif isteğinizi aldık",
+    "sentText": "Fiyatı {email} adresine göndereceğiz. Henüz bir yolculuk talep edilmedi.",
+    "another": "Başka yolculuk planla",
+    "noMoment": "Saat girilmedi"
   }
 }

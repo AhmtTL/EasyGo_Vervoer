@@ -20,6 +20,8 @@ interface Request {
   path: string;
   body?: unknown;
   revision?: number;
+  /** İşin kendi tekillik anahtarı; sayfa yenilense de aynı kalır. */
+  key?: string;
 }
 
 /**
@@ -32,7 +34,7 @@ export function useSubmit() {
   const [error, setError] = useState<SubmitError>();
   const last = useRef<{ content: string; key: string }>(undefined);
 
-  async function submit<T = { id: string }>({ method, path, body, revision }: Request): Promise<T | undefined> {
+  async function submit<T = { id: string }>({ method, path, body, revision, key }: Request): Promise<T | undefined> {
     const content = JSON.stringify([method, path, body, revision]);
     if (last.current?.content !== content) last.current = { content, key: crypto.randomUUID() };
     setPending(true);
@@ -40,7 +42,7 @@ export function useSubmit() {
     try {
       const response = await fetch(`/api/v1${path}`, {
         method,
-        headers: { "content-type": "application/json", "idempotency-key": last.current.key, ...(revision !== undefined && { "if-match": `"${revision}"` }) },
+        headers: { "content-type": "application/json", "idempotency-key": key ?? last.current.key, ...(revision !== undefined && { "if-match": `"${revision}"` }) },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       const result = (await response.json().catch(() => ({}))) as T & { error?: SubmitError };

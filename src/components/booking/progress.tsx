@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cx } from "@/components/ui/cx";
 
@@ -11,7 +12,7 @@ export function Progress({ step }: { step: 1 | 2 | 3 }) {
         {steps.map((key, index) => (
           <li key={key} aria-current={index + 1 === step ? "step" : undefined} className={cx("flex items-center gap-3", index > 0 && "flex-1 before:h-px before:flex-1 before:bg-hairline")}>
             <span aria-hidden className={cx("numeric flex size-8 items-center justify-center rounded-pill border text-label font-semibold", index + 1 <= step ? "border-transparent bg-primary text-on-primary" : "border-outline text-muted")}>
-              {index + 1}
+              {index + 1 < step ? <Check className="size-4" strokeWidth={3} /> : index + 1}
             </span>
             <span className={index + 1 === step ? "font-semibold" : "text-muted"}>{t(key)}</span>
           </li>

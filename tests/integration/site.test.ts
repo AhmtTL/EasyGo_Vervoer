@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import * as contact from "@/app/api/v1/contact/route";
 import * as suggest from "@/app/api/v1/locations/suggest/route";
-import * as preview from "@/app/api/v1/trips/preview/route";
+import * as preview from "@/app/api/v1/quotes/route";
 import { addDays, today } from "@/domain/local-time";
 import { fixtureLocations } from "@/integrations/locations";
 import { visiblePlaces } from "@/server/locations";
-import { previewTrip, type TripPreview } from "@/server/trips";
+import { createQuote, type QuoteView } from "@/server/trips";
 import { runOnce } from "@/worker/runner";
 import { newClient, openPanel, type Panel } from "./panel.ts";
 
@@ -21,7 +21,7 @@ afterAll(() => panel?.test.drop());
 const address = (ref: string) => `address:${ref}`;
 /** Katsayılar kapalı olduğundan hafta günü sonucu değiştirmez. */
 const ride = (points: string[], change: object = {}) => ({ kind: "OUT", points, date: addDays(today(), 7), time: "14:00", passengers: 2, ...change });
-const ask = (...rides: object[]) => panel.call<TripPreview & { error?: { issues?: object[]; ride?: number } }>(preview.POST, "POST", { as: newClient(), body: { locale: "NL", rides } });
+const ask = (...rides: object[]) => panel.call<QuoteView & { error?: { issues?: object[]; ride?: number } }>(preview.POST, "POST", { as: newClient(), body: { locale: "NL", rides } });
 const search = async (q: string, locale: string) => {
   const response = await (suggest.GET as (request: Request, context: object) => Promise<Response>)(new Request(`http://localhost:47300/api/v1/locations/suggest?${new URLSearchParams({ q, locale })}`), { params: Promise.resolve({}) });
   return ((await response.json()) as { places: { id: string; label: string }[] }).places;
@@ -37,9 +37,9 @@ it("AC-01: popüler yer her dilin adıyla bulunur ve aynı kimliği taşır", as
 
 it("EC-12: Baarn içi sabit fiyat yerleşim koduyla eşleşir; ara durak standart tarifeye döner", async () => {
   const inside = await ask(ride([places["Station Baarn"]!, address("baarn-brink")]));
-  expect(inside.body.rides[0]).toMatchObject({ fixed: true, grossCents: 1000, stops: 0 });
+  expect(inside.body.rides[0]).toMatchObject({ fixed: true, grossCents: 1000 });
   const withStop = await ask(ride([places["Station Baarn"]!, address("baarn-brink"), address("baarn-laanstraat")]));
-  expect(withStop.body.rides[0]).toMatchObject({ fixed: false, metres: 4000, grossCents: 1200, stops: 1 });
+  expect(withStop.body.rides[0]).toMatchObject({ fixed: false, metres: 4000, grossCents: 1200 });
   const utrecht = await ask(ride([places["Station Baarn"]!, places["Utrecht Centraal"]!]));
   expect(utrecht.body).toMatchObject({ totalCents: 6000, rides: [{ fixed: false, metres: 20_000, seconds: 1800 }] });
 });
@@ -55,9 +55,9 @@ it("EC-02: rota yoksa veya hizmet çökmüşse tutar dönmez", async () => {
   const missing = await ask(ride([address("baarn-brink"), address("denburg-parkstraat")]));
   expect([missing.status, missing.body.error?.code, missing.body.totalCents]).toEqual([422, "ROUTE_NOT_FOUND", undefined]);
   const down = async () => Promise.reject(new Error("kapalı"));
-  const trip = [ride([address("baarn-brink"), address("utrecht-croeselaan")])] as Parameters<typeof previewTrip>[2];
-  await expect(previewTrip(panel.db, { locations: fixtureLocations, route: down }, trip, "NL")).rejects.toMatchObject({ status: 503, code: "ROUTE_UNAVAILABLE" });
-  await expect(previewTrip(panel.db, { locations: { ...fixtureLocations, lookup: down }, route: down }, trip, "NL")).rejects.toMatchObject({ status: 503, code: "LOCATIONS_UNAVAILABLE" });
+  const trip = [ride([address("baarn-brink"), address("utrecht-croeselaan")])] as Parameters<typeof createQuote>[2];
+  await expect(createQuote(panel.db, { locations: fixtureLocations, route: down }, trip, "NL")).rejects.toMatchObject({ status: 503, code: "ROUTE_UNAVAILABLE" });
+  await expect(createQuote(panel.db, { locations: { ...fixtureLocations, lookup: down }, route: down }, trip, "NL")).rejects.toMatchObject({ status: 503, code: "LOCATIONS_UNAVAILABLE" });
 });
 
 it("sunucu istemcinin denetimine güvenmez", async () => {

@@ -1,8 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 import type { TripRide } from "@/domain/trip";
+import type { QuoteView } from "@/server/trips";
 
 const point = z.object({
   key: z.string(),
@@ -16,12 +17,22 @@ const ride = z.object({
   date: z.string(),
   time: z.string(),
   occurrence: z.enum(["first", "second"]).optional(),
+  arrival: z.boolean().optional(),
   passengers: z.number().int().min(1),
 });
-const schema = z.object({ rides: z.array(ride).min(1), calculate: z.boolean().optional() });
+const contact = z.object({ name: z.string(), email: z.string(), phone: z.string(), payment: z.enum(["ONLINE", "IN_VEHICLE"]).optional(), method: z.enum(["CASH", "PIN"]).optional() });
+const schema = z.object({
+  rides: z.array(ride).min(1),
+  calculate: z.boolean().optional(),
+  contact: contact.optional(),
+  /** Sunucunun verdiği teklif; until bu cihazın saatine göre son andır. */
+  quote: z.custom<OpenQuote>((value) => typeof value === "object" && value !== null && "quoteId" in value && "until" in value).optional(),
+});
 
+export type OpenQuote = QuoteView & { attribution: boolean; until: number };
 export type DraftPoint = z.infer<typeof point>;
 export type DraftRide = z.infer<typeof ride>;
+export type DraftContact = z.infer<typeof contact>;
 export type TripDraft = z.infer<typeof schema>;
 
 const KEY = "easygo_trip";
@@ -31,6 +42,8 @@ export const newRide = (kind: DraftRide["kind"], points = [newPoint(), newPoint(
 
 /** Dönüş, gidişin uçlarını ters sırayla alır; ara duraklar kopyalanmaz. */
 export const returnOf = (outward: DraftRide): DraftRide => newRide("RETURN", [newPoint(outward.points.at(-1)), newPoint(outward.points[0])], outward.passengers);
+/** Rota, saat ve kişi sayısı kopyalanır; tarih yeniden seçilir. */
+export const repeatOf = (ride: DraftRide): DraftRide => ({ ...ride, key: id(), kind: "EXTRA", points: ride.points.map((item) => newPoint(item)), date: "", occurrence: undefined });
 
 const empty: TripDraft = { rides: [{ key: "first", kind: "OUT", points: [{ key: "from", text: "" }, { key: "to", text: "" }], date: "", time: "", passengers: 1 }] };
 let current: TripDraft | undefined;
@@ -48,8 +61,8 @@ function read(): TripDraft {
   return current;
 }
 
-/** Yalnız bu sekmede saklanır; adrese veya sunucuya yazılmaz. Sekme kapanınca silinir. */
-export function saveDraft(next: TripDraft) {
+/** Yalnız bu sekmede saklanır; adrese yazılmaz. Başvuru gönderilince veya sekme kapanınca silinir. */
+function store(next: TripDraft) {
   current = next;
   try {
     sessionStorage.setItem(KEY, JSON.stringify(next));
@@ -58,6 +71,10 @@ export function saveDraft(next: TripDraft) {
   }
   for (const listener of listeners) listener();
 }
+export const saveDraft = (change: Partial<TripDraft>) => store({ ...read(), ...change });
+/** Yolculuk değişince eski teklif geçersizdir. İletişim bilgisi kalır. */
+export const saveRides = (rides: DraftRide[], calculate?: boolean) => saveDraft({ rides, calculate, quote: undefined });
+export const clearDraft = () => store(empty);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -68,4 +85,14 @@ export const useDraft = (): TripDraft | undefined => useSyncExternalStore<TripDr
 export const emptyDraft = empty;
 export const readDraft = read;
 
-export const toTrip = (rides: DraftRide[]): TripRide[] => rides.map(({ kind, points, date, time, occurrence, passengers }) => ({ kind, points: points.map(({ place }) => place?.id ?? null), date, time, occurrence, passengers }));
+/** Teklifin bitmesine kalan dakika, yukarı yuvarlanır; süre dolunca 0. Dil ve tema değişimi süreyi etkilemez. */
+export function useMinutesLeft(until: number | undefined): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  }, []);
+  return until ? Math.max(0, Math.ceil((until - now) / 60_000)) : 0;
+}
+
+export const toTrip = (rides: DraftRide[]): TripRide[] => rides.map(({ kind, points, date, time, occurrence, arrival, passengers }) => ({ kind, points: points.map(({ place }) => place?.id ?? null), date, time, occurrence, arrival, passengers }));

@@ -3,6 +3,8 @@ import type { Db } from "@/server/db";
 import { deliverEmail } from "@/server/email-delivery";
 import { expireProposals } from "@/server/expire-proposals";
 import { claimNext, fail, finish, PermanentError, type ClaimedEvent } from "@/server/outbox";
+import { removeStaleQuotes } from "@/server/trips";
+import { linkMail, quoteRequestMail, receivedMail, requestedMail, withdrawnMail } from "@/worker/booking-mail";
 import { contactMail } from "@/worker/contact-mail";
 import { invitationMail, loginMail } from "@/worker/auth-mail";
 
@@ -31,6 +33,17 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
       return deliverEmail(context.db, context.mailer, event.id, await invitationMail(context, event));
     case "contact.received":
       return deliverEmail(context.db, context.mailer, event.id, await contactMail(context, event));
+    case "booking.received":
+      return deliverEmail(context.db, context.mailer, event.id, await receivedMail(context, event));
+    case "booking.requested":
+      return deliverEmail(context.db, context.mailer, event.id, await requestedMail(context, event));
+    case "booking.withdrawn":
+    case "booking.withdrawn_office":
+      return deliverEmail(context.db, context.mailer, event.id, await withdrawnMail(context, event, event.type === "booking.withdrawn_office"));
+    case "booking.link":
+      return deliverEmail(context.db, context.mailer, event.id, await linkMail(context, event));
+    case "quote.requested":
+      return deliverEmail(context.db, context.mailer, event.id, await quoteRequestMail(context, event));
     default:
       throw new PermanentError("NO_HANDLER");
   }
@@ -39,6 +52,7 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
 /** Bir tur: süresi dolanları kapat, bekleyen işleri sırayla bitir. İşlenen olay sayısını döndürür. */
 export async function runOnce(context: WorkerContext, maxEvents = 100): Promise<number> {
   await expireProposals(context.db);
+  await removeStaleQuotes(context.db);
   let processed = 0;
   while (processed < maxEvents) {
     const event = await claimNext(context.db, context.workerId);
