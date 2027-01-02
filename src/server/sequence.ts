@@ -13,6 +13,11 @@ export async function nextInvoiceNumber(tx: Prisma.TransactionClient, year: stri
   return `${year}-${String(await nextValue(tx, `invoice:${year}`, 1)).padStart(4, "0")}`;
 }
 
+/** Düzeltme belgesinin kendi yıllık sırası vardır: C2027-0001. */
+export async function nextCreditNumber(tx: Prisma.TransactionClient, year: string): Promise<string> {
+  return `C${year}-${String(await nextValue(tx, `credit:${year}`, 1)).padStart(4, "0")}`;
+}
+
 async function nextValue(tx: Prisma.TransactionClient, key: string, first: number): Promise<number> {
   const [row] = await tx.$queryRaw<{ value: number }[]>`
     INSERT INTO number_sequences (key, next_value) VALUES (${key}, ${first + 1})

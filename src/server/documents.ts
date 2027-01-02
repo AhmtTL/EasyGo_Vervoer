@@ -70,7 +70,8 @@ export const documentView = (document: { id: string; type: DocumentType; number:
   id: document.id,
   type: document.type,
   number: document.number,
-  totalCents: document.totalCents,
+  // Düzeltme belgesi müşteriye dönen tutardır; listelerde eksi görünür.
+  totalCents: document.type === "CREDIT_NOTE" ? -document.totalCents : document.totalCents,
   issuedAt: document.issuedAt.toISOString(),
   rideId: document.rideId,
   ready: document.fileId !== null,

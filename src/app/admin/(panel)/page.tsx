@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/surface";
 import { toLocal } from "@/domain/local-time";
 import { createFormat } from "@/i18n/format";
 import { requireStaff } from "@/server/auth/staff";
+import { listReviewable } from "@/server/cancellations";
 import { getDb } from "@/server/db";
 import { currentDrive } from "@/server/drive";
 import { listPayments } from "@/server/finance";
@@ -18,7 +19,8 @@ export const generateMetadata = titled("admin.overview");
 
 export default async function AdminPage() {
   await requireStaff();
-  const [t, locale, { requests, today: rides, now }, money] = await Promise.all([getTranslations(), getLocale(), overview(getDb(), currentDrive()), listPayments(getDb(), { search: "", state: "open", month: null, page: 1 })]);
+  const [t, locale, { requests, today: rides, now }, money, review] = await Promise.all([getTranslations(), getLocale(), overview(getDb(), currentDrive()), listPayments(getDb(), { search: "", state: "open", month: null, page: 1 }), listReviewable(getDb())]);
+  const toReview = review.waiting.length + review.disputes.length + review.incidents.length;
   const format = createFormat(locale);
   const { date, time } = toLocal(now);
   const waiting = requests.filter((row) => row.state !== "proposed");
@@ -53,6 +55,15 @@ export default async function AdminPage() {
           </li>
         ))}
       </ul>
+      {toReview > 0 && (
+        <div className="mb-5">
+          <Alert tone="warning" title={t("refunds.toReview", { count: toReview })}>
+            <ButtonLink href="/admin/payments/cancellations" variant="secondary" className="mt-2">
+              {t("review.title")}
+            </ButtonLink>
+          </Alert>
+        </div>
+      )}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {requests.length === 0 ? (
           <Alert tone="success" title={t("overview.done")}>

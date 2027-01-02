@@ -17,6 +17,7 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
+      { source: "/mijn/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/admin/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },

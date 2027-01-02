@@ -48,7 +48,7 @@ export function Catalogue() {
   const footer = useFooterGroups();
   return (
     <>
-      <SiteHeader items={site} current="#home" signInHref="#login" requestHref="#aanvraag" />
+      <SiteHeader items={site} current="#home" account={{ href: "#login", label: t("nav.signIn") }} requestHref="#aanvraag" />
       <main id="inhoud" className="page-gutter mx-auto grid max-w-[90rem] grid-cols-1 gap-14 py-8 *:min-w-0">
         <div className="grid justify-items-start gap-4">
           <h1 className="text-display-mobile md:text-display">{t("common.components")}</h1>

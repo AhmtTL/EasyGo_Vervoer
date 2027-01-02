@@ -3,21 +3,23 @@
 import { CalendarDays, CarFront, Euro, Mail, Phone, Search, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useSubmit } from "@/components/admin/use-submit";
 import type { PlaceOption } from "@/components/patterns/address-autocomplete";
 import { PaymentStatus, RideStatus, type RideStatusKey } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert } from "@/components/ui/feedback";
-import { Card, DetailRow, SkeletonCard } from "@/components/ui/surface";
+import { Card, DetailRow } from "@/components/ui/surface";
 import { paymentLabel, type RejectionReason } from "@/domain/contact";
 import { useFormat } from "@/i18n/use-format";
 import type { BookingView as Booking } from "@/server/bookings";
 import { ArrivalNotice } from "./airport";
+import { BookingGate } from "./booking-gate";
+import { CancellationCards, cancelledHeading } from "./cancel";
 import { nameIn } from "./details-form";
 import { DocumentButton, useDocumentName } from "./document-button";
-import { clearDraft, newPoint, newRide, saveRides } from "./draft";
+import { newPoint, newRide, saveRides } from "./draft";
 import { ProposalChoice } from "./proposal-choice";
 import { RoutePoints, useRideTitle } from "./ride-details";
 
@@ -33,59 +35,8 @@ const statuses: Record<Booking["status"], RideStatusKey> = {
   WITHDRAWN: "withdrawn",
 };
 
-type State = { status: "loading" } | { status: "ready"; booking: Booking } | { status: "failed"; code: string };
-
-/** Misafirin kişisel bağlantısı. Anahtar adresin # bölümündedir; sayfayı açmak hiçbir şeyi değiştirmez. */
 export function BookingView({ popular, received }: { popular: PlaceOption[]; received?: boolean }) {
-  const t = useTranslations();
-  const [state, setState] = useState<State>({ status: "loading" });
-  const [token, setToken] = useState("");
-  const load = useCallback(async () => {
-    const key = window.location.hash.slice(1);
-    setToken(key);
-    setState({ status: "loading" });
-    if (key.length < 20) return setState({ status: "failed", code: "LINK_UNKNOWN" });
-    try {
-      const response = await fetch("/api/v1/bookings/view", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: key }) });
-      const body = (await response.json()) as Booking & { error?: { code: string } };
-      setState(response.ok ? { status: "ready", booking: body } : { status: "failed", code: body.error?.code ?? "UNEXPECTED" });
-    } catch {
-      setState({ status: "failed", code: "OFFLINE" });
-    }
-  }, []);
-  useEffect(() => {
-    // Talep ulaştı; yolculuk ve iletişim bilgisi sekmede tutulmaz.
-    if (received) clearDraft();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- anahtar yalnız tarayıcıda okunabilir
-    void load();
-    window.addEventListener("hashchange", load);
-    return () => window.removeEventListener("hashchange", load);
-  }, [load, received]);
-
-  if (state.status === "loading") {
-    return (
-      <div role="status">
-        <h1 className="mb-5 text-display-mobile md:text-heading">{t("booking.loading")}</h1>
-        <SkeletonCard />
-      </div>
-    );
-  }
-  if (state.status === "failed") {
-    const known = state.code === "LINK_EXPIRED" ? "expired" : state.code === "LINK_UNKNOWN" || state.code === "INVALID_INPUT" ? "unknown" : undefined;
-    return (
-      <div className="max-w-xl">
-        <h1 className="text-display-mobile md:text-heading">{known ? t(`booking.link.${known}.title`) : t("states.error.title")}</h1>
-        <p className="mt-3 mb-5 text-muted">{known ? t(`booking.link.${known}.text`) : t(state.code === "OFFLINE" ? "errors.OFFLINE" : state.code === "RATE_LIMITED" ? "errors.RATE_LIMITED" : "errors.UNEXPECTED")}</p>
-        <div className="grid gap-3 md:flex">
-          {known ? <ButtonLink href="/aanvraag/link">{t("booking.newLink")}</ButtonLink> : <Button onClick={() => void load()}>{t("common.retry")}</Button>}
-          <ButtonLink href="/contact" variant="secondary">
-            {t("common.contact")}
-          </ButtonLink>
-        </div>
-      </div>
-    );
-  }
-  return <Loaded booking={state.booking} token={token} received={received} popular={popular} onChange={(booking) => setState({ status: "ready", booking })} />;
+  return <BookingGate received={received}>{(booking, token, onChange) => <Loaded booking={booking} token={token} received={received} popular={popular} onChange={onChange} />}</BookingGate>;
 }
 
 function Loaded({ booking, token, received, popular, onChange }: { booking: Booking; token: string; received?: boolean; popular: PlaceOption[]; onChange: (booking: Booking) => void }) {
@@ -95,6 +46,8 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
   const nameOf = nameIn(popular);
   const documentName = useDocumentName();
   const { payment, documents } = booking;
+  // Düzeltme belgesi kendi iptal kartındadır.
+  const ownDocuments = documents.filter((item) => item.type !== "CREDIT_NOTE");
   const payable = payment.state === "onlineDue" || payment.state === "failed" || payment.state === "checking";
   const { submit, pending, message } = useSubmit();
   const [asking, setAsking] = useState(false);
@@ -130,6 +83,10 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
         [Mail, t("booking.next.answer"), t("booking.next.answerText")],
         [Phone, t("booking.next.hurry"), t("booking.next.hurryText", { ref: booking.ref })],
       ];
+  const cancelled = booking.rides.filter((ride) => ride.cancellation);
+  const cancelling = cancelled.length > 0;
+  const cancellable = booking.rides.some((ride) => ride.cancellable);
+  const special = cancelling ? cancelledHeading(t, format, booking, title) : undefined;
   const heading = waiting ? (received ? "received" : "waiting") : booking.status === "WITHDRAWN" ? "withdrawn" : confirmed ? "confirmed" : booking.status === "REJECTED" ? "rejected" : booking.status === "DECLINED" ? "declined" : booking.status === "EXPIRED" || proposed ? "expired" : "other";
   if (proposed && booking.proposal?.open) return <ProposalChoice booking={booking} proposal={booking.proposal} token={token} nameOf={nameOf} title={title} onChange={onChange} />;
   return (
@@ -137,15 +94,16 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
       <div role={withdrawn ? "status" : undefined}>
         <div className="flex flex-wrap gap-2">
           <RideStatus status={proposed ? "expired" : statuses[booking.status]} />
-          {(confirmed || booking.status === "COMPLETED") && <PaymentStatus status={payment.state} />}
+          {(confirmed || booking.status === "COMPLETED") && payment.state !== "notDue" && <PaymentStatus status={payment.state} />}
           {waiting && <PaymentStatus status="notDue" />}
         </div>
-        <h1 className="mt-2 text-display-mobile md:text-heading">{t(`booking.head.${heading}.title`, { ref: booking.ref, when: format.dateTime(first.pickupAt) })}</h1>
-        <p className="mt-1 mb-6 text-muted">{booking.status === "REJECTED" && booking.reason ? `${t(`booking.reasons.${booking.reason as RejectionReason}`)} ${t("booking.head.rejected.text")}` : t(`booking.head.${heading}.text`, { ref: booking.ref })}</p>
+        <h1 className="mt-2 text-display-mobile md:text-heading">{special?.title ?? t(`booking.head.${heading}.title`, { ref: booking.ref, when: format.dateTime(first.pickupAt) })}</h1>
+        <p className="mt-1 mb-6 text-muted">{special ? special.text : booking.status === "REJECTED" && booking.reason ? `${t(`booking.reasons.${booking.reason as RejectionReason}`)} ${t("booking.head.rejected.text")}` : t(`booking.head.${heading}.text`, { ref: booking.ref })}</p>
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="grid gap-4">
-          {(waiting || confirmed || failed) && (
+          {cancelling && <CancellationCards booking={booking} token={token} title={title} />}
+          {(waiting || (confirmed && !cancelling) || failed) && (
             <Card className="md:p-7">
               <h2 className="text-section">{t(failed ? "booking.failedNext.title" : "booking.next.title")}</h2>
               <ul className="mt-4 grid gap-4">
@@ -161,7 +119,7 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
               </ul>
             </Card>
           )}
-          {(payable || documents.length > 0) && (
+          {(payable || ownDocuments.length > 0) && (
             <Card className="grid justify-items-start gap-3 md:p-7">
               <h2 className="text-section">{t("booking.payment")}</h2>
               {payable && (
@@ -169,7 +127,7 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
                   {t("ride.payNow")}
                 </ButtonLink>
               )}
-              {documents.map((item) => (
+              {ownDocuments.map((item) => (
                 <DocumentButton key={item.id} document={item} token={token} name={documentName(item)} />
               ))}
             </Card>
@@ -191,6 +149,11 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
                 {t("booking.planNew")}
               </ButtonLink>
             )}
+            {cancellable && (
+              <ButtonLink href={`/aanvraag/annuleren#${token}`} variant="secondary">
+                {t("cancel.title")}
+              </ButtonLink>
+            )}
             {!received && (
               <ButtonLink href={waiting || failed || confirmed ? "/contact" : "/"} variant={waiting ? "quiet" : "secondary"}>
                 {waiting || failed || confirmed ? t("common.contact") : t("states.notFound.action")}
@@ -198,13 +161,19 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
             )}
           </div>
           {waiting && <p className="text-label text-muted">{t("booking.withdrawFree")}</p>}
-          {confirmed && booking.rides.map((ride, index) => <p key={index} className="text-label text-muted">{booking.rides.length > 1 && `${title(index)}: `}{ride.limitCents ? t("booking.cancelTerms", { when: format.dateTime(ride.freeUntil), limit: format.money(ride.limitCents) }) : t("price.cancellationFree")}</p>)}
+          {confirmed && booking.rides.map((ride, index) => ride.status === "CONFIRMED" && <p key={index} className="text-label text-muted">{booking.rides.length > 1 && `${title(index)}: `}{ride.limitCents ? t("booking.cancelTerms", { when: format.dateTime(ride.freeUntil), limit: format.money(ride.limitCents) }) : t("price.cancellationFree")}</p>)}
+          {cancellable && <p className="text-label text-muted">{t("cancel.otherTime")}</p>}
         </div>
         <Card className="grid gap-4">
           <h2 className="text-section">{booking.rides.length > 1 ? t("booking.yourRides") : t("trip.out")}</h2>
           {booking.rides.map((ride, index) => (
             <div key={index} className="grid gap-3 border-b border-hairline pb-4">
-              {booking.rides.length > 1 && <h3 className="font-semibold">{title(index)}</h3>}
+              {booking.rides.length > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-semibold">{title(index)}</h3>
+                  {cancelling && <RideStatus status={ride.status === "CANCELLED" ? "cancelled" : ride.status === "COMPLETED" ? "completed" : ride.status === "IN_PROGRESS" ? "inProgress" : "confirmed"} />}
+                </div>
+              )}
               <RoutePoints ride={ride} nameOf={nameOf} />
               {ride.targetArrivalAt && <ArrivalNotice ride={ride} />}
               <dl>

@@ -26,7 +26,7 @@ export function ReferenceSpecimens() {
   return (
     <>
       <div data-specimen="header">
-        <SiteHeader items={items} current="#home" signInHref="#login" requestHref="#aanvraag" />
+        <SiteHeader items={items} current="#home" account={{ href: "#login", label: t("nav.signIn") }} requestHref="#aanvraag" />
       </div>
       <main id="inhoud" className="grid justify-items-start gap-10 p-4">
         <h1 className="sr-only">{t("common.components")}</h1>

@@ -5,6 +5,7 @@ import { addDays, addMonths, resolveLocalTime, startOfMonth, toLocal, today } fr
 import { assessRides, type Assessment, type Assignment, type Conflict, type DriveBetween, type Plan, type RideAssessment } from "@/domain/planning";
 import { ApiError } from "@/server/api-error";
 import type { StaffActor } from "@/server/audit";
+import { cancellationsOf } from "@/server/cancellations";
 import { consumeQuote } from "@/server/bookings";
 import type { Db } from "@/server/db";
 import { approveBooking } from "@/server/decisions";
@@ -124,11 +125,13 @@ export async function getRequest(db: Db, drive: DriveBetween, id: string) {
   const plan = await loadPlan(db, drive, ...spanOf(jobs), { bookingId: id });
   const assigned = booking.rides.map(({ assignments: [item] }) => item && { vehicleId: item.vehicle.resourceId, driverId: item.driver.resourceId });
   const decided = !["PENDING", "ALTERNATIVE_PROPOSED", "CONFIRMED"].includes(booking.status);
-  const [planning, rates, history] = await Promise.all([
+  const [planning, rates, history, cancellations, incidents] = await Promise.all([
     // Rota hizmeti yoksa karar ekranı yine açılır, ama planlama bilinmeden onay verilemez.
     decided ? null : assessRides(plan, jobs, assigned).catch(() => null),
     currentCosts(db),
     db.auditLog.findMany({ where: { targetType: "booking", targetId: id }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, action: true, actorLabel: true, createdAt: true } }),
+    cancellationsOf(db, id),
+    db.rideIncident.findMany({ where: { ride: { bookingId: id } }, select: { id: true, kind: true, resolvedAt: true } }),
   ]);
   const active = booking.proposals.find((item) => item.status === "ACTIVE");
   return {
@@ -162,6 +165,8 @@ export async function getRequest(db: Db, drive: DriveBetween, id: string) {
     totalCents: booking.rides.reduce((sum, ride) => sum + ride.acceptedQuoteRide.grossCents, 0),
     proposal: active ? { id: active.id, expiresAt: active.expiresAt.toISOString(), secondsLeft: Math.max(0, Math.round((active.expiresAt.getTime() - Date.now()) / 1000)), message: active.message, totalCents: active.quote.totalCents, rides: active.quote.rides.map(rideView) } : null,
     resources: resourceOptions(plan),
+    cancellations: [...cancellations.values()],
+    incidents: incidents.map(({ id: key, kind, resolvedAt }) => ({ id: key, kind, open: !resolvedAt })),
     history: history.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })),
   };
 }

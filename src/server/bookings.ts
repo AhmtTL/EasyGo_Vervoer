@@ -8,6 +8,7 @@ import type { Db } from "@/server/db";
 import { currentDrive } from "@/server/drive";
 import { currentOperation } from "@/server/operations";
 import { jobOf } from "@/server/planning";
+import { cancellationsOf, isFree } from "@/server/cancellations";
 import { documentView } from "@/server/documents";
 import { moneyOf, withMoney } from "@/server/payments";
 import { closeProposal, notifyStaff } from "@/server/expire-proposals";
@@ -45,8 +46,15 @@ async function customerFor(tx: Tx, { name, email, phone, locale }: BookingInput)
   return same?.id ?? (await tx.customer.create({ data: { name, email: email.toLowerCase(), phone, locale } })).id;
 }
 
+/** Girişli müşterinin başvurusu hesabına yazılır. Boş telefon bu başvurudan tamamlanır. */
+async function memberCustomer(tx: Tx, userId: string, phone: string): Promise<string> {
+  const customer = await tx.customer.findUniqueOrThrow({ where: { userId }, select: { id: true, phone: true } });
+  if (!customer.phone) await tx.customer.update({ where: { id: customer.id }, data: { phone, revision: { increment: 1 } } });
+  return customer.id;
+}
+
 /** BR-07: tek PENDING kayıt, tek alındı iletisi ve yöneticiye tek görev. Araç ayrılmaz, ödeme başlamaz. */
-export async function createBooking(tx: Tx, secret: string, input: BookingInput): Promise<string> {
+export async function createBooking(tx: Tx, secret: string, input: BookingInput, userId?: string): Promise<string> {
   const { quoteId, termsVersion, name, email, phone, locale, paymentChoice, inVehicleMethod } = input;
   if (termsVersion !== TERMS_VERSION) throw new ApiError(409, "TERMS_CHANGED");
   await consumeQuote(tx, quoteId);
@@ -60,7 +68,7 @@ export async function createBooking(tx: Tx, secret: string, input: BookingInput)
   const booking = await tx.booking.create({
     data: {
       ref: await nextRef(tx, "booking"),
-      customerId: await customerFor(tx, input),
+      customerId: userId ? await memberCustomer(tx, userId, phone) : await customerFor(tx, input),
       initialQuoteId: quoteId,
       contactName: name,
       contactEmail: email.toLowerCase(),
@@ -103,10 +111,14 @@ export async function readViewToken(db: Pick<Tx, "actionToken">, token: string):
 export const bookingDetail = { rides: { orderBy: { seq: "asc" }, include: { acceptedQuoteRide: { include: quoteRides.rides.include } } } } satisfies Prisma.BookingInclude;
 
 /** Misafirin kendi başvurusu. Telefon, iç not ve karar veren kişi yanıtta yoktur. */
-export async function viewBooking(db: Db, token: string) {
-  const booking = await db.booking.findUniqueOrThrow({ where: { id: await readViewToken(db, token) }, include: { ...withMoney, documents: { orderBy: { issuedAt: "asc" } }, proposals: { orderBy: { createdAt: "desc" }, take: 1, include: { quote: { include: quoteRides } } } } });
+export const viewBooking = async (db: Db, token: string) => viewBookingById(db, await readViewToken(db, token));
+
+/** Çağıran sahipliği önceden denetler. */
+export async function viewBookingById(db: Db, id: string) {
+  const booking = await db.booking.findUniqueOrThrow({ where: { id }, include: { ...withMoney, documents: { orderBy: { issuedAt: "asc" } }, proposals: { orderBy: { createdAt: "desc" }, take: 1, include: { quote: { include: quoteRides } } } } });
   const [proposal] = booking.proposals;
   const offered = proposal && { ACTIVE: booking.status === "ALTERNATIVE_PROPOSED", DECLINED: true, EXPIRED: booking.status === "EXPIRED" }[proposal.status as "ACTIVE"];
+  const [cancellations, balances, now] = [await cancellationsOf(db, booking.id), moneyOf(booking).balances, new Date()];
   const withdrawn = booking.status === "CANCELLED" && booking.rides.every((ride) => ride.status === "NOT_ACCEPTED");
   return {
     ref: booking.ref,
@@ -117,13 +129,22 @@ export async function viewBooking(db: Db, token: string) {
     reason: booking.customerReason,
     payment: { state: moneyOf(booking).state, openCents: moneyOf(booking).openCents },
     documents: booking.documents.map(documentView),
-    rides: booking.rides.map((ride) => rideView(ride.acceptedQuoteRide)),
+    rides: booking.rides.map((ride, index) => ({
+      ...rideView(ride.acceptedQuoteRide),
+      id: ride.id,
+      status: ride.status,
+      paidCents: balances[index]!.paidCents,
+      /** Çevrim içi iptal yalnız alış saatine kadar açıktır. */
+      cancellable: ride.status === "CONFIRMED" && ride.pickupAt > now,
+      free: isFree(ride.acceptedQuoteRide, now),
+      cancellation: cancellations.get(ride.id) ?? null,
+    })),
     totalCents: booking.rides.reduce((sum, ride) => sum + ride.acceptedQuoteRide.grossCents, 0),
     /** Karar bekleyen, reddedilen veya süresi biten son öneri. */
     proposal: offered ? { id: proposal.id, open: proposal.status === "ACTIVE" && proposal.expiresAt > new Date(), expiresAt: proposal.expiresAt.toISOString(), message: proposal.message, rides: proposal.quote.rides.map(rideView), totalCents: proposal.quote.totalCents } : null,
   };
 }
-export type BookingView = Awaited<ReturnType<typeof viewBooking>>;
+export type BookingView = Awaited<ReturnType<typeof viewBookingById>>;
 
 /** Karardan önce ücretsiz geri çekme. İkinci deneme aynı sonucu verir ve yeni ileti üretmez. */
 export async function withdrawBooking(db: Db, token: string): Promise<void> {

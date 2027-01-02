@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import { HomeTripForm } from "@/components/booking/trip-form";
 import { Questions } from "@/components/site/faq";
 import { siteFacts } from "@/components/site/facts";
+import { SceneArt } from "@/components/site/scenes";
 import { AirportExample, AreaChips, CallToAction, CheckList, HowItWorks, InfoCards, NoSurprises, PriceSection, questions, Section } from "@/components/site/sections";
 import { ButtonLink } from "@/components/ui/button";
 import type { Locale } from "@/generated/prisma/client";
@@ -18,13 +19,18 @@ export default async function HomePage() {
   const link = "inline-flex min-h-11 items-center font-semibold text-primary hover:underline";
   return (
     <>
-      <div className="page-gutter mx-auto grid max-w-[90rem] items-start gap-8 py-8 md:py-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] xl:gap-16">
+      <div className="page-gutter mx-auto grid max-w-[90rem] items-start gap-8 py-8 md:py-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] xl:grid-rows-[auto_1fr] xl:gap-x-16">
         <div>
           <h1 className="text-display-mobile md:text-display">{t("home.title")}</h1>
           <p className="mt-4 max-w-xl text-section font-normal! text-muted">{t("home.intro")}</p>
-          <CheckList className="mt-6" items={[t("home.check1"), t("home.check2"), policy.enabled ? t("home.check3", { free }) : t("cancelAlways")]} />
         </div>
-        <HomeTripForm limits={limits} popular={popular} airportId={airport} />
+        <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
+          <HomeTripForm limits={limits} popular={popular} airportId={airport} />
+        </div>
+        <div className="flex flex-col gap-6 xl:col-start-1 xl:row-start-2 xl:flex-col-reverse xl:gap-10">
+          <SceneArt scene="polder" className="aspect-2/1 rounded-panel" />
+          <CheckList items={[t("home.check1"), t("home.check2"), policy.enabled ? t("home.check3", { free }) : t("cancelAlways")]} />
+        </div>
       </div>
       <PriceSection linked />
       <HowItWorks />
@@ -36,6 +42,7 @@ export default async function HomePage() {
               {t("airport.plan")}
             </ButtonLink>
           </div>
+          <SceneArt scene="airport" className="aspect-video rounded-panel xl:row-span-2" />
           <AirportExample />
         </div>
       </Section>

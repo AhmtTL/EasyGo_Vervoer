@@ -72,7 +72,8 @@
     "website": "Web sitesi",
     "toHome": "EasyGo Vervoer, ana sayfaya git",
     "workArea": "Hizmet bölgesi",
-    "airport": "Schiphol"
+    "airport": "Schiphol",
+    "panel": "Yönetim"
   },
   "admin": {
     "navigation": "Yönetim",
@@ -247,7 +248,8 @@
       "cancelled": "İptal edildi",
       "conflict": "Çakışma",
       "blocked": "Kapalı",
-      "buffer": "Ara süre"
+      "buffer": "Ara süre",
+      "proposed": "Başka saat önerildi"
     },
     "exception": "Bu güne özel istisna",
     "overlaps": "{ref} ile çakışıyor",
@@ -487,7 +489,14 @@
       "countedCents": "Sayılan tutarı girin",
       "explanation": "Farkı kısaca açıklayın",
       "resolution": "Kararınızı kısaca yazın",
-      "received": "Parayı aldığınızı onaylayın"
+      "received": "Parayı aldığınızı onaylayın",
+      "dispute": "Neden katılmadığınızı açıklayın",
+      "feeCents": "Bu tutar geçerli değil",
+      "netLossCents": "Bir tutar veya 0 yazın",
+      "explanationCustomer": "Kararınızı müşteriye açıklayın",
+      "evidenceNote": "Havale referansını yazın",
+      "receivedAt": "Onay ile şu an arasında bir zaman seçin",
+      "note": "Ne yaptığınızı kısaca yazın"
     },
     "TWO_FACTOR_INACTIVE": "İki adımlı giriş zaten kapalı.",
     "VERSION_PUBLISHED": "Bu sürüm yayımlanmış, artık değiştirilemez.",
@@ -534,7 +543,16 @@
     "DAY_CLOSED": "Bu gün zaten kapatıldı.",
     "RIDE_STATE": "Yolculuğun durumu az önce değişti. Sayfa güncellendi.",
     "RIDE_TOO_EARLY": "Yolculuğu alış saatinden en çok 2 saat önce başlatabilirsiniz.",
-    "DOCUMENT_NOT_READY": "PDF hazırlanıyor. Bir dakika sonra yeniden deneyin."
+    "DOCUMENT_NOT_READY": "PDF hazırlanıyor. Bir dakika sonra yeniden deneyin.",
+    "TERMS_MOVED": "Ücretsiz süre az önce doldu. Yeni koşulu okuyup tekrar onaylayın.",
+    "CAP_EXCEEDED": "Bu tutar izin verilenden yüksek.",
+    "DISPUTE_EXISTS": "Daha önce itiraz ettiniz.",
+    "NO_DISPUTE": "Bu karara itiraz edilemez.",
+    "FILE_INVALID": "En fazla 5 MB boyutunda PDF, JPG veya PNG seçin.",
+    "PICKUP_AHEAD": "Alış saati henüz geçmedi.",
+    "REFUND_OPEN": "Bu iade sürüyor. Önce durumunu kontrol edin.",
+    "REFUND_DONE": "Bu tutar için zaten yeni bir iade var.",
+    "PUSH_OFF": "Anlık bildirimler şu an kullanılamıyor."
   },
   "users": {
     "title": "Kullanıcılar ve yetkiler",
@@ -802,7 +820,13 @@
       "ride": {
         "reassigned": "Araç veya şoför değişti",
         "started": "Yolculuk başlatıldı",
-        "completed": "Yolculuk tamamlandı"
+        "completed": "Yolculuk tamamlandı",
+        "cancelled": "Müşteri yolculuğu iptal etti",
+        "cancelled_by_us": "Yolculuğu biz iptal ettik",
+        "moved": "Yeni saat kararlaştırıldı",
+        "no_show": "Müşteri gelmedi",
+        "terminated": "Yolculuk erken bitti",
+        "incident_resolved": "Olay sonuçlandı"
       },
       "hours": {
         "saved": "Çalışma saatleri değişti"
@@ -814,13 +838,36 @@
       "payment": {
         "recorded": "Taksideki ödeme kaydedildi",
         "link_sent": "Ödeme bağlantısı gönderildi",
-        "review_resolved": "Ödeme incelendi"
+        "review_resolved": "Ödeme incelendi",
+        "difference_closed": "Ödeme hizmetiyle fark kapatıldı"
       },
       "day": {
         "closed": "Gün kapatıldı"
       },
       "document": {
         "resent": "Belge yeniden gönderildi"
+      },
+      "cancellation": {
+        "evidence_added": "Zarar kanıtı eklendi",
+        "charged": "İptal kesintisi yapıldı",
+        "waived": "İptal kesintisi yapılmadı"
+      },
+      "dispute": {
+        "resolved": "İtiraz yanıtlandı"
+      },
+      "refund": {
+        "retried": "İade yeniden istendi",
+        "by_hand": "İade elle kaydedildi"
+      },
+      "account": {
+        "created": "Müşteri hesap oluşturdu",
+        "updated": "Müşteri bilgilerini değiştirdi",
+        "email_changed": "Müşteri e-posta adresini değiştirdi",
+        "bookings_linked": "Müşteri önceki taleplerini bağladı",
+        "deleted": "Müşteri hesabını sildi"
+      },
+      "privacy": {
+        "completed": "Gizlilik isteği sonuçlandı"
       }
     },
     "fields": {
@@ -835,7 +882,8 @@
       "date": "tarih",
       "expectedCents": "beklenen",
       "countedCents": "sayılan",
-      "number": "numara"
+      "number": "numara",
+      "pickupAt": "alış zamanı"
     },
     "seats": "{count} koltuk",
     "perPeriod": "{value} dk"
@@ -954,6 +1002,82 @@
       "subject": "{ref} yolculuğunun ödemesi bekliyor",
       "heading": "Ödemeniz henüz tamamlanmadı",
       "text": "{amount} ödeme bekliyor. Yolculuğunuz onaylı kalır. Tutar hesabınızdan çekildiyse önce bize ulaşın."
+    },
+    "cancelled": {
+      "subject": "{ref} numaralı yolculuğunuz iptal edildi",
+      "subjectReview": "{ref} numaralı yolculuğun iptali",
+      "heading": "Yolculuğunuz iptal edildi",
+      "text": "İptalinizi işledik.",
+      "byUs": "Maalesef bu yolculuğu yapamıyoruz. Özür dileriz.",
+      "review": "Masraf olup olmadığını inceliyoruz. Üst sınır {limit}. Kararımızı e-postayla göndereceğiz.",
+      "refund": "{amount} geri alacaksınız. Para henüz iade edilmedi. İade edilince size yazacağız.",
+      "free": "Ücret ödemezsiniz.",
+      "remaining": "Diğer yolculuğunuz devam ediyor",
+      "button": "Rezervasyonunuzu görüntüleyin",
+      "officeSubject": "İptal {ref}",
+      "officeHeading": "Bir müşteri iptal etti",
+      "officeReview": "Ücretsiz süreden sonra yapıldı. Masraf olup olmadığını inceleyin.",
+      "officeFree": "Zamanında ve ücretsiz. Taksi yeniden boş."
+    },
+    "decided": {
+      "subject": "{ref} numaralı yolculuk hakkındaki kararımız",
+      "heading": "İptaliniz hakkındaki kararımız",
+      "fee": "İptal ücreti {fee}.",
+      "free": "Sizden ücret almıyoruz.",
+      "refund": "{amount} iade istedik. Para iade edilince size yazacağız.",
+      "unpaid": "Bu konuda size ayrıca ulaşacağız.",
+      "button": "Kararı görüntüleyin"
+    },
+    "refunded": {
+      "subject": "{ref} numaralı yolculuk için iade",
+      "heading": "{amount} iade ettik",
+      "text": "{amount} iade ettik. Faturanızın düzeltme belgesi PDF olarak ektedir."
+    },
+    "dispute": {
+      "subject": "İtirazınızı aldık · yolculuk {ref}",
+      "heading": "İtirazınızı aldık",
+      "text": "Yolculuğunuzu yeniden inceleyip yanıtımızı bu adrese göndereceğiz.",
+      "officeSubject": "{ref} numaralı yolculukta itiraz",
+      "officeHeading": "Bir müşteri itiraz etti",
+      "officeText": "Müşterinin açıklamasını okuyun ve panelden yanıtlayın."
+    },
+    "disputeDone": {
+      "subject": "İtirazınıza yanıtımız · yolculuk {ref}",
+      "heading": "İtirazınıza yanıtımız",
+      "upheld": "Size hak verdik. Ücret artık {fee}. Farkı geri alacaksınız.",
+      "rejected": "Kararımız değişmedi."
+    },
+    "moved": {
+      "subject": "{ref} numaralı yolculuk için yeni saat",
+      "heading": "Yolculuğunuzun yeni saati var",
+      "text": "Anlaştığımız gibi sizi alacağımız zaman: {when}. Fiyat değişmedi."
+    },
+    "register": {
+      "subject": "EasyGo Vervoer hesabınızı onaylayın",
+      "heading": "Hesabınızı onaylayın",
+      "text": "Hesabınızı açmak için düğmeyi kullanın. Bağlantı bir kez çalışır ve 1 saat geçerlidir.",
+      "button": "Hesabı aç",
+      "note": "Bunu siz istemediyseniz bir şey yapmanız gerekmez. Hesap açılmadı."
+    },
+    "newEmail": {
+      "subject": "Yeni e-posta adresinizi onaylayın",
+      "heading": "Yeni e-posta adresinizi onaylayın",
+      "text": "Bu adresi hesabınıza bağlamak için düğmeyi kullanın. Bağlantı bir kez çalışır ve 1 saat geçerlidir.",
+      "button": "Adresi onayla",
+      "note": "Bunu siz istemediyseniz bir şey yapmanız gerekmez."
+    },
+    "emailChanged": {
+      "subject": "EasyGo Vervoer e-posta adresiniz değişti",
+      "heading": "E-posta adresiniz değişti",
+      "text": "Artık farklı bir adresle giriş yapıyorsunuz. Bunu siz yapmadıysanız hemen bize ulaşın.",
+      "button": "Bize ulaşın",
+      "note": "Bu e-postayı, bu adres hesabınıza ait olduğu için alıyorsunuz."
+    },
+    "privacy": {
+      "subject": "Yeni gizlilik isteği, son tarih {date}",
+      "heading": "Yeni gizlilik isteği",
+      "text": "Bir müşteri istekte bulundu: {kind}. {date} tarihinden önce sonuçlandırın.",
+      "button": "İsteği gör"
     }
   },
   "versions": {
@@ -1319,7 +1443,8 @@
     "removeConfirm": "Yolculuğu kaldır",
     "removeText": "Diğer yolculuklarınız olduğu gibi kalır.",
     "removeWithReturn": "Buna bağlı dönüş yolculuğu da kaldırılır.",
-    "noFree": "Bu günde boş saat yok. Başka bir tarih seçin."
+    "noFree": "Bu günde boş saat yok. Başka bir tarih seçin.",
+    "extraShort": "Ek yolculuk"
   },
   "cookies": {
     "title": "Bu sitedeki çerezler",
@@ -2270,6 +2395,13 @@
       "driver": "Şoför",
       "vehicle": "Araç",
       "note": "Bu belge ödeme kanıtı değildir. Faturanız ödemeden sonra gönderilir."
+    },
+    "credit": {
+      "title": "Düzeltme {number}",
+      "original": "İlgili fatura",
+      "paidBack": "İade tarihi",
+      "total": "Toplam iade, KDV dahil",
+      "note": "Bu düzeltme özgün faturaya aittir. Fatura değişmez."
     }
   },
   "finance": {
@@ -2282,7 +2414,8 @@
     "tabs": {
       "label": "Ödemeler",
       "payments": "Ödemeler",
-      "day": "Gün sonu"
+      "day": "Gün sonu",
+      "refunds": "İadeler"
     },
     "record": "Taksideki ödemeyi kaydet",
     "recordShort": "Kaydet",
@@ -2340,7 +2473,7 @@
     "received": "Alınan",
     "receivedOn": "Alınma zamanı",
     "resolution": "Kararınız nedir?",
-    "resolutionHint": "Bu işlem para iade etmez. İadeyi önce ödeme hizmetinizden yapın.",
+    "resolutionHint": "Bu işlem para iade etmez. Önce ödeme hizmetinizden iade edin.",
     "resolve": "İncelemeyi bitir",
     "resolved": "İnceleme bitti",
     "resolvedBy": "{name} bitirdi: {text}",
@@ -2398,7 +2531,8 @@
       },
       "filter": {
         "INVOICE": "Faturalar",
-        "RIDE_RECEIPT": "Yolculuk belgeleri"
+        "RIDE_RECEIPT": "Yolculuk belgeleri",
+        "CREDIT_NOTE": "Düzeltmeler"
       },
       "paidWith": "Ödeme yolu",
       "gross": "KDV dahil toplam",
@@ -2490,5 +2624,608 @@
         "PENDING": "Hâlâ beklemede"
       }
     }
+  },
+  "cancel": {
+    "title": "Yolculuğu iptal et",
+    "action": "İptal et: {name}",
+    "keep": "Yolculuğu koru",
+    "which": "Hangi yolculuğu iptal etmek istiyorsunuz?",
+    "otherStays": "Diğer yolculuğunuz değişmez.",
+    "both": "Bütün yolculuklar",
+    "together": "Toplam, {amount}",
+    "otherTime": "Başka bir saat mi gerekli? Bize ulaşın. Yeni saat ancak iki taraf da onaylayınca geçerli olur.",
+    "receivedAt": "İptal zamanı",
+    "paid": "Ödenen",
+    "back": "Geri alacağınız",
+    "minimum": "En az geri alacağınız",
+    "maximum": "En fazla ödeyeceğiniz",
+    "seen": "Önceden gördüğünüz üst sınır",
+    "loss": "Kanıtlanan zarar",
+    "fee": "Size yansıyan tutar",
+    "calculation": "Hesaplama",
+    "calculationTitle": "Nasıl hesapladık",
+    "yourRefund": "İadeniz",
+    "explanation": "Açıklama",
+    "free": {
+      "intro": "Süre dolmadı. İptal ücretsiz.",
+      "back": "{amount} geri alacaksınız",
+      "title": "Ücretsiz iptal: {name}",
+      "until": "Ücretsiz iptal {when} anına kadar mümkündür."
+    },
+    "late": {
+      "intro": "Ücretsiz iptal süresi saat {time} itibarıyla doldu.",
+      "since": "Ücretsiz süre {when} anında doldu.",
+      "maximum": "En fazla {amount} ödersiniz",
+      "text": "Yalnız zararımızı kanıtlayabilirsek. Aksi hâlde tamamını geri alırsınız.",
+      "textUnpaid": "Yalnız zararımızı kanıtlayabilirsek. Aksi hâlde ücret ödemezsiniz.",
+      "what": "Ne olacak?",
+      "now": "Yolculuğunuz hemen iptal edilir",
+      "check": "Zarar olup olmadığını inceleriz",
+      "mail": "Kararımızı açıklamasıyla göndeririz",
+      "action": "Yine de iptal et",
+      "received": "İptalinizi {when} tarihinde aldık.",
+      "decision": "Kararımızı hesaplamasıyla birlikte e-postayla göndereceğiz."
+    },
+    "closed": {
+      "title": "Şu an çevrim içi iptal edilemiyor",
+      "text": "Yolculuğunuz zaten iptal edildi, başladı veya alış saati geçti. Sorunuz varsa bize ulaşın."
+    },
+    "done": {
+      "title": "Yolculuğunuz iptal edildi",
+      "titleMany": "Yolculuklarınız iptal edildi",
+      "partTitle": "İptal edildi: {name}",
+      "partReview": "Diğer yolculuğunuz değişmez. İptal edilen yolculuk için ücret olup olmadığını inceliyoruz.",
+      "onTime": "Zamanında iptal ettiniz.",
+      "byUs": "Bu yolculuğu yapamadık.",
+      "back": "{amount} geri alacaksınız.",
+      "onItsWay": "{amount} geri alacaksınız. Para henüz yolda.",
+      "payNothing": "Ücret ödemezsiniz.",
+      "mail": "Para iade edildiğinde size e-posta göndereceğiz",
+      "mailNothing": "Size onay e-postası göndereceğiz",
+      "to": "{email} adresine"
+    },
+    "next": {
+      "decision": "Kararımızı e-postayla alırsınız",
+      "decisionText": "Gerekçe ve hesaplamayla birlikte.",
+      "money": "Paranız geri geliyor",
+      "moneyText": "Ödeme yaptığınız hesaba.",
+      "moneyBank": "Hesap numaranız için sizinle iletişime geçeceğiz.",
+      "credit": "Faturanız için düzeltme belgesi alırsınız",
+      "creditText": "Bunu e-postayla göndeririz."
+    },
+    "decision": {
+      "title": "İptaliniz hakkındaki kararımız",
+      "partial": "{paid} tutarının {amount} kısmını geri alacaksınız.",
+      "unpaid": "Hesaplamamızı aşağıda görebilirsiniz.",
+      "full": "Tamamını geri alacaksınız",
+      "nothing": "Ücret ödemezsiniz",
+      "noLoss": "Sizden ücret almıyoruz."
+    },
+    "dispute": {
+      "action": "Karara itiraz et",
+      "intro": "Kararımıza katılmıyor musunuz? Nedenini açıklayın.",
+      "why": "Neden katılmıyorsunuz?",
+      "hint": "Bu iletiye ödeme bilgilerinizi yazmayın",
+      "send": "İtirazı gönder",
+      "after": "Sonra ne olacak?",
+      "step1": "Onay iletisi alırsınız",
+      "step2": "Yolculuğunuzu yeniden inceleriz",
+      "step2Text": "Açıklamanızı da dikkate alarak.",
+      "step3": "Anlaşamazsak ne olur?",
+      "scheme": "[Uyuşmazlık kuralı daha sonra bildirilecek.]",
+      "sent": "İtirazınızı aldık",
+      "sentText": "Yanıtımızı e-posta adresinize göndereceğiz.",
+      "none": "İtiraz edilecek bir karar yok",
+      "noneText": "Ücret alınmadı veya daha önce itiraz ettiniz.",
+      "states": {
+        "OPEN": "İtirazınızı inceliyoruz",
+        "UPHELD": "İtirazınız kabul edildi",
+        "REJECTED": "Kararımız değişmedi"
+      }
+    }
+  },
+  "review": {
+    "title": "İptalleri incele",
+    "cancellation": "İptal",
+    "one": "İptal {ref}",
+    "when": "İptal: {received}. Alış zamanı: {pickup}.",
+    "waiting": "{count, plural, =0 {Kararınızı bekleyen iptal yok.} other {# iptal kararınızı bekliyor.}}",
+    "none": "Tümü incelendi",
+    "noneText": "Yeni geç iptaller burada görünür.",
+    "maximum": "Üst sınır",
+    "rule": "Karar verilmeden hiçbir kesinti yapılmaz",
+    "ruleText": "Zarar kanıtı yoksa müşteri tamamını geri alır.",
+    "disputes": "İtirazlar",
+    "incidents": "Yolculuk olayları",
+    "rate": "{amount} tutarının %{rate} payı",
+    "cap": "K{tier} üst sınırı",
+    "noProof": "Kanıt yok",
+    "allowed": "En fazla kesebileceğiniz",
+    "customerReason": "İptal nedeni",
+    "replaced": "Bu saat yeniden kullanıldı",
+    "replacedText": "Aynı saatte alınan yeni yolculuk zararınızı azaltır. Bunu hesaba katın.",
+    "evidence": "Zarar kanıtı",
+    "noEvidence": "Henüz kanıt eklenmedi.",
+    "addedBy": "{name} ekledi, {when}",
+    "addEvidence": "Kanıt ekle",
+    "evidenceAdded": "Kanıt kaydedildi",
+    "chooseFile": "Dosya seç",
+    "fileHint": "PDF, JPG veya PNG, en fazla 5 MB",
+    "lossTotal": "Toplam net zarar",
+    "lossHint": "Bütün kanıtları toplayıp tasarrufları düşün",
+    "evidenceNote": "Bu neyi kanıtlıyor?",
+    "decision": "Kararınız",
+    "tooHigh": "Bu tutar çok yüksek",
+    "tooHighText": "En fazla {amount} kesebilirsiniz.",
+    "noLoss": "Zarar kanıtlanmadı",
+    "noLossText": "Bu durumda kesinti yapamazsınız. Müşteri tamamını geri alır.",
+    "keep": "Kesinti",
+    "keepHint": "€0,00 ile {amount} arasında",
+    "keepNone": "Kanıt yoksa her zaman €0,00",
+    "keepMax": "En fazla {amount}",
+    "customerGets": "Müşterinin geri alacağı",
+    "invalid": "Henüz geçerli değil",
+    "unpaid": "Bu müşteri henüz ödeme yapmadı. Varsa ücreti müşteriden ayrıca isteyin.",
+    "explanation": "Müşteriye açıklama",
+    "explanationHint": "Müşteri bu metni ve hesaplamayı görür",
+    "send": "Kararı gönder",
+    "sendTitle": "Karar gönderilsin mi?",
+    "sendText": "{fee} kesip {amount} iade istiyorsunuz. Müşteri açıklamanızı e-postayla alır.",
+    "sendTextUnpaid": "Ücret {fee} olarak belirlenir. Müşteri açıklamanızı e-postayla alır.",
+    "keepNothing": "Kesinti yapma",
+    "refundAll": "Tamamını iade et",
+    "sent": "Karar e-postayla gönderiliyor",
+    "requested": "{amount} iade istendi",
+    "requestedText": "Henüz tamamlanmadı. Ödeme doğrulanınca burada görürsünüz.",
+    "state": "Güncel durum",
+    "kept": "Kesilen",
+    "toRefund": "İade edilecek",
+    "by": "Kararı veren",
+    "back": "Listeye dön",
+    "decisions": {
+      "FREE": "Ücretsiz",
+      "REVIEW": "Kararınızı bekliyor",
+      "WAIVED": "Kesinti yapılmadı",
+      "CHARGED": "Kesinti yapıldı"
+    },
+    "dispute": "Müşterinin itirazı",
+    "answer": "İtiraza yanıt",
+    "newFee": "İtirazdan sonraki ücret",
+    "newFeeHint": "Şu an {amount}. Daha düşük tutar itirazın kabulü demektir.",
+    "sendAnswer": "Yanıtı gönder",
+    "disputeSent": "Yanıt e-postayla gönderiliyor"
+  },
+  "refunds": {
+    "title": "İadeler",
+    "one": "İade",
+    "subtitle": "Her iadenin kendi durumu vardır.",
+    "detail": "İade {ref}",
+    "toReview": "{count, plural, other {# iptal veya olay kararınızı bekliyor}}",
+    "none": "Henüz iade yok",
+    "noneText": "İptalden sonra durumu burada görürsünüz.",
+    "last": "Son adım",
+    "difference": "{date} tarihli çevrim içi ödemeler tutmuyor",
+    "differenceText": "Bizde {ours}, ödeme hizmetinde {theirs}.",
+    "replaced": "Bu iadenin yerine yenisi açıldı",
+    "replacedText": "Aynı tutar için yeni bir iade var.",
+    "failed": "Bu iade başarısız oldu",
+    "failedText": "Müşteri {amount} tutarını henüz almadı.",
+    "byHand": "Bu tutarı kendiniz gönderin",
+    "byHandText": "Müşteri takside ödedi. Hesap numarasını isteyip {amount} gönderin.",
+    "whatHappened": "Ne oldu?",
+    "requested": "İstendi",
+    "by": "Kaydeden",
+    "provider": "Ödeme hizmetinin iletisi",
+    "proof": "Kanıt",
+    "codes": {
+      "NO_ANSWER": "Henüz yanıt yok",
+      "PROVIDER_REJECTED": "Reddedildi",
+      "PROVIDER_FAILED": "Gerçekleşmedi",
+      "AMOUNT_MISMATCH": "Tutar uyuşmuyor"
+    },
+    "checkFirst": "Önce paranın zaten iade edilip edilmediğine bakın. Böylece müşteriye iki kez ödeme yapılmaz.",
+    "check": "Durumu kontrol et",
+    "checked": "Durum kontrol edildi",
+    "retry": "Yeniden iade et",
+    "retried": "İade yeniden istendi",
+    "manual": "Elle çöz",
+    "manualTitle": "İadeyi kendiniz mi yaptınız?",
+    "manualText": "Bunu ancak {amount} gerçekten gönderildiyse kaydedin. Müşteriye düzeltme belgesi gider.",
+    "reference": "Havale referansı",
+    "referenceHint": "Hesap numarasının tamamını yazmayın",
+    "record": "İadeyi kaydet",
+    "recorded": "İade kaydedildi",
+    "openCancellation": "İptali aç"
+  },
+  "incident": {
+    "title": "Olay",
+    "kinds": {
+      "NO_SHOW": "Müşteri gelmedi",
+      "TERMINATED_EARLY": "Yolculuk erken bitti"
+    },
+    "reported": "Bildirim zamanı",
+    "rule": "Burada standart kural uygulanmaz",
+    "ruleText": "Müşteriyle görüşün ve iade yapıp yapmayacağınıza karar verin.",
+    "refund": "İade edilecek tutar",
+    "noShowText": "Yolculuk düşer, taksi yeniden boşalır. Kendiliğinden ücret alınmaz.",
+    "stopText": "Yolculuk tamamlanır. Müşteriye iade yapılıp yapılmayacağına sonra karar verirsiniz."
+  },
+  "rideActions": {
+    "title": "Yolculuğu değiştir",
+    "move": "Başka saat",
+    "moveText": "Şu an: {when}. Fiyat değişmez. Müşteri yeni saati e-postayla alır.",
+    "agreed": "Müşteri bu saati kabul etti",
+    "agreedError": "Yeni saati önce müşteriyle kararlaştırın",
+    "moved": "Yeni saat kaydedildi",
+    "conflict": "Başka bir saat seçin. Eski saat geçerli.",
+    "who": "Kim iptal ediyor?",
+    "customer": "Müşteri",
+    "customerHint": "{when} anına kadar ücretsiz",
+    "company": "Biz",
+    "companyHint": "Müşteri hiçbir ücret ödemez",
+    "received": "Müşteri bunu ne zaman bildirdi?",
+    "receivedHint": "Boş bırakılırsa: şimdi",
+    "cancelled": "Yolculuk iptal edildi",
+    "reported": "Olay kaydedildi"
+  },
+  "signin": {
+    "title": "Giriş yap",
+    "text": "E-posta adresinize bir giriş bağlantısı göndeririz. Parola gerekmez.",
+    "submit": "Giriş bağlantısı gönder",
+    "submitNew": "Yeni giriş bağlantısı gönder",
+    "noAccount": "Hesabınız yok mu?",
+    "noAccountText": "Zorunlu değil. Yolculuğunuza e-postanızdaki bağlantıdan da ulaşırsınız.",
+    "request": "Yolculuk talep et",
+    "create": "Hesap oluştur",
+    "createText": "Sık yolculuk yapıyorsanız kullanışlıdır. Zorunlu değildir.",
+    "benefit1": "Bütün yolculuklarınız bir arada",
+    "benefit2": "Faturalarınız her zaman elinizin altında",
+    "benefit3": "Bilgileriniz hazır gelir",
+    "without": "Hesapsız devam et",
+    "sent": "Bilgiler doğruysa bağlantı birkaç saniye içinde {email} adresine ulaşır.",
+    "expired": "Bu giriş bağlantısının süresi dolmuş",
+    "expiredText": "Yeni bir bağlantı isteyin. Yolculuklarınız değişmedi.",
+    "linkExpired": "Bu bağlantının süresi dolmuş",
+    "registerExpired": "Hesabınızı yeniden oluşturun. Size yeni bir bağlantı göndeririz.",
+    "emailExpired": "E-posta adresinizi profilinizden yeniden değiştirin. Eski adresiniz geçerliliğini koruyor.",
+    "confirm": {
+      "login": {
+        "title": "Giriş tamamlanmak üzere",
+        "text": "Devam etmek için düğmeye basın. Bağlantı bir kez çalışır.",
+        "submit": "Girişe devam et"
+      },
+      "register": {
+        "title": "Hesabınızı onaylayın",
+        "text": "Hesabınızı açmak için düğmeye basın. Bağlantı bir kez çalışır.",
+        "submit": "Hesabı aç"
+      },
+      "email": {
+        "title": "Yeni e-posta adresinizi onaylayın",
+        "text": "Bundan sonra bu adresle giriş yaparsınız.",
+        "submit": "Adresi onayla"
+      }
+    },
+    "emailDone": "E-posta adresiniz değişti",
+    "emailDoneText": "Artık yeni adresinizle giriş yapın. Verilmiş rezervasyonlar eski adreste kalır.",
+    "toProfile": "Profilinize gidin",
+    "checkMail": "E-postanızı kontrol edin",
+    "emailSent": "{email} adresine gönderdiğimiz bağlantıyı açın. O zamana kadar eski adresiniz geçerlidir.",
+    "again": "Devam etmek için yeniden giriş yapın.",
+    "cannotOpen": "Bu sayfayı açamıyoruz."
+  },
+  "member": {
+    "navigation": "Hesabınız",
+    "tabs": {
+      "rides": "Yolculuklarım",
+      "agenda": "Takvimim",
+      "documents": "Belgeler",
+      "profile": "Profil"
+    },
+    "nav": {
+      "rides": "Yolculuk",
+      "agenda": "Takvim"
+    },
+    "intro": "Yolculuklarınız, ödemeleriniz ve belgeleriniz tek yerde.",
+    "newRide": "Yeni yolculuk talep et",
+    "offer": "{when} de uygun mu?",
+    "offerText": "Siz {asked} istemiştiniz. {until} öncesinde bize bildirin.",
+    "proposedNote": "Siz {asked} istemiştiniz. {time} uygunsa {until} öncesinde seçin.",
+    "nextRide": "Sıradaki yolculuğunuz",
+    "duration": "Tahmini yolculuk süresi",
+    "freeUntil": "{when} dahil ücretsiz iptal",
+    "afterFree": "Sonrasında en fazla {limit} ödersiniz, o da yalnız belgeleyebildiğimiz zarar için.",
+    "viewRide": "Yolculuğu gör",
+    "past": "Geçmiş yolculuklar",
+    "allPast": "Bütün geçmiş yolculuklar",
+    "allDocuments": "Bütün belgeler",
+    "dutchTime": "Saatler Hollanda saatidir.",
+    "ridesTabs": {
+      "komend": "Yaklaşan",
+      "aanvragen": "Talepler",
+      "eerder": "Geçmiş"
+    },
+    "searchRide": "Yer veya referans",
+    "notConfirmed": "Bu yolculuklar henüz onaylanmadı",
+    "notConfirmedText": "Ancak onayımızdan sonra ödersiniz.",
+    "allConfirmed": "Onaylanmış bütün yolculuklarınız bunlar.",
+    "reference": "Referans {ref}",
+    "cancelTitle": "İptal veya değişiklik",
+    "askTime": "Başka saat iste",
+    "priceTitle": "Fiyat ve ödeme",
+    "againTitle": "Aynı yolculuk yeniden mi?",
+    "againText": "Rotanızı biz aktarırız. Siz yalnız yeni tarihi seçersiniz.",
+    "again": "Yeniden rezervasyon yap",
+    "helpTitle": "Yardım gerekli mi?",
+    "helpText": "Referansınızı belirtin, size daha hızlı yardımcı olalım.",
+    "helpCard": "Yolculuk, ödeme veya fatura hakkında sorunuz mu var?",
+    "helpPage": "Yardım ve iletişim",
+    "help": {
+      "text": "Sorunuzun konusunu seçin.",
+      "change": "Yolculuğu değiştirme veya iptal",
+      "payment": "Ödeme veya iade",
+      "documents": "Fatura veya yolculuk belgesi",
+      "complaint": "Şikâyet bildirme"
+    },
+    "claim": {
+      "title": "Hesapsız verilmiş {count} talep bulduk",
+      "text": "Bunlar sizin e-posta adresinizle verilmiş. Burada görmek ister misiniz?",
+      "action": "Hesabıma ekle"
+    },
+    "agendaText": "Burada yalnız kendi yolculuklarınızı görürsünüz.",
+    "noneToday": "Bugün yolculuğunuz yok",
+    "nextIs": "Sıradaki yolculuğunuz {when}.",
+    "noneNext": "Planlanmış başka yolculuğunuz da yok.",
+    "filter": "Süzgeç",
+    "filterActive": "Süzgeç ({count}/5)",
+    "filterTitle": "Duruma göre süz",
+    "filterShow": "{count} yolculuğu göster",
+    "legend": "Simgelerin anlamı",
+    "profileText": "Değişiklikler yolculuklarınızı ve fiyatlarınızı etkilemez.",
+    "profileTabs": {
+      "gegevens": "Bilgiler",
+      "voorkeuren": "Tercihler",
+      "meldingen": "Bildirimler",
+      "privacy": "Gizlilik"
+    },
+    "details": "Bilgileriniz",
+    "emailHint": "Değiştirirseniz yeni adresi e-postayla onaylarsınız",
+    "saved": "Bilgileriniz kaydedildi",
+    "nothingChanged": "Henüz hiçbir şey değişmedi.",
+    "languageText": "E-postalarımızı da bu dilde göndeririz.",
+    "themeText": "Sistem, cihazınızın ayarını izler.",
+    "toRides": "Yolculuklarıma git",
+    "notify": {
+      "title": "Bildirimler",
+      "email": "E-posta",
+      "always": "Onay, ödeme ve iptal",
+      "alwaysOn": "Her zaman açık",
+      "alwaysText": "Yolculuğunuz için bu iletiler gereklidir.",
+      "reminder": "Yolculuk hatırlatması",
+      "reminderText": "Yolculuğunuzdan önce e-posta göndeririz.",
+      "device": "Bu cihazdaki bildirimler",
+      "push": "Anlık bildirimler",
+      "pushText": "Örneğin yolculuğunuzu onayladığımızda veya başka saat önerdiğimizde.",
+      "unavailable": "Şu an bu cihazda çalışmıyor. E-postalarımızı almaya devam edersiniz.",
+      "blocked": "Tarayıcınızda bildirimler kapalı",
+      "blockedText": "E-postalarımızı almaya devam edersiniz. Tarayıcı ayarlarından açabilirsiniz."
+    },
+    "privacy": {
+      "export": "Verilerinizi isteyin",
+      "exportText": "Yolculuklarınızın, ödemelerinizin ve kişisel bilgilerinizin dökümünü alırsınız.",
+      "exportAction": "Verileri iste",
+      "sent": "İsteğinizi aldık",
+      "sentText": "Yanıtımızı {email} adresine göndereceğiz.",
+      "pending": "{date} tarihli isteğiniz işleniyor.",
+      "cookies": "Çerezler ve gizlilik",
+      "cookieSettings": "Çerez tercihleri",
+      "statement": "Gizlilik bildirimi",
+      "delete": "Hesabı sil",
+      "deleteText": "Sonrasında hesapsız yolculuk talep edebilirsiniz. Faturaları daha uzun süre saklamak zorundayız.",
+      "deleteTitle": "Hesap silinsin mi?",
+      "deleteOpen": "Onaylanmış {count} yolculuğunuz var ve geçerliliğini korur. Bunları e-postanızdaki bağlantıdan yönetebilirsiniz.",
+      "deleteNone": "Artık giriş yapamazsınız. Bu işlem geri alınamaz.",
+      "deleted": "Hesabınız silindi",
+      "deletedText": "Oturumunuz kapatıldı. Onaylanmış yolculuklar geçerlidir; e-postanızdaki bağlantıdan ulaşabilirsiniz."
+    },
+    "documents": {
+      "intro": "Yolculuklarınızın faturaları, belgeleri ve düzeltmeleri.",
+      "search": "Örneğin: EG-1036",
+      "kind": "Belge türü",
+      "kinds": {
+        "alles": "Tümü",
+        "facturen": "Faturalar",
+        "ritbewijzen": "Yolculuk belgeleri"
+      },
+      "empty": "Henüz belgeniz yok",
+      "emptyText": "Ödemenizden sonra faturanızı burada bulursunuz.",
+      "later": "Fatura ödemeden, yolculuk belgesi yolculuktan sonra gelir.",
+      "download": "İndir",
+      "failed": "İndirme başarısız",
+      "failedText": "{name} bizde güvende.",
+      "mail": "E-postayla gönder",
+      "mailed": "Belgeyi e-postayla gönderiyoruz"
+    }
+  },
+  "inbox": {
+    "title": "Bildirimler",
+    "open": "Bildirimler{count, plural, =0 {} one {, # yeni} other {, # yeni}}",
+    "empty": "Yeni bildiriminiz yok",
+    "emptyText": "Yolculuklarınızla ilgili iletileri burada bulursunuz.",
+    "kinds": {
+      "booking_received": {
+        "title": "{ref} numaralı talebinizi aldık",
+        "text": "Henüz ödeme yapmıyorsunuz"
+      },
+      "booking_confirmed": {
+        "title": "{ref} numaralı yolculuğunuz onaylandı",
+        "text": "Yolculuğunuzu görün"
+      },
+      "booking_proposed": {
+        "title": "{ref} için başka bir saat uygun mu?",
+        "text": "Önerimizi görün"
+      },
+      "booking_rejected": {
+        "title": "{ref} numaralı yolculuğu maalesef yapamıyoruz",
+        "text": "Hiçbir ödeme yapmazsınız"
+      },
+      "booking_expired": {
+        "title": "{ref} için önerimizin süresi doldu",
+        "text": "Hiçbir ödeme yapmazsınız"
+      },
+      "booking_withdrawn": {
+        "title": "{ref} numaralı talebiniz geri çekildi",
+        "text": "Hiçbir ödeme yapmazsınız"
+      },
+      "payment_received": {
+        "title": "{ref} için ödemenizi aldık",
+        "text": "Faturanız hazır"
+      },
+      "payment_link": {
+        "title": "{ref} için ödeme bağlantınız",
+        "text": "Şimdi ödeyebilirsiniz"
+      },
+      "payment_open": {
+        "title": "{ref} için ödemeniz hâlâ açık",
+        "text": "Yeniden deneyebilirsiniz"
+      },
+      "ride_completed": {
+        "title": "{ref} numaralı yolculuğunuz tamamlandı",
+        "text": "Yolculuk belgeniz hazır"
+      },
+      "ride_cancelled": {
+        "title": "{ref} numaralı yolculuğunuz iptal edildi",
+        "text": "Bunun sizin için anlamını görün"
+      },
+      "ride_moved": {
+        "title": "{ref} numaralı yolculuğunuzun saati değişti",
+        "text": "Yeni saati görün"
+      },
+      "cancellation_decided": {
+        "title": "{ref} iptaliniz hakkındaki kararımız",
+        "text": "Hesaplamayı görün"
+      },
+      "refund_completed": {
+        "title": "{ref} için iadeniz yapıldı",
+        "text": "Faturanızın düzeltmesi hazır"
+      },
+      "dispute_resolved": {
+        "title": "{ref} itirazınıza yanıtımız",
+        "text": "Yanıtımızı görün"
+      }
+    }
+  },
+  "pwa": {
+    "title": "Telefonunuzda EasyGo",
+    "intro": "Yolculuklarınızı tek dokunuşla açarsınız.",
+    "noStore": "Uygulama mağazasından bir şey indirmeniz gerekmez.",
+    "cardText": "Yolculuklarınızı ana ekranınızdan tek dokunuşla açın.",
+    "cardAction": "Telefona ekle",
+    "benefit1": "Uygulama mağazası gerekmez",
+    "benefit2": "Neredeyse hiç yer kaplamaz",
+    "benefit3": "Siteyi kullanmaya da devam edebilirsiniz",
+    "install": "Yükle",
+    "notNow": "Şimdi değil",
+    "trouble": "Olmuyor mu?",
+    "forAndroid": "Android için anlatım",
+    "forIphone": "iPhone için anlatım",
+    "with": {
+      "android": "Chrome ile Android",
+      "iphone": "Safari ile iPhone"
+    },
+    "guide": {
+      "android": {
+        "title": "Android'e yükleme",
+        "text": "Chrome kullanın."
+      },
+      "iphone": {
+        "title": "iPhone'a yükleme",
+        "text": "Safari kullanın."
+      }
+    },
+    "follow": "Bu adımları izleyin",
+    "done": "Bitti",
+    "steps": {
+      "android": {
+        "menu": "Chrome menüsünü açın",
+        "add": "Ana ekrana ekle'yi seçin",
+        "install": "Yükle'yi seçin",
+        "open": "EasyGo'yu ana ekranınızdan açın"
+      },
+      "iphone": {
+        "share": "Paylaş'a dokunun",
+        "home": "Ana Ekrana Ekle'yi seçin",
+        "webapp": "Web Uygulaması Olarak Aç'ı açın",
+        "confirm": "Ekle'ye dokunun"
+      }
+    },
+    "unavailable": {
+      "title": "Burada yüklenemiyor",
+      "text": "Tarayıcınız bunu desteklemiyor.",
+      "keep": "EasyGo'yu kullanmaya devam edebilirsiniz",
+      "keepText": "Her şey sitede de çalışır.",
+      "other": "Yine de yüklemek ister misiniz? Bu siteyi Android'de Chrome veya iPhone'da Safari ile açın.",
+      "action": "Sitede devam et"
+    },
+    "installed": {
+      "title": "EasyGo zaten telefonunuzda",
+      "nothing": "Bir şey yapmanız gerekmez",
+      "text": "EasyGo'yu ana ekranınızdan açın.",
+      "remove": "Diğer uygulamalar gibi kaldırabilirsiniz."
+    },
+    "push": {
+      "askTitle": "Telefonunuzda bildirim ister misiniz?",
+      "askText": "E-postayı zaten her zaman alırsınız.",
+      "when1": "Yolculuğunuzu onayladığımızda",
+      "when2": "Başka bir saat önerdiğimizde",
+      "when3": "Yolculuğunuzdan kısa süre önce",
+      "yes": "Evet, isterim",
+      "no": "Hayır, yalnız e-posta",
+      "onTitle": "Bildirimler açık",
+      "on": "Bu cihazda bildirim alırsınız",
+      "onText": "E-postalarımız da gelmeye devam eder.",
+      "turnOff": "Bildirimleri kapat",
+      "offTitle": "Bildirimler kapalı",
+      "off": "E-postalarımızı almaya devam edersiniz",
+      "offText": "Telefonunuzun ayarlarından açabilirsiniz.",
+      "unavailable": "Bu cihazda bildirimler şu an kullanılamıyor."
+    },
+    "online": "Yeniden çevrimiçisiniz",
+    "onlineText": "Yolculuklarınız güncellendi.",
+    "update": {
+      "title": "Yeni bir sürüm var",
+      "text": "Güncelleme birkaç saniye sürer.",
+      "now": "Şimdi güncelle",
+      "later": "Sonra",
+      "busy": "EasyGo güncelleniyor",
+      "busyText": "Bu birkaç saniye sürer."
+    },
+    "offline": {
+      "title": "İnternet bağlantınız yok",
+      "text": "Bağlantınızı kontrol edin. Sonra devam edebilirsiniz.",
+      "ride": "Onaylanmış yolculuğunuz geçerlidir",
+      "rideText": "Şu an internetiniz olmasa da.",
+      "privateTitle": "Bunu şu an gösteremiyoruz",
+      "privateText": "Güvenliğiniz için yolculukları ve ödemeleri telefonunuzda saklamıyoruz.",
+      "privateAction": "Yolculuğunuzu görmek için internete bağlanın.",
+      "retry": "Yeniden dene"
+    }
+  },
+  "privacyAdmin": {
+    "title": "Gizlilik istekleri",
+    "text": "Her isteği son tarihinden önce sonuçlandırın.",
+    "open": "{count} gizlilik isteği açık",
+    "none": "Açık istek yok",
+    "kinds": {
+      "EXPORT": "Veri istendi",
+      "ERASURE": "Hesap silindi"
+    },
+    "hints": {
+      "EXPORT": "Müşteriye yolculuk, ödeme ve bilgi dökümünü gönderin.",
+      "ERASURE": "Fatura gibi saklamanız gereken verileri kontrol edin."
+    },
+    "due": "Son tarih",
+    "note": "Ne yaptınız?",
+    "done": "Sonuçlandı",
+    "view": "İstekleri gör"
   }
 }

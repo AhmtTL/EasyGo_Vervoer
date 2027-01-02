@@ -15,17 +15,16 @@ beforeAll(async () => {
 });
 afterAll(() => panel?.test.drop());
 
-it("bilinmeyen, müşteri ve kapalı hesap aynı yanıtı alır; ileti ve kayıt oluşmaz", async () => {
+it("bilinmeyen ve kapalı hesap aynı yanıtı alır; ileti ve kayıt oluşmaz", async () => {
   const { db, call, mailer, tokenFor } = panel;
-  await db.user.create({ data: { name: "Klant", email: "klant@example.test" } });
   await db.user.create({ data: { name: "Dicht", email: "dicht@example.test", role: "ADMIN", status: "DISABLED", disabledAt: new Date() } });
-  for (const email of ["onbekend@example.test", "klant@example.test", "dicht@example.test"]) {
+  for (const email of ["onbekend@example.test", "dicht@example.test"]) {
     const response = await call(link.POST, "POST", { as: newClient(), body: { email } });
     expect([response.status, response.body]).toEqual([202, { status: "sent" }]);
     expect(await tokenFor(email)).toBeUndefined();
   }
   expect(mailer.sent).toHaveLength(0);
-  expect(await db.user.count()).toBe(2);
+  expect(await db.user.count()).toBe(1);
 });
 
 it("iki adımlı giriş varsayılan kapalıdır; açılınca TOTP veya tek kullanımlık kurtarma kodu gerekir, kod ile kapatılır", async () => {

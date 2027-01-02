@@ -3,13 +3,18 @@ import type { Db } from "@/server/db";
 import { deliverEmail, skipEmail } from "@/server/email-delivery";
 import { expireProposals } from "@/server/expire-proposals";
 import { currentCheckout } from "@/integrations/checkout";
+import { processRefunds, reconcile } from "@/server/refunds";
+import { dayStart } from "@/server/requests";
+import { addDays, today } from "@/domain/local-time";
 import { checkPayments } from "@/server/payments";
 import { claimNext, fail, finish, PermanentError, type ClaimedEvent } from "@/server/outbox";
 import { removeStaleQuotes } from "@/server/trips";
 import { confirmedMail, expiredMail, linkMail, proposedMail, quoteRequestMail, receivedMail, rejectedMail, requestedMail, withdrawnMail } from "@/worker/booking-mail";
 import { contactMail } from "@/worker/contact-mail";
 import { paymentLinkMail, paymentOpenMail, paymentReceivedMail, rideCompletedMail } from "@/worker/payment-mail";
-import { invitationMail, loginMail } from "@/worker/auth-mail";
+import { cancelledMail, decidedMail, disputeMail, disputeResolvedMail, movedMail, refundedMail } from "@/worker/cancellation-mail";
+import { notifyMember } from "@/server/member";
+import { confirmAddressMail, emailChangedMail, invitationMail, loginMail, privacyMail } from "@/worker/auth-mail";
 
 export interface WorkerContext {
   db: Db;
@@ -32,6 +37,13 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
       });
     case "auth.login_link":
       return deliverEmail(context.db, context.mailer, event.id, await loginMail(context, event));
+    case "auth.register_link":
+    case "auth.email_link":
+      return deliverEmail(context.db, context.mailer, event.id, await confirmAddressMail(context, event, event.type === "auth.register_link" ? "register" : "newEmail"));
+    case "auth.email_changed":
+      return deliverEmail(context.db, context.mailer, event.id, emailChangedMail(context, event));
+    case "privacy.requested":
+      return deliverEmail(context.db, context.mailer, event.id, await privacyMail(context, event));
     case "staff.invitation":
       return deliverEmail(context.db, context.mailer, event.id, await invitationMail(context, event));
     case "contact.received":
@@ -63,6 +75,20 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
     }
     case "ride.completed":
       return deliverEmail(context.db, context.mailer, event.id, await rideCompletedMail(context, event));
+    case "ride.cancelled":
+    case "ride.cancelled_office":
+      return deliverEmail(context.db, context.mailer, event.id, await cancelledMail(context, event, event.type === "ride.cancelled_office"));
+    case "ride.moved":
+      return deliverEmail(context.db, context.mailer, event.id, await movedMail(context, event));
+    case "cancellation.decided":
+      return deliverEmail(context.db, context.mailer, event.id, await decidedMail(context, event));
+    case "refund.completed":
+      return deliverEmail(context.db, context.mailer, event.id, await refundedMail(context, event));
+    case "dispute.received":
+    case "dispute.received_office":
+      return deliverEmail(context.db, context.mailer, event.id, await disputeMail(context, event, event.type === "dispute.received_office"));
+    case "dispute.resolved":
+      return deliverEmail(context.db, context.mailer, event.id, await disputeResolvedMail(context, event));
     case "quote.requested":
       return deliverEmail(context.db, context.mailer, event.id, await quoteRequestMail(context, event));
     default:
@@ -76,12 +102,16 @@ export async function runOnce(context: WorkerContext, maxEvents = 100): Promise<
   await removeStaleQuotes(context.db);
   // Sağlayıcı yanıt vermese de kuyruk ilerler.
   await checkPayments(context.db, currentCheckout);
+  await processRefunds(context.db, currentCheckout);
+  const date = today();
+  await reconcile(context.db, currentCheckout, { start: dayStart(addDays(date, -1)), end: dayStart(date) }).catch((error: Error) => console.error("karşılaştırma yapılamadı:", error.name));
   let processed = 0;
   while (processed < maxEvents) {
     const event = await claimNext(context.db, context.workerId);
     if (!event) break;
     try {
       await handle(context, event);
+      await notifyMember(context.db, event);
       await finish(context.db, context.workerId, event.id);
     } catch (error) {
       await fail(context.db, context.workerId, event, error);

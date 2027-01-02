@@ -54,3 +54,16 @@ it("ödeme iletisi adresi, kare kodu ve eki birlikte taşır", () => {
   expect(mail.attachments).toMatchObject([{ cid: "qr@easygo", contentType: "image/png" }]);
   expect(mail.html).toContain("cid:qr@easygo");
 });
+
+it("Mollie iadesi kendi anahtarımızı taşır; kesin ret ile yanıtsız istek ayrılır", async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const connect = (answer: () => Response) => createMollieCheckout({ apiKey: "test_x", profileId: "pfl_1", environment: "TEST" }, (async (url: string, init: RequestInit) => (calls.push({ url, init }), answer())) as unknown as typeof fetch);
+  const input = { refundId: "iade", paymentId: "tr_abc123", amountCents: 805, description: "x", idempotencyKey: "refund:iade" };
+  const row = { id: "re_1", status: "refunded", amount: { value: "8.05", currency: "EUR" }, metadata: { refundId: "iade" } };
+  expect(await connect(() => Response.json(row)).refund(input)).toEqual({ id: "re_1", status: "SUCCEEDED", amountCents: 805, refundId: "iade" });
+  expect(calls[0]!.url).toBe("https://api.mollie.com/v2/payments/tr_abc123/refunds");
+  expect(calls[0]!.init.headers).toMatchObject({ "idempotency-key": "refund:iade" });
+  expect(await connect(() => Response.json({ _embedded: { refunds: [{ ...row, status: "queued" }] } })).refunds("tr_abc123")).toMatchObject([{ status: "PENDING" }]);
+  await expect(connect(() => new Response(null, { status: 422 })).refund(input)).rejects.toMatchObject({ rejected: true });
+  await expect(connect(() => new Response(null, { status: 503 })).refund(input)).rejects.toMatchObject({ rejected: false });
+});

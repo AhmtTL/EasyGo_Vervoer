@@ -7,6 +7,7 @@ import { z } from "zod";
 import { ApiError } from "@/server/api-error";
 import type { Db } from "@/server/db";
 import { acceptInvitation } from "@/server/invitations";
+import { completeRegistration } from "@/server/registration";
 
 interface AuthOptions {
   db: Db;
@@ -29,19 +30,30 @@ function secondFactor() {
   return plugin;
 }
 
-/** Davet kabulü kullanıcıyı açar ve aynı istekte oturum çerezini yazar. */
-const staffInvitations = (db: Db) =>
+const token = z.string().min(20).max(200);
+const rejected = (error: unknown) => {
+  if (error instanceof ApiError) throw new APIError("BAD_REQUEST", { code: error.code, message: error.code });
+  throw error;
+};
+
+/** Davet kabulü ve adres doğrulaması kullanıcıyı açar, aynı istekte oturum çerezini yazar. */
+const accountLinks = (db: Db) =>
   ({
-    id: "staff-invitations",
+    id: "account-links",
     endpoints: {
+      acceptMember: createAuthEndpoint("/member/accept", { method: "POST", body: z.object({ token }) }, async (ctx) => {
+        const created = await completeRegistration(db, ctx.body.token).catch(rejected);
+        const user = await ctx.context.internalAdapter.findUserById(created.id);
+        const session = user && (await ctx.context.internalAdapter.createSession(user.id));
+        if (!user || !session) throw new APIError("UNAUTHORIZED", { code: "SIGN_IN_REQUIRED", message: "SIGN_IN_REQUIRED" });
+        await setSessionCookie(ctx, { session, user });
+        return ctx.json({ userId: user.id });
+      }),
       acceptStaffInvitation: createAuthEndpoint(
         "/staff/accept",
-        { method: "POST", body: z.object({ token: z.string().min(20).max(200), name: z.string().trim().min(1).max(120) }) },
+        { method: "POST", body: z.object({ token, name: z.string().trim().min(1).max(120) }) },
         async (ctx) => {
-          const created = await acceptInvitation(db, ctx.body).catch((error: unknown) => {
-            if (error instanceof ApiError) throw new APIError("BAD_REQUEST", { code: error.code, message: error.code });
-            throw error;
-          });
+          const created = await acceptInvitation(db, ctx.body).catch(rejected);
           const user = await ctx.context.internalAdapter.findUserById(created.id);
           const session = user && (await ctx.context.internalAdapter.createSession(user.id));
           if (!session) throw new APIError("UNAUTHORIZED", { code: "SIGN_IN_REQUIRED", message: "SIGN_IN_REQUIRED" });
@@ -50,11 +62,11 @@ const staffInvitations = (db: Db) =>
         },
       ),
     },
-    rateLimit: [{ pathMatcher: (path) => path === "/staff/accept", window: 60, max: 10 }],
+    rateLimit: [{ pathMatcher: (path) => path === "/staff/accept" || path === "/member/accept", window: 60, max: 10 }],
   }) satisfies BetterAuthPlugin;
 
 /**
- * Parolasız e-posta bağlantısı ve TOTP. Kendiliğinden kayıt kapalıdır: personel davetle, müşteri S08 akışıyla gelir.
+ * Parolasız e-posta bağlantısı ve TOTP. Kendiliğinden kayıt kapalıdır: personel davetle, müşteri doğrulanmış adresle gelir.
  * Better Auth'un kendi uçları dışarı açılmaz; yalnız src/app/api/v1/auth altındaki yollar çağırır.
  */
 export function createAuth({ db, baseURL, secret, sendLoginLink }: AuthOptions) {
@@ -94,7 +106,7 @@ export function createAuth({ db, baseURL, secret, sendLoginLink }: AuthOptions) 
         sendMagicLink: ({ email, token }) => sendLoginLink(email, token),
       }),
       secondFactor(),
-      staffInvitations(db),
+      accountLinks(db),
     ],
   });
 }

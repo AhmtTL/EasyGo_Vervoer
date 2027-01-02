@@ -1,5 +1,6 @@
 import { titled } from "@/components/admin/server";
 import { siteFacts } from "@/components/site/facts";
+import { SceneArt } from "@/components/site/scenes";
 import { CallToAction, CheckList, InfoCards, PageIntro, Section } from "@/components/site/sections";
 import { Card, DetailRow } from "@/components/ui/surface";
 
@@ -9,7 +10,9 @@ export default async function AboutPage() {
   const { t } = await siteFacts();
   return (
     <>
-      <PageIntro title={t("about.title")} text={t("about.intro")} />
+      <PageIntro title={t("about.title")} text={t("about.intro")}>
+        <SceneArt scene="canal" className="aspect-2/1 rounded-panel md:aspect-5/2" />
+      </PageIntro>
       <Section title={t("about.how")}>
         <InfoCards items={(["w1", "w2", "w3"] as const).map((key) => ({ title: t(`about.${key}.title`), text: t(`about.${key}.text`) }))} />
       </Section>

@@ -44,10 +44,10 @@ export function RequestTabs({ current }: { current: "open" | "all" }) {
 }
 
 const PAYMENTS = "/admin/payments";
-export function PaymentTabs({ current }: { current: "payments" | "day" }) {
+export function PaymentTabs({ current }: { current: "payments" | "refunds" | "day" }) {
   const t = useTranslations("finance.tabs");
-  const href = { payments: PAYMENTS, day: `${PAYMENTS}/day` };
-  return <Tabs label={t("label")} current={href[current]} items={(["payments", "day"] as const).map((key) => ({ href: href[key], label: t(key) }))} />;
+  const href = { payments: PAYMENTS, refunds: `${PAYMENTS}/refunds`, day: `${PAYMENTS}/day` };
+  return <Tabs label={t("label")} current={href[current]} items={(["payments", "refunds", "day"] as const).map((key) => ({ href: href[key], label: t(key) }))} />;
 }
 
 const HOURS = "/admin/settings/availability";

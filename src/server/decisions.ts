@@ -217,6 +217,39 @@ export async function reassignRide(tx: Tx, drive: DriveBetween, actor: StaffActo
   return booking.id;
 }
 
+/**
+ * Müşteriyle anlaşılan yeni saat. Ücret aynı kalır, iptal koşulu yeni saate göre yeniden dondurulur.
+ * Yer yoksa eski saat ve bloklar değişmez.
+ */
+export async function moveRide(tx: Tx, drive: DriveBetween, actor: StaffActor, rideId: string, revision: number, input: Moment): Promise<string> {
+  const found = await tx.ride.findUnique({ where: { id: rideId }, select: { bookingId: true } });
+  if (!found) throw new ApiError(404, "NOT_FOUND");
+  const booking = await lockBooking(tx, found.bookingId, null, ["CONFIRMED"]);
+  const ride = booking.rides.find((item) => item.id === rideId)!;
+  if (ride.status !== "CONFIRMED") throw new ApiError(409, "RIDE_STARTED");
+  if (ride.revision !== revision) throw new ApiError(412, "STALE");
+  const at = pickupInstant(input);
+  if (!at) throw new ApiError(422, "INVALID_INPUT", { field: "time" });
+  const now = new Date();
+  const pickupAt = new Date(at);
+  if (pickupAt <= now) throw new ApiError(422, "PICKUP_PASSED", { field: "time" });
+  const old = ride.acceptedQuoteRide;
+  if (pickupAt.getTime() === ride.pickupAt.getTime()) return booking.id;
+  const assigned = await tx.rideAssignment.findFirstOrThrow({ where: { rideId, endedAt: null }, select: { vehicle: { select: { resourceId: true } }, driver: { select: { resourceId: true } } } });
+  const crew = { vehicleId: assigned.vehicle.resourceId, driverId: assigned.driver.resourceId };
+  const { ranges } = await reserve(tx, drive, [jobOf({ ...old, pickupAt })], [crew], { rideIds: [rideId] });
+  // Onaylanmış ücret korunur; tarife artık başka tutar verse de müşteri aynı fiyatı öder.
+  const items = await priceRides(tx, retimed({ rides: [ride] }, [pickupAt]), { prices: [{ cents: old.grossCents, reason: old.manualReason ?? "Afgesproken prijs bij nieuwe tijd" }], actorId: actor.id, owner: true });
+  const quote = await storeQuote(tx, items, { locale: booking.locale, now, expiresAt: pickupAt, createdById: actor.id, digest: `move:${rideId}:${now.getTime()}` });
+  await tx.quote.update({ where: { id: quote.id }, data: { consumedAt: now } });
+  await tx.block.updateMany({ where: { rideId, active: true }, data: { active: false, releasedAt: now } });
+  await tx.block.createMany({ data: confirmedBlocks(rideId, crew, ranges[0]!, actor.id) });
+  await tx.ride.update({ where: { id: rideId }, data: { acceptedQuoteRideId: quote.rides[0]!.id, pickupAt, revision: { increment: 1 } } });
+  await enqueue(tx, { eventKey: `ride-moved:${quote.id}`, type: "ride.moved", payload: { bookingId: booking.id, rideIds: [rideId] } });
+  await audit(tx, actor, { action: "ride.moved", targetType: "booking", targetId: booking.id, before: { pickupAt: ride.pickupAt.toISOString() }, after: { pickupAt: at } });
+  return booking.id;
+}
+
 type Moment = Pick<TripRide, "date" | "time" | "occurrence">;
 
 /** Seçilen günlerde uygun başlangıçlar; bütün saatler seçilince yeni tutar, koşullar ve kaynaklar. */

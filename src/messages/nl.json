@@ -72,7 +72,8 @@
     "website": "Website",
     "toHome": "EasyGo Vervoer, naar de startpagina",
     "workArea": "Werkgebied",
-    "airport": "Schiphol"
+    "airport": "Schiphol",
+    "panel": "Beheer"
   },
   "admin": {
     "navigation": "Beheer",
@@ -247,7 +248,8 @@
       "cancelled": "Geannuleerd",
       "conflict": "Conflict",
       "blocked": "Geblokkeerd",
-      "buffer": "Buffer"
+      "buffer": "Buffer",
+      "proposed": "Andere tijd voorgesteld"
     },
     "exception": "Uitzondering voor deze dag",
     "overlaps": "Overlapt met {ref}",
@@ -487,7 +489,14 @@
       "countedCents": "Vul het getelde bedrag in",
       "explanation": "Leg het verschil kort uit",
       "resolution": "Schrijf kort wat u heeft besloten",
-      "received": "Bevestig dat u het geld heeft ontvangen"
+      "received": "Bevestig dat u het geld heeft ontvangen",
+      "dispute": "Leg uit waarom u het niet eens bent",
+      "feeCents": "Dit bedrag mag niet",
+      "netLossCents": "Vul een bedrag in, of 0",
+      "explanationCustomer": "Leg uw besluit uit aan de klant",
+      "evidenceNote": "Vul het kenmerk van de overboeking in",
+      "receivedAt": "Kies een moment tussen de bevestiging en nu",
+      "note": "Schrijf kort wat u heeft gedaan"
     },
     "TWO_FACTOR_INACTIVE": "Inloggen in twee stappen staat al uit.",
     "VERSION_PUBLISHED": "Deze versie is al gepubliceerd en kan niet meer worden gewijzigd.",
@@ -534,7 +543,16 @@
     "DAY_CLOSED": "Deze dag is al afgesloten.",
     "RIDE_STATE": "De status van deze rit is net gewijzigd. De pagina is bijgewerkt.",
     "RIDE_TOO_EARLY": "U kunt een rit vanaf 2 uur voor de ophaaltijd starten.",
-    "DOCUMENT_NOT_READY": "De pdf wordt nog gemaakt. Probeer het over een minuut opnieuw."
+    "DOCUMENT_NOT_READY": "De pdf wordt nog gemaakt. Probeer het over een minuut opnieuw.",
+    "TERMS_MOVED": "De kosteloze termijn is net voorbij. Lees de nieuwe voorwaarden en bevestig opnieuw.",
+    "CAP_EXCEEDED": "Dit bedrag is hoger dan toegestaan.",
+    "DISPUTE_EXISTS": "U heeft al bezwaar gemaakt.",
+    "NO_DISPUTE": "Tegen dit besluit is geen bezwaar mogelijk.",
+    "FILE_INVALID": "Kies een pdf, jpg of png van maximaal 5 MB.",
+    "PICKUP_AHEAD": "De ophaaltijd is nog niet voorbij.",
+    "REFUND_OPEN": "Deze terugbetaling loopt nog. Controleer eerst de status.",
+    "REFUND_DONE": "Er is al een nieuwe terugbetaling voor dit bedrag.",
+    "PUSH_OFF": "Pushmeldingen zijn nu niet beschikbaar."
   },
   "users": {
     "title": "Gebruikers en rechten",
@@ -802,7 +820,13 @@
       "ride": {
         "reassigned": "Auto of chauffeur gewijzigd",
         "started": "Rit gestart",
-        "completed": "Rit afgerond"
+        "completed": "Rit afgerond",
+        "cancelled": "Rit geannuleerd door de klant",
+        "cancelled_by_us": "Rit geannuleerd door ons",
+        "moved": "Nieuwe tijd afgesproken",
+        "no_show": "Klant niet verschenen",
+        "terminated": "Rit eerder gestopt",
+        "incident_resolved": "Gebeurtenis afgehandeld"
       },
       "hours": {
         "saved": "Werktijden gewijzigd"
@@ -814,13 +838,36 @@
       "payment": {
         "recorded": "Betaling in de taxi vastgelegd",
         "link_sent": "Betaallink gemaild",
-        "review_resolved": "Betaling gecontroleerd"
+        "review_resolved": "Betaling gecontroleerd",
+        "difference_closed": "Verschil met de betaaldienst afgerond"
       },
       "day": {
         "closed": "Dag afgesloten"
       },
       "document": {
         "resent": "Document opnieuw gemaild"
+      },
+      "cancellation": {
+        "evidence_added": "Bewijs van schade toegevoegd",
+        "charged": "Annuleringskosten ingehouden",
+        "waived": "Geen annuleringskosten"
+      },
+      "dispute": {
+        "resolved": "Bezwaar beantwoord"
+      },
+      "refund": {
+        "retried": "Terugbetaling opnieuw aangevraagd",
+        "by_hand": "Terugbetaling zelf vastgelegd"
+      },
+      "account": {
+        "created": "Klant maakte een account",
+        "updated": "Klant wijzigde de gegevens",
+        "email_changed": "Klant wijzigde het e-mailadres",
+        "bookings_linked": "Klant voegde eerdere aanvragen toe",
+        "deleted": "Klant verwijderde het account"
+      },
+      "privacy": {
+        "completed": "Privacyverzoek afgehandeld"
       }
     },
     "fields": {
@@ -835,7 +882,8 @@
       "date": "datum",
       "expectedCents": "verwacht",
       "countedCents": "geteld",
-      "number": "nummer"
+      "number": "nummer",
+      "pickupAt": "ophaaltijd"
     },
     "seats": "{count} plaatsen",
     "perPeriod": "{value} min"
@@ -954,6 +1002,82 @@
       "subject": "Uw betaling voor rit {ref} staat nog open",
       "heading": "Uw betaling is nog niet afgerond",
       "text": "Er staat nog {amount} open. Uw rit blijft bevestigd. Is het bedrag al afgeschreven? Neem dan eerst contact met ons op."
+    },
+    "cancelled": {
+      "subject": "Uw rit {ref} is geannuleerd",
+      "subjectReview": "Annulering van rit {ref}",
+      "heading": "Uw rit is geannuleerd",
+      "text": "We hebben uw annulering verwerkt.",
+      "byUs": "We kunnen deze rit helaas niet rijden. Onze excuses.",
+      "review": "We beoordelen of er kosten zijn gemaakt. De maximale kosten zijn {limit}. U krijgt onze beslissing per e-mail.",
+      "refund": "U krijgt {amount} terug. Het geld is nog niet teruggestort. We mailen u als dat is gebeurd.",
+      "free": "U betaalt niets.",
+      "remaining": "Uw andere rit gaat gewoon door",
+      "button": "Uw reservering bekijken",
+      "officeSubject": "Annulering {ref}",
+      "officeHeading": "Een klant heeft geannuleerd",
+      "officeReview": "Dit is na de kosteloze termijn. Beoordeel of er kosten zijn.",
+      "officeFree": "Dit is op tijd en kosteloos. De taxi is weer vrij."
+    },
+    "decided": {
+      "subject": "Onze beslissing over rit {ref}",
+      "heading": "Onze beslissing over uw annulering",
+      "fee": "De annuleringskosten zijn {fee}.",
+      "free": "We brengen geen kosten in rekening.",
+      "refund": "We hebben een terugbetaling van {amount} aangevraagd. We mailen u als het geld is teruggestort.",
+      "unpaid": "U krijgt hierover apart bericht van ons.",
+      "button": "Beslissing bekijken"
+    },
+    "refunded": {
+      "subject": "Terugbetaling voor rit {ref}",
+      "heading": "We hebben {amount} terugbetaald",
+      "text": "We hebben {amount} teruggestort. De correctie op uw factuur zit als pdf in de bijlage."
+    },
+    "dispute": {
+      "subject": "We hebben uw bezwaar ontvangen · rit {ref}",
+      "heading": "We hebben uw bezwaar ontvangen",
+      "text": "We bekijken uw rit opnieuw en sturen ons antwoord naar dit e-mailadres.",
+      "officeSubject": "Bezwaar bij rit {ref}",
+      "officeHeading": "Een klant maakt bezwaar",
+      "officeText": "Lees de uitleg van de klant en stuur uw antwoord vanuit het paneel."
+    },
+    "disputeDone": {
+      "subject": "Ons antwoord op uw bezwaar · rit {ref}",
+      "heading": "Ons antwoord op uw bezwaar",
+      "upheld": "We geven u gelijk. De kosten zijn nu {fee}. Het verschil krijgt u terug.",
+      "rejected": "Onze beslissing blijft gelijk."
+    },
+    "moved": {
+      "subject": "Nieuwe tijd voor rit {ref}",
+      "heading": "Uw rit heeft een nieuwe tijd",
+      "text": "Zoals afgesproken halen we u op: {when}. De prijs blijft gelijk."
+    },
+    "register": {
+      "subject": "Bevestig uw account bij EasyGo Vervoer",
+      "heading": "Bevestig uw account",
+      "text": "Gebruik de knop om uw account te openen. De link werkt één keer en is 1 uur geldig.",
+      "button": "Account openen",
+      "note": "Heeft u dit niet aangevraagd? Dan hoeft u niets te doen. Er is geen account gemaakt."
+    },
+    "newEmail": {
+      "subject": "Bevestig uw nieuwe e-mailadres",
+      "heading": "Bevestig uw nieuwe e-mailadres",
+      "text": "Gebruik de knop om dit adres aan uw account te koppelen. De link werkt één keer en is 1 uur geldig.",
+      "button": "Adres bevestigen",
+      "note": "Heeft u dit niet aangevraagd? Dan hoeft u niets te doen."
+    },
+    "emailChanged": {
+      "subject": "Uw e-mailadres bij EasyGo Vervoer is gewijzigd",
+      "heading": "Uw e-mailadres is gewijzigd",
+      "text": "U logt voortaan in met een ander adres. Heeft u dit niet gedaan? Neem dan direct contact met ons op.",
+      "button": "Contact opnemen",
+      "note": "U krijgt deze e-mail omdat dit adres bij uw account hoorde."
+    },
+    "privacy": {
+      "subject": "Nieuw privacyverzoek, afhandelen vóór {date}",
+      "heading": "Nieuw privacyverzoek",
+      "text": "Een klant heeft een verzoek gedaan: {kind}. Handel het af vóór {date}.",
+      "button": "Verzoek bekijken"
     }
   },
   "versions": {
@@ -1319,7 +1443,8 @@
     "removeConfirm": "Rit verwijderen",
     "removeText": "Uw andere ritten blijven staan.",
     "removeWithReturn": "De terugrit die erbij hoort, verdwijnt ook.",
-    "noFree": "Op deze dag zijn er geen vrije tijden. Kies een andere datum."
+    "noFree": "Op deze dag zijn er geen vrije tijden. Kies een andere datum.",
+    "extraShort": "Extra rit"
   },
   "cookies": {
     "title": "Cookies op deze website",
@@ -2270,6 +2395,13 @@
       "driver": "Chauffeur",
       "vehicle": "Auto",
       "note": "Dit ritbewijs is geen betaalbewijs. Uw factuur krijgt u na betaling."
+    },
+    "credit": {
+      "title": "Correctie {number}",
+      "original": "Hoort bij factuur",
+      "paidBack": "Terugbetaald op",
+      "total": "Totaal terugbetaald, incl. btw",
+      "note": "Deze correctie hoort bij de oorspronkelijke factuur. Die factuur verandert niet."
     }
   },
   "finance": {
@@ -2282,7 +2414,8 @@
     "tabs": {
       "label": "Betalingen",
       "payments": "Betalingen",
-      "day": "Dagafsluiting"
+      "day": "Dagafsluiting",
+      "refunds": "Terugbetalingen"
     },
     "record": "Betaling in de taxi vastleggen",
     "recordShort": "Vastleggen",
@@ -2340,7 +2473,7 @@
     "received": "Ontvangen",
     "receivedOn": "Ontvangen op",
     "resolution": "Wat heeft u besloten?",
-    "resolutionHint": "Dit boekt geen geld terug. Regel een terugbetaling eerst bij uw betaaldienst.",
+    "resolutionHint": "Dit boekt geen geld terug. Regel dat eerst bij uw betaaldienst.",
     "resolve": "Controle afronden",
     "resolved": "Controle afgerond",
     "resolvedBy": "Afgerond door {name}: {text}",
@@ -2398,7 +2531,8 @@
       },
       "filter": {
         "INVOICE": "Facturen",
-        "RIDE_RECEIPT": "Ritbewijzen"
+        "RIDE_RECEIPT": "Ritbewijzen",
+        "CREDIT_NOTE": "Correcties"
       },
       "paidWith": "Betaald met",
       "gross": "Totaal incl. btw",
@@ -2490,5 +2624,608 @@
         "PENDING": "Nog in behandeling"
       }
     }
+  },
+  "cancel": {
+    "title": "Rit annuleren",
+    "action": "{name} annuleren",
+    "keep": "Rit houden",
+    "which": "Welke rit wilt u annuleren?",
+    "otherStays": "Uw andere rit verandert niet.",
+    "both": "Beide ritten",
+    "together": "Samen, {amount}",
+    "otherTime": "Andere tijd nodig? Neem contact met ons op. Een nieuwe tijd geldt pas als wij allebei akkoord zijn.",
+    "receivedAt": "Geannuleerd op",
+    "paid": "Betaald",
+    "back": "U krijgt terug",
+    "minimum": "U krijgt minimaal terug",
+    "maximum": "U betaalt maximaal",
+    "seen": "Maximum dat u vooraf zag",
+    "loss": "Aantoonbare schade",
+    "fee": "Kosten voor u",
+    "calculation": "Berekening",
+    "calculationTitle": "Zo hebben we gerekend",
+    "yourRefund": "Uw terugbetaling",
+    "explanation": "Uitleg",
+    "free": {
+      "intro": "U bent op tijd. Annuleren is kosteloos.",
+      "back": "U krijgt {amount} terug",
+      "title": "Uw {name} annuleren is kosteloos",
+      "until": "Kosteloos annuleren kan tot en met {when}."
+    },
+    "late": {
+      "intro": "De kosteloze termijn is voorbij sinds {time}.",
+      "since": "De kosteloze termijn liep tot en met {when}.",
+      "maximum": "U betaalt maximaal {amount}",
+      "text": "Alleen als wij schade kunnen aantonen. Anders krijgt u alles terug.",
+      "textUnpaid": "Alleen als wij schade kunnen aantonen. Anders betaalt u niets.",
+      "what": "Wat gebeurt er?",
+      "now": "Uw rit wordt meteen geannuleerd",
+      "check": "Wij bekijken of er schade is",
+      "mail": "U krijgt onze beslissing met uitleg",
+      "action": "Toch annuleren",
+      "received": "We ontvingen uw annulering op {when}.",
+      "decision": "We mailen u onze beslissing met de berekening."
+    },
+    "closed": {
+      "title": "Online annuleren kan nu niet",
+      "text": "Uw rit is al geannuleerd, begonnen of de ophaaltijd is voorbij. Neem contact met ons op als u vragen heeft."
+    },
+    "done": {
+      "title": "Uw rit is geannuleerd",
+      "titleMany": "Uw ritten zijn geannuleerd",
+      "partTitle": "Uw {name} is geannuleerd",
+      "partReview": "Uw andere rit verandert niet. We beoordelen of er kosten zijn voor de geannuleerde rit.",
+      "onTime": "U annuleerde op tijd.",
+      "byUs": "Wij konden deze rit niet rijden.",
+      "back": "U krijgt {amount} terug.",
+      "onItsWay": "U krijgt {amount} terug. Het geld is nog onderweg.",
+      "payNothing": "U betaalt niets.",
+      "mail": "We mailen u als het geld is teruggestort",
+      "mailNothing": "We mailen u een bevestiging",
+      "to": "Naar {email}"
+    },
+    "next": {
+      "decision": "U krijgt onze beslissing per e-mail",
+      "decisionText": "Met de reden en de berekening.",
+      "money": "Uw geld komt terug",
+      "moneyText": "Op de rekening waarmee u betaalde.",
+      "moneyBank": "Wij nemen contact op over uw rekeningnummer.",
+      "credit": "U krijgt een correctie op uw factuur",
+      "creditText": "Die mailen we u."
+    },
+    "decision": {
+      "title": "Onze beslissing over uw annulering",
+      "partial": "U krijgt {amount} van {paid} terug.",
+      "unpaid": "Hieronder ziet u onze berekening.",
+      "full": "U krijgt alles terug",
+      "nothing": "U betaalt niets",
+      "noLoss": "Wij brengen geen kosten in rekening."
+    },
+    "dispute": {
+      "action": "Bezwaar maken",
+      "intro": "Bent u het niet eens met onze beslissing? Leg uit waarom.",
+      "why": "Waarom bent u het niet eens?",
+      "hint": "Zet geen betaalgegevens in dit bericht",
+      "send": "Bezwaar versturen",
+      "after": "Wat gebeurt er daarna?",
+      "step1": "U krijgt een bevestiging",
+      "step2": "We bekijken uw rit opnieuw",
+      "step2Text": "Met uw uitleg erbij.",
+      "step3": "Komen we er samen niet uit?",
+      "scheme": "[Geschillenregeling wordt nog bevestigd.]",
+      "sent": "We hebben uw bezwaar ontvangen",
+      "sentText": "We sturen ons antwoord naar uw e-mailadres.",
+      "none": "Er is niets om bezwaar tegen te maken",
+      "noneText": "Er zijn geen kosten in rekening gebracht of u heeft al bezwaar gemaakt.",
+      "states": {
+        "OPEN": "We bekijken uw bezwaar",
+        "UPHELD": "Uw bezwaar is toegekend",
+        "REJECTED": "Onze beslissing blijft gelijk"
+      }
+    }
+  },
+  "review": {
+    "title": "Annuleringen beoordelen",
+    "cancellation": "Annulering",
+    "one": "Annulering {ref}",
+    "when": "Geannuleerd op {received}. Ophalen was om {pickup}.",
+    "waiting": "{count, plural, =0 {Er wachten geen annuleringen op uw besluit.} one {# annulering wacht op uw besluit.} other {# annuleringen wachten op uw besluit.}}",
+    "none": "Alles is beoordeeld",
+    "noneText": "Nieuwe late annuleringen ziet u hier.",
+    "maximum": "Maximaal",
+    "rule": "Zonder besluit worden er nooit kosten ingehouden",
+    "ruleText": "Zonder bewijs van schade krijgt de klant alles terug.",
+    "disputes": "Bezwaren",
+    "incidents": "Gebeurtenissen tijdens de rit",
+    "rate": "{rate}% van {amount}",
+    "cap": "Maximum K{tier}",
+    "noProof": "Geen bewijs",
+    "allowed": "U mag maximaal inhouden",
+    "customerReason": "Reden van de annulering",
+    "replaced": "Deze tijd is opnieuw gebruikt",
+    "replacedText": "Een nieuwe rit in dezelfde tijd verlaagt uw schade. Houd daar rekening mee.",
+    "evidence": "Bewijs van de schade",
+    "noEvidence": "Nog geen bewijs toegevoegd.",
+    "addedBy": "Toegevoegd door {name}, {when}",
+    "addEvidence": "Bewijs toevoegen",
+    "evidenceAdded": "Het bewijs is opgeslagen",
+    "chooseFile": "Bestand kiezen",
+    "fileHint": "Pdf, jpg of png, maximaal 5 MB",
+    "lossTotal": "Totale netto schade",
+    "lossHint": "Tel al het bewijs op en trek besparingen af",
+    "evidenceNote": "Wat toont dit aan?",
+    "decision": "Uw besluit",
+    "tooHigh": "Dit bedrag is te hoog",
+    "tooHighText": "U kunt maximaal {amount} inhouden.",
+    "noLoss": "Er is geen schade aangetoond",
+    "noLossText": "U kunt dan niets inhouden. De klant krijgt alles terug.",
+    "keep": "Inhouden",
+    "keepHint": "Tussen € 0,00 en {amount}",
+    "keepNone": "Zonder bewijs altijd € 0,00",
+    "keepMax": "Maximaal {amount}",
+    "customerGets": "De klant krijgt terug",
+    "invalid": "Nog niet geldig",
+    "unpaid": "Deze klant heeft nog niet betaald. Vraag kosten apart aan de klant.",
+    "explanation": "Uitleg voor de klant",
+    "explanationHint": "De klant ziet deze tekst en de berekening",
+    "send": "Besluit versturen",
+    "sendTitle": "Besluit versturen?",
+    "sendText": "U houdt {fee} in en vraagt {amount} terugbetaling aan. De klant krijgt uw uitleg per e-mail.",
+    "sendTextUnpaid": "De kosten worden vastgesteld op {fee}. De klant krijgt uw uitleg per e-mail.",
+    "keepNothing": "Niets inhouden",
+    "refundAll": "Alles terugbetalen",
+    "sent": "Het besluit wordt gemaild",
+    "requested": "Terugbetaling van {amount} is aangevraagd",
+    "requestedText": "Nog niet afgerond. U ziet hier wanneer de betaling is bevestigd.",
+    "state": "Stand van zaken",
+    "kept": "Ingehouden",
+    "toRefund": "Terug te betalen",
+    "by": "Besluit door",
+    "back": "Terug naar overzicht",
+    "decisions": {
+      "FREE": "Kosteloos",
+      "REVIEW": "Wacht op uw besluit",
+      "WAIVED": "Niets ingehouden",
+      "CHARGED": "Kosten ingehouden"
+    },
+    "dispute": "Bezwaar van de klant",
+    "answer": "Antwoord op het bezwaar",
+    "newFee": "Kosten na het bezwaar",
+    "newFeeHint": "Nu {amount}. Lager betekent dat het bezwaar is toegekend.",
+    "sendAnswer": "Antwoord versturen",
+    "disputeSent": "Het antwoord wordt gemaild"
+  },
+  "refunds": {
+    "title": "Terugbetalingen",
+    "one": "Terugbetaling",
+    "subtitle": "Elke terugbetaling heeft een eigen status.",
+    "detail": "Terugbetaling {ref}",
+    "toReview": "{count, plural, one {# annulering of gebeurtenis wacht op uw besluit} other {# annuleringen of gebeurtenissen wachten op uw besluit}}",
+    "none": "Er zijn nog geen terugbetalingen",
+    "noneText": "Na een annulering ziet u hier de stand van zaken.",
+    "last": "Laatste stap",
+    "difference": "Online betalingen van {date} kloppen niet",
+    "differenceText": "Bij ons {ours}, bij de betaaldienst {theirs}.",
+    "replaced": "Deze terugbetaling is vervangen",
+    "replacedText": "Er is een nieuwe terugbetaling voor hetzelfde bedrag.",
+    "failed": "Deze terugbetaling is niet gelukt",
+    "failedText": "De klant heeft nog geen {amount} ontvangen.",
+    "byHand": "Maak dit bedrag zelf over",
+    "byHandText": "De klant betaalde in de taxi. Vraag het rekeningnummer en maak {amount} over.",
+    "whatHappened": "Wat is er gebeurd?",
+    "requested": "Aangevraagd",
+    "by": "Door",
+    "provider": "Melding van de betaaldienst",
+    "proof": "Bewijs",
+    "codes": {
+      "NO_ANSWER": "Nog geen antwoord",
+      "PROVIDER_REJECTED": "Geweigerd",
+      "PROVIDER_FAILED": "Niet uitgevoerd",
+      "AMOUNT_MISMATCH": "Bedrag klopt niet"
+    },
+    "checkFirst": "Kijk eerst of er al geld is teruggestort. Zo voorkomt u dat de klant dubbel geld krijgt.",
+    "check": "Status controleren",
+    "checked": "De status is gecontroleerd",
+    "retry": "Opnieuw terugbetalen",
+    "retried": "De terugbetaling is opnieuw aangevraagd",
+    "manual": "Handmatig uitzoeken",
+    "manualTitle": "Zelf terugbetaald?",
+    "manualText": "Leg dit pas vast als {amount} echt is overgemaakt. De klant krijgt dan een correctie op de factuur.",
+    "reference": "Kenmerk van de overboeking",
+    "referenceHint": "Vul geen volledig rekeningnummer in",
+    "record": "Terugbetaling vastleggen",
+    "recorded": "De terugbetaling is vastgelegd",
+    "openCancellation": "Annulering openen"
+  },
+  "incident": {
+    "title": "Gebeurtenis",
+    "kinds": {
+      "NO_SHOW": "Klant niet verschenen",
+      "TERMINATED_EARLY": "Rit eerder gestopt"
+    },
+    "reported": "Gemeld op",
+    "rule": "Hier geldt geen standaardregel",
+    "ruleText": "Overleg met de klant en beslis zelf of u geld teruggeeft.",
+    "refund": "Terugbetalen",
+    "noShowText": "De rit vervalt en de taxi is weer vrij. Er worden geen kosten automatisch berekend.",
+    "stopText": "De rit wordt afgerond. U beslist daarna of de klant geld terugkrijgt."
+  },
+  "rideActions": {
+    "title": "Rit wijzigen",
+    "move": "Andere tijd",
+    "moveText": "Nu: {when}. De prijs blijft gelijk. De klant krijgt de nieuwe tijd per e-mail.",
+    "agreed": "De klant is akkoord met deze tijd",
+    "agreedError": "Spreek de nieuwe tijd eerst met de klant af",
+    "moved": "De nieuwe tijd is opgeslagen",
+    "conflict": "Kies een andere tijd. De oude tijd staat nog vast.",
+    "who": "Wie annuleert?",
+    "customer": "De klant",
+    "customerHint": "Kosteloos tot en met {when}",
+    "company": "Wij",
+    "companyHint": "De klant betaalt nooit kosten",
+    "received": "Wanneer meldde de klant dit?",
+    "receivedHint": "Leeg betekent: nu",
+    "cancelled": "De rit is geannuleerd",
+    "reported": "De gebeurtenis is vastgelegd"
+  },
+  "signin": {
+    "title": "Inloggen",
+    "text": "We sturen een inloglink naar uw e-mailadres. Een wachtwoord is niet nodig.",
+    "submit": "Stuur inloglink",
+    "submitNew": "Stuur nieuwe inloglink",
+    "noAccount": "Geen account?",
+    "noAccountText": "Dat is niet verplicht. Uw rit vindt u ook via de link in uw e-mail.",
+    "request": "Rit aanvragen",
+    "create": "Account maken",
+    "createText": "Handig als u vaker rijdt. Het hoeft niet.",
+    "benefit1": "Al uw ritten bij elkaar",
+    "benefit2": "Uw facturen altijd terug te vinden",
+    "benefit3": "Uw gegevens staan al klaar",
+    "without": "Verder zonder account",
+    "sent": "Als dit klopt, staat de link over een paar seconden in de inbox van {email}.",
+    "expired": "Deze inloglink is verlopen",
+    "expiredText": "Vraag een nieuwe link aan. Uw ritten zijn niet veranderd.",
+    "linkExpired": "Deze link is verlopen",
+    "registerExpired": "Maak uw account opnieuw aan. U krijgt dan een nieuwe link.",
+    "emailExpired": "Wijzig uw e-mailadres opnieuw in uw profiel. Uw oude adres geldt nog.",
+    "confirm": {
+      "login": {
+        "title": "Bijna ingelogd",
+        "text": "Klik op de knop om verder te gaan. De link werkt één keer.",
+        "submit": "Verder met inloggen"
+      },
+      "register": {
+        "title": "Bevestig uw account",
+        "text": "Klik op de knop om uw account te openen. De link werkt één keer.",
+        "submit": "Account openen"
+      },
+      "email": {
+        "title": "Bevestig uw nieuwe e-mailadres",
+        "text": "Daarna logt u met dit adres in.",
+        "submit": "Adres bevestigen"
+      }
+    },
+    "emailDone": "Uw e-mailadres is gewijzigd",
+    "emailDoneText": "Log voortaan in met uw nieuwe adres. Ritten die al vaststaan, houden het oude adres.",
+    "toProfile": "Naar uw profiel",
+    "checkMail": "Controleer uw e-mail",
+    "emailSent": "Open de link die we naar {email} sturen. Tot dan geldt uw oude adres.",
+    "again": "Log opnieuw in om verder te gaan.",
+    "cannotOpen": "We kunnen deze pagina niet openen."
+  },
+  "member": {
+    "navigation": "Uw account",
+    "tabs": {
+      "rides": "Mijn ritten",
+      "agenda": "Mijn agenda",
+      "documents": "Documenten",
+      "profile": "Profiel"
+    },
+    "nav": {
+      "rides": "Ritten",
+      "agenda": "Agenda"
+    },
+    "intro": "Uw ritten, betalingen en documenten op één plek.",
+    "newRide": "Nieuwe rit aanvragen",
+    "offer": "Past {when} ook?",
+    "offerText": "U vroeg {asked}. Laat het ons vóór {until} weten.",
+    "proposedNote": "U vroeg {asked}. Kies vóór {until} of {time} ook goed is.",
+    "nextRide": "Uw volgende rit",
+    "duration": "Geschatte reistijd",
+    "freeUntil": "Kosteloos annuleren tot en met {when}",
+    "afterFree": "Daarna betaalt u maximaal {limit}, en alleen bij schade die wij kunnen aantonen.",
+    "viewRide": "Rit bekijken",
+    "past": "Eerdere ritten",
+    "allPast": "Alle eerdere ritten",
+    "allDocuments": "Alle documenten",
+    "dutchTime": "Uw tijden zijn in Nederlandse tijd.",
+    "ridesTabs": {
+      "komend": "Komend",
+      "aanvragen": "Aanvragen",
+      "eerder": "Eerder"
+    },
+    "searchRide": "Plaats of referentie",
+    "notConfirmed": "Deze ritten zijn nog niet bevestigd",
+    "notConfirmedText": "U betaalt pas na onze bevestiging.",
+    "allConfirmed": "Dit zijn al uw bevestigde ritten.",
+    "reference": "Referentie {ref}",
+    "cancelTitle": "Annuleren of wijzigen",
+    "askTime": "Andere tijd vragen",
+    "priceTitle": "Prijs en betaling",
+    "againTitle": "Weer zo'n rit?",
+    "againText": "We nemen uw route over. U kiest alleen een nieuwe datum.",
+    "again": "Rit opnieuw boeken",
+    "helpTitle": "Hulp nodig?",
+    "helpText": "Noem uw referentie, dan helpen we u sneller.",
+    "helpCard": "Vraag over een rit, betaling of factuur?",
+    "helpPage": "Hulp en contact",
+    "help": {
+      "text": "Kies waar uw vraag over gaat.",
+      "change": "Een rit wijzigen of annuleren",
+      "payment": "Betaling of terugbetaling",
+      "documents": "Factuur of ritbewijs",
+      "complaint": "Een klacht melden"
+    },
+    "claim": {
+      "title": "{count, plural, one {We vonden # aanvraag zonder account} other {We vonden # aanvragen zonder account}}",
+      "text": "Ze zijn gedaan met uw e-mailadres. Wilt u ze hier zien?",
+      "action": "Aan mijn account toevoegen"
+    },
+    "agendaText": "U ziet hier alleen uw eigen ritten.",
+    "noneToday": "Vandaag heeft u geen ritten",
+    "nextIs": "Uw volgende rit is {when}.",
+    "noneNext": "U heeft ook nog geen volgende rit.",
+    "filter": "Filter",
+    "filterActive": "Filter ({count} van 5)",
+    "filterTitle": "Filter op status",
+    "filterShow": "{count, plural, one {Toon # rit} other {Toon # ritten}}",
+    "legend": "Betekenis van de symbolen",
+    "profileText": "Wijzigingen veranderen niets aan uw ritten of prijzen.",
+    "profileTabs": {
+      "gegevens": "Gegevens",
+      "voorkeuren": "Voorkeuren",
+      "meldingen": "Meldingen",
+      "privacy": "Privacy"
+    },
+    "details": "Uw gegevens",
+    "emailHint": "Wijzigt u dit? Dan bevestigt u het nieuwe adres via een e-mail",
+    "saved": "Uw gegevens zijn opgeslagen",
+    "nothingChanged": "Er is nog niets gewijzigd.",
+    "languageText": "Ook onze e-mails sturen we in deze taal.",
+    "themeText": "Systeem volgt de instelling van uw apparaat.",
+    "toRides": "Naar mijn ritten",
+    "notify": {
+      "title": "Meldingen",
+      "email": "E-mail",
+      "always": "Bevestiging, betaling en annulering",
+      "alwaysOn": "Altijd aan",
+      "alwaysText": "Deze berichten heeft u nodig voor uw rit.",
+      "reminder": "Herinnering voor uw rit",
+      "reminderText": "We mailen u vóór uw rit.",
+      "device": "Meldingen op dit apparaat",
+      "push": "Pushmeldingen",
+      "pushText": "Bijvoorbeeld als wij uw rit bevestigen of een andere tijd voorstellen.",
+      "unavailable": "Dit werkt nu niet op dit apparaat. U krijgt gewoon onze e-mails.",
+      "blocked": "Meldingen staan uit in uw browser",
+      "blockedText": "U krijgt gewoon onze e-mails. Aanzetten kan in de instellingen van uw browser."
+    },
+    "privacy": {
+      "export": "Uw gegevens opvragen",
+      "exportText": "U krijgt een overzicht van uw ritten, betalingen en persoonlijke gegevens.",
+      "exportAction": "Gegevens opvragen",
+      "sent": "We hebben uw verzoek ontvangen",
+      "sentText": "U krijgt ons antwoord op {email}.",
+      "pending": "Uw verzoek van {date} is in behandeling.",
+      "cookies": "Cookies en privacy",
+      "cookieSettings": "Cookievoorkeuren",
+      "statement": "Privacyverklaring",
+      "delete": "Account verwijderen",
+      "deleteText": "U kunt daarna nog steeds ritten aanvragen zonder account. Facturen moeten wij langer bewaren.",
+      "deleteTitle": "Account verwijderen?",
+      "deleteOpen": "{count, plural, one {U heeft nog # bevestigde rit. Die blijft geldig.} other {U heeft nog # bevestigde ritten. Die blijven geldig.}} U beheert die verder via de link in uw e-mail.",
+      "deleteNone": "U kunt daarna niet meer inloggen. Dit kunt u niet terugdraaien.",
+      "deleted": "Uw account is verwijderd",
+      "deletedText": "U bent uitgelogd. Bevestigde ritten blijven geldig en vindt u via de link in uw e-mail."
+    },
+    "documents": {
+      "intro": "Facturen, ritbewijzen en correcties van uw ritten.",
+      "search": "Bijvoorbeeld: EG-1036",
+      "kind": "Soort document",
+      "kinds": {
+        "alles": "Alles",
+        "facturen": "Facturen",
+        "ritbewijzen": "Ritbewijzen"
+      },
+      "empty": "U heeft nog geen documenten",
+      "emptyText": "Na uw betaling vindt u hier uw factuur.",
+      "later": "Een factuur volgt na uw betaling, een ritbewijs na de rit.",
+      "download": "Downloaden",
+      "failed": "Downloaden is niet gelukt",
+      "failedText": "{name} staat nog veilig bij ons.",
+      "mail": "Stuur per e-mail",
+      "mailed": "We sturen het document per e-mail"
+    }
+  },
+  "inbox": {
+    "title": "Meldingen",
+    "open": "Meldingen{count, plural, =0 {} one {, # nieuwe} other {, # nieuwe}}",
+    "empty": "U heeft geen nieuwe meldingen",
+    "emptyText": "Berichten over uw ritten vindt u hier.",
+    "kinds": {
+      "booking_received": {
+        "title": "We hebben uw aanvraag {ref} ontvangen",
+        "text": "U betaalt nog niets"
+      },
+      "booking_confirmed": {
+        "title": "Uw rit {ref} is bevestigd",
+        "text": "Bekijk uw rit"
+      },
+      "booking_proposed": {
+        "title": "Past een andere tijd ook voor {ref}?",
+        "text": "Bekijk ons voorstel"
+      },
+      "booking_rejected": {
+        "title": "We kunnen rit {ref} helaas niet rijden",
+        "text": "U betaalt niets"
+      },
+      "booking_expired": {
+        "title": "Ons voorstel voor {ref} is verlopen",
+        "text": "U betaalt niets"
+      },
+      "booking_withdrawn": {
+        "title": "Uw aanvraag {ref} is ingetrokken",
+        "text": "U betaalt niets"
+      },
+      "payment_received": {
+        "title": "We hebben uw betaling voor {ref} ontvangen",
+        "text": "Uw factuur staat klaar"
+      },
+      "payment_link": {
+        "title": "Uw betaallink voor {ref}",
+        "text": "U kunt nu betalen"
+      },
+      "payment_open": {
+        "title": "Uw betaling voor {ref} staat nog open",
+        "text": "U kunt het opnieuw proberen"
+      },
+      "ride_completed": {
+        "title": "Uw rit {ref} is afgerond",
+        "text": "Uw ritbewijs staat klaar"
+      },
+      "ride_cancelled": {
+        "title": "Uw rit {ref} is geannuleerd",
+        "text": "Bekijk wat dit voor u betekent"
+      },
+      "ride_moved": {
+        "title": "De tijd van uw rit {ref} is gewijzigd",
+        "text": "Bekijk de nieuwe tijd"
+      },
+      "cancellation_decided": {
+        "title": "Onze beslissing over uw annulering van {ref}",
+        "text": "Bekijk de berekening"
+      },
+      "refund_completed": {
+        "title": "Uw terugbetaling voor {ref} is gedaan",
+        "text": "De correctie op uw factuur staat klaar"
+      },
+      "dispute_resolved": {
+        "title": "Ons antwoord op uw bezwaar over {ref}",
+        "text": "Bekijk ons antwoord"
+      }
+    }
+  },
+  "pwa": {
+    "title": "EasyGo op uw telefoon",
+    "intro": "U opent uw ritten dan met één tik.",
+    "noStore": "U hoeft niets te downloaden uit een appwinkel.",
+    "cardText": "Open uw ritten met één tik vanaf uw beginscherm.",
+    "cardAction": "Op telefoon zetten",
+    "benefit1": "Geen appwinkel nodig",
+    "benefit2": "Neemt bijna geen ruimte in",
+    "benefit3": "U kunt de website ook gewoon blijven gebruiken",
+    "install": "Installeren",
+    "notNow": "Niet nu",
+    "trouble": "Lukt het niet?",
+    "forAndroid": "Uitleg voor Android",
+    "forIphone": "Uitleg voor iPhone",
+    "with": {
+      "android": "Android met Chrome",
+      "iphone": "iPhone met Safari"
+    },
+    "guide": {
+      "android": {
+        "title": "Installeren op Android",
+        "text": "Gebruik Chrome."
+      },
+      "iphone": {
+        "title": "Installeren op iPhone",
+        "text": "Gebruik Safari."
+      }
+    },
+    "follow": "Volg deze stappen",
+    "done": "Klaar",
+    "steps": {
+      "android": {
+        "menu": "Open het menu van Chrome",
+        "add": "Kies Toevoegen aan startscherm",
+        "install": "Kies Installeren",
+        "open": "Open EasyGo vanaf uw beginscherm"
+      },
+      "iphone": {
+        "share": "Tik op Delen",
+        "home": "Kies Zet op beginscherm",
+        "webapp": "Zet Open als webapp aan",
+        "confirm": "Tik op Voeg toe"
+      }
+    },
+    "unavailable": {
+      "title": "Installeren kan hier niet",
+      "text": "Uw browser ondersteunt dit niet.",
+      "keep": "U kunt EasyGo gewoon blijven gebruiken",
+      "keepText": "Alles werkt ook op de website.",
+      "other": "Wilt u toch installeren? Open deze website in Chrome op Android of Safari op iPhone.",
+      "action": "Verder op de website"
+    },
+    "installed": {
+      "title": "EasyGo staat al op uw telefoon",
+      "nothing": "U hoeft niets te doen",
+      "text": "Open EasyGo vanaf uw beginscherm.",
+      "remove": "Verwijderen doet u zoals bij elke andere app."
+    },
+    "push": {
+      "askTitle": "Wilt u meldingen op uw telefoon?",
+      "askText": "U krijgt altijd al een e-mail.",
+      "when1": "Als wij uw rit bevestigen",
+      "when2": "Als wij een andere tijd voorstellen",
+      "when3": "Kort voor uw rit",
+      "yes": "Ja, graag",
+      "no": "Nee, alleen e-mail",
+      "onTitle": "Meldingen staan aan",
+      "on": "U krijgt meldingen op dit apparaat",
+      "onText": "Ook onze e-mails blijven komen.",
+      "turnOff": "Meldingen uitzetten",
+      "offTitle": "Meldingen staan uit",
+      "off": "U krijgt gewoon onze e-mails",
+      "offText": "Aanzetten kan in de instellingen van uw telefoon.",
+      "unavailable": "Meldingen op dit apparaat zijn nu niet beschikbaar."
+    },
+    "online": "U heeft weer internet",
+    "onlineText": "Uw ritten zijn bijgewerkt.",
+    "update": {
+      "title": "Er is een nieuwe versie",
+      "text": "Bijwerken duurt een paar seconden.",
+      "now": "Nu bijwerken",
+      "later": "Later",
+      "busy": "We werken EasyGo bij",
+      "busyText": "Dit duurt een paar seconden."
+    },
+    "offline": {
+      "title": "U heeft geen internet",
+      "text": "Controleer uw verbinding. Daarna kunt u verder.",
+      "ride": "Uw bevestigde rit gaat gewoon door",
+      "rideText": "Ook als u nu geen internet heeft.",
+      "privateTitle": "Dit kunnen we nu niet tonen",
+      "privateText": "Voor uw veiligheid bewaren we ritten en betalingen niet op uw telefoon.",
+      "privateAction": "Maak verbinding met internet om uw rit te zien.",
+      "retry": "Opnieuw proberen"
+    }
+  },
+  "privacyAdmin": {
+    "title": "Privacyverzoeken",
+    "text": "Handel elk verzoek af vóór de einddatum.",
+    "open": "{count, plural, one {# privacyverzoek staat open} other {# privacyverzoeken staan open}}",
+    "none": "Er staan geen verzoeken open",
+    "kinds": {
+      "EXPORT": "Gegevens opgevraagd",
+      "ERASURE": "Account verwijderd"
+    },
+    "hints": {
+      "EXPORT": "Stuur de klant een overzicht van de ritten, betalingen en gegevens.",
+      "ERASURE": "Controleer welke gegevens u nog moet bewaren, zoals facturen."
+    },
+    "due": "Afhandelen vóór",
+    "note": "Wat heeft u gedaan?",
+    "done": "Afgehandeld",
+    "view": "Verzoeken bekijken"
   }
 }

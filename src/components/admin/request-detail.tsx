@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { RoutePoints, useRideTitle } from "@/components/booking/ride-details";
-import { PaymentStatus, RideStatus } from "@/components/ui/badge";
+import { PaymentStatus, RefundStatus, RideStatus } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert } from "@/components/ui/feedback";
@@ -19,6 +19,7 @@ import { useFormat } from "@/i18n/use-format";
 import type { BookingFinance } from "@/server/finance";
 import type { RequestDetail as Detail } from "@/server/requests";
 import { AssignmentFields, bookingStatusKey, ConflictAlert, CostRows, PlanningRows, rideStatusKey } from "./planning";
+import { RideActions } from "./cancellations";
 import { RideProgress } from "./payments";
 import { useSubmit } from "./use-submit";
 
@@ -133,7 +134,27 @@ export function RequestDetail({ request, payment }: { request: Detail; payment?:
           {proposal && <ProposalActions request={request} />}
           {!open && !proposal && <Current request={request} />}
           {rides.map((ride, index) => (ride.status === "CONFIRMED" || ride.status === "IN_PROGRESS") && <RideProgress key={`${ride.id}-${ride.revision}`} ride={ride} title={many ? title(index) : undefined} />)}
-          {payment && (request.status === "CONFIRMED" || request.status === "COMPLETED") && <PaymentCard id={request.id} payment={payment} />}
+          {rides.map((ride, index) => (ride.status === "CONFIRMED" || ride.status === "IN_PROGRESS") && <RideActions key={`actions-${ride.id}-${ride.revision}`} ride={ride} title={many ? title(index) : undefined} />)}
+          {request.cancellations.map((item) => (
+            <Card key={item.id} className="grid gap-3">
+              <h2 className="text-section">{t("review.cancellation")}</h2>
+              <div>{item.refund && <RefundStatus status={item.refund} />}</div>
+              <dl>
+                <DetailRow label={t("cancel.receivedAt")}>{format.dateTimeNumeric(item.receivedAt)}</DetailRow>
+                <DetailRow label={t("requests.decision")}>{t(`review.decisions.${item.decision}`)}</DetailRow>
+                {item.feeCents !== null && <DetailRow label={t("review.kept")}>{format.money(item.feeCents)}</DetailRow>}
+              </dl>
+              <ButtonLink href={`/admin/payments/cancellations/${item.id}`} variant={item.decision === "REVIEW" ? "primary" : "secondary"}>
+                {t(item.decision === "REVIEW" ? "ride.assess" : "refunds.openCancellation")}
+              </ButtonLink>
+            </Card>
+          ))}
+          {request.incidents.map((item) => (
+            <ButtonLink key={item.id} href={`/admin/payments/incidents/${item.id}`} variant={item.open ? "primary" : "secondary"}>
+              {t(`incident.kinds.${item.kind}`)}
+            </ButtonLink>
+          ))}
+          {payment && (request.status === "CONFIRMED" || request.status === "COMPLETED" || request.cancellations.length > 0) && <PaymentCard id={request.id} payment={payment} />}
           {request.status === "CONFIRMED" && rides.map((ride, index) => ride.status === "CONFIRMED" && ride.assigned && <Assign key={`${ride.id}-${ride.revision}`} ride={ride} assigned={ride.assigned} resources={request.resources} title={many ? title(index) : undefined} />)}
           {active && (
             <Card className="grid gap-4">

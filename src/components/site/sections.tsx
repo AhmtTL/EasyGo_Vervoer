@@ -1,4 +1,4 @@
-import { Check, MapPin, type LucideIcon } from "lucide-react";
+import { CarFront, Check, ClipboardPen, MapPin, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -62,15 +62,16 @@ export function InfoCards({ items, columns = 3 }: { items: { title: ReactNode; t
   );
 }
 
-export function NumberedSteps({ items }: { items: { title: ReactNode; text: ReactNode }[] }) {
+export function NumberedSteps({ items }: { items: { title: ReactNode; text: ReactNode; icon?: LucideIcon }[] }) {
   return (
     <ol className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-      {items.map(({ title, text }, index) => (
+      {items.map(({ title, text, icon: Icon }, index) => (
         <li key={index}>
-          <span aria-hidden className="numeric flex size-10 items-center justify-center rounded-pill bg-primary font-semibold text-on-primary">
-            {index + 1}
-          </span>
-          <h3 className="mt-3 text-section">{title}</h3>
+          <div aria-hidden className="flex items-center gap-2">
+            <span className={cx("numeric flex size-12 shrink-0 items-center justify-center rounded-pill font-semibold", Icon && index === items.length - 1 ? "bg-accent text-on-accent" : "bg-primary text-on-primary")}>{Icon ? <Icon className="size-5" /> : index + 1}</span>
+            {index < items.length - 1 && <span className="hidden h-0.5 flex-1 rounded-pill bg-primary/60 xl:block" />}
+          </div>
+          <h3 className="mt-3 text-section">{Icon ? `${index + 1}. ` : ""}{title}</h3>
           <p className="mt-1 text-muted">{text}</p>
         </li>
       ))}
@@ -78,11 +79,13 @@ export function NumberedSteps({ items }: { items: { title: ReactNode; text: Reac
   );
 }
 
+const stepIcons = { s1: Search, s2: ClipboardPen, s3: Check, s4: CarFront };
+
 export async function HowItWorks() {
   const { t } = await siteFacts();
   return (
     <Section title={t("steps.title")}>
-      <NumberedSteps items={(["s1", "s2", "s3", "s4"] as const).map((key) => ({ title: t(`steps.${key}.title`), text: t(`steps.${key}.text`) }))} />
+      <NumberedSteps items={(["s1", "s2", "s3", "s4"] as const).map((key) => ({ title: t(`steps.${key}.title`), text: t(`steps.${key}.text`), icon: stepIcons[key] }))} />
     </Section>
   );
 }
@@ -101,11 +104,11 @@ export async function PriceSection({ linked }: { linked?: boolean }) {
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div>
           <p className="max-w-2xl text-muted">{t("price.text")}</p>
-          <dl className="mt-6 grid gap-4 md:grid-cols-3">
+          <dl className="mt-6 max-w-2xl divide-y divide-hairline border-b border-hairline">
             {rates.map(([amount, label]) => (
-              <div key={label} className="flex flex-col-reverse justify-end">
+              <div key={label} className="flex flex-row-reverse items-center justify-end gap-6 py-3">
                 <dt className="text-muted">{label}</dt>
-                <dd className="numeric text-heading">{amount}</dd>
+                <dd className="numeric min-w-28 text-heading text-primary">{amount}</dd>
               </div>
             ))}
           </dl>
@@ -116,11 +119,13 @@ export async function PriceSection({ linked }: { linked?: boolean }) {
             </Link>
           )}
         </div>
-        <Card className="bg-canvas!">
-          <p className="text-label font-semibold text-muted">{t("price.example")}</p>
+        <Card className="overflow-hidden">
+          <div className="-mx-5 -mt-5 bg-navy px-5 py-4 text-on-navy">
+          <p className="text-label font-semibold text-on-navy-muted">{t("price.example")}</p>
           <h3 className="text-section">
             <RouteLabel from={base} to="Utrecht" />
           </h3>
+          </div>
           <dl className="mt-3">
             <DetailRow label={all("price.distance")}>{all("common.km", { value: 20 })}</DetailRow>
             <DetailRow label={all("price.duration")}>{all("common.minutes", { value: 30 })}</DetailRow>

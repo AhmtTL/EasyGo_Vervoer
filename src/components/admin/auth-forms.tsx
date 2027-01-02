@@ -12,10 +12,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { go, type NextStep } from "./go";
 import { useSubmit } from "./use-submit";
 
-
 const noSubscribe = () => () => undefined;
 /** Anahtar adresin # bölümündedir ve sunucuya kendiliğinden gitmez. null: sayfa henüz tarayıcıda açılmadı. */
-const useToken = () => useSyncExternalStore(noSubscribe, () => window.location.hash.slice(1), () => null);
+export const useToken = () => useSyncExternalStore(noSubscribe, () => window.location.hash.slice(1), () => null);
 
 export const onSubmit = (run: () => unknown) => (event: FormEvent) => {
   event.preventDefault();

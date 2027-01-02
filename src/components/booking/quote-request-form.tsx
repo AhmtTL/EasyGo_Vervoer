@@ -10,13 +10,13 @@ import { Alert } from "@/components/ui/feedback";
 import { TextArea } from "@/components/ui/field";
 import { Card, DetailRow, SkeletonCard } from "@/components/ui/surface";
 import { ContactFields, emptyContact, nameIn } from "./details-form";
-import { clearDraft, saveDraft, useDraft, type DraftPoint } from "./draft";
+import { clearDraft, saveDraft, useDraft, type DraftContact, type DraftPoint } from "./draft";
 import { RideSummary } from "./trip-form";
 
 const pointText = ({ place, text }: DraftPoint) => (place ? [place.label, place.detail].filter(Boolean).join(", ") : text.trim());
 
 /** Otomatik fiyat verilemeyen rota. Yolculuk oluşturmaz ve tutar göstermez. */
-export function QuoteRequestForm({ popular }: { popular: PlaceOption[] }) {
+export function QuoteRequestForm({ popular, member = emptyContact }: { popular: PlaceOption[]; member?: DraftContact }) {
   const t = useTranslations();
   const locale = useLocale();
   const draft = useDraft();
@@ -60,7 +60,7 @@ export function QuoteRequestForm({ popular }: { popular: PlaceOption[] }) {
       </>
     );
   }
-  const values = draft.contact ?? emptyContact;
+  const values = draft.contact ?? member;
   const empty = draft.rides.some((ride) => ride.points.some((point) => !pointText(point)));
   return (
     <>
