@@ -29,7 +29,7 @@ export default defineConfig({
     { name: "tarife", testMatch: "fares.spec.ts", dependencies: ["giriş"], use: { storageState: ownerState } },
     // Ekranlar açık taslak ister; yayın akışları bittikten sonra paralel koşar.
     { name: "tarife ekranları", testMatch: "fares-screens.spec.ts", dependencies: ["tarife"], use: { storageState: ownerState } },
-    { name: "talepler", testMatch: ["decisions.spec.ts", "payments.spec.ts"], dependencies: ["giriş"], use: { storageState: ownerState } },
+    { name: "talepler", testMatch: ["decisions.spec.ts", "payments.spec.ts", "cancellations.spec.ts"], dependencies: ["giriş"], use: { storageState: ownerState } },
     { name: "site", testMatch: ["site.spec.ts", "booking.spec.ts"] },
     { name: "ortak", testMatch: ["components.spec.ts", "visual.spec.ts"] },
   ],

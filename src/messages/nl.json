@@ -487,7 +487,13 @@
       "countedCents": "Vul het getelde bedrag in",
       "explanation": "Leg het verschil kort uit",
       "resolution": "Schrijf kort wat u heeft besloten",
-      "received": "Bevestig dat u het geld heeft ontvangen"
+      "received": "Bevestig dat u het geld heeft ontvangen",
+      "dispute": "Leg uit waarom u het niet eens bent",
+      "feeCents": "Dit bedrag mag niet",
+      "netLossCents": "Vul een bedrag in, of 0",
+      "explanationCustomer": "Leg uw besluit uit aan de klant",
+      "evidenceNote": "Vul het kenmerk van de overboeking in",
+      "receivedAt": "Kies een moment tussen de bevestiging en nu"
     },
     "TWO_FACTOR_INACTIVE": "Inloggen in twee stappen staat al uit.",
     "VERSION_PUBLISHED": "Deze versie is al gepubliceerd en kan niet meer worden gewijzigd.",
@@ -534,7 +540,15 @@
     "DAY_CLOSED": "Deze dag is al afgesloten.",
     "RIDE_STATE": "De status van deze rit is net gewijzigd. De pagina is bijgewerkt.",
     "RIDE_TOO_EARLY": "U kunt een rit vanaf 2 uur voor de ophaaltijd starten.",
-    "DOCUMENT_NOT_READY": "De pdf wordt nog gemaakt. Probeer het over een minuut opnieuw."
+    "DOCUMENT_NOT_READY": "De pdf wordt nog gemaakt. Probeer het over een minuut opnieuw.",
+    "TERMS_MOVED": "De kosteloze termijn is net voorbij. Lees de nieuwe voorwaarden en bevestig opnieuw.",
+    "CAP_EXCEEDED": "Dit bedrag is hoger dan toegestaan.",
+    "DISPUTE_EXISTS": "U heeft al bezwaar gemaakt.",
+    "NO_DISPUTE": "Tegen dit besluit is geen bezwaar mogelijk.",
+    "FILE_INVALID": "Kies een pdf, jpg of png van maximaal 5 MB.",
+    "PICKUP_AHEAD": "De ophaaltijd is nog niet voorbij.",
+    "REFUND_OPEN": "Deze terugbetaling loopt nog. Controleer eerst de status.",
+    "REFUND_DONE": "Er is al een nieuwe terugbetaling voor dit bedrag."
   },
   "users": {
     "title": "Gebruikers en rechten",
@@ -802,7 +816,13 @@
       "ride": {
         "reassigned": "Auto of chauffeur gewijzigd",
         "started": "Rit gestart",
-        "completed": "Rit afgerond"
+        "completed": "Rit afgerond",
+        "cancelled": "Rit geannuleerd door de klant",
+        "cancelled_by_us": "Rit geannuleerd door ons",
+        "moved": "Nieuwe tijd afgesproken",
+        "no_show": "Klant niet verschenen",
+        "terminated": "Rit eerder gestopt",
+        "incident_resolved": "Gebeurtenis afgehandeld"
       },
       "hours": {
         "saved": "Werktijden gewijzigd"
@@ -814,13 +834,26 @@
       "payment": {
         "recorded": "Betaling in de taxi vastgelegd",
         "link_sent": "Betaallink gemaild",
-        "review_resolved": "Betaling gecontroleerd"
+        "review_resolved": "Betaling gecontroleerd",
+        "difference_closed": "Verschil met de betaaldienst afgerond"
       },
       "day": {
         "closed": "Dag afgesloten"
       },
       "document": {
         "resent": "Document opnieuw gemaild"
+      },
+      "cancellation": {
+        "evidence_added": "Bewijs van schade toegevoegd",
+        "charged": "Annuleringskosten ingehouden",
+        "waived": "Geen annuleringskosten"
+      },
+      "dispute": {
+        "resolved": "Bezwaar beantwoord"
+      },
+      "refund": {
+        "retried": "Terugbetaling opnieuw aangevraagd",
+        "by_hand": "Terugbetaling zelf vastgelegd"
       }
     },
     "fields": {
@@ -835,7 +868,8 @@
       "date": "datum",
       "expectedCents": "verwacht",
       "countedCents": "geteld",
-      "number": "nummer"
+      "number": "nummer",
+      "pickupAt": "ophaaltijd"
     },
     "seats": "{count} plaatsen",
     "perPeriod": "{value} min"
@@ -954,6 +988,55 @@
       "subject": "Uw betaling voor rit {ref} staat nog open",
       "heading": "Uw betaling is nog niet afgerond",
       "text": "Er staat nog {amount} open. Uw rit blijft bevestigd. Is het bedrag al afgeschreven? Neem dan eerst contact met ons op."
+    },
+    "cancelled": {
+      "subject": "Uw rit {ref} is geannuleerd",
+      "subjectReview": "Annulering van rit {ref}",
+      "heading": "Uw rit is geannuleerd",
+      "text": "We hebben uw annulering verwerkt.",
+      "byUs": "We kunnen deze rit helaas niet rijden. Onze excuses.",
+      "review": "We beoordelen of er kosten zijn gemaakt. De maximale kosten zijn {limit}. U krijgt onze beslissing per e-mail.",
+      "refund": "U krijgt {amount} terug. Het geld is nog niet teruggestort. We mailen u als dat is gebeurd.",
+      "free": "U betaalt niets.",
+      "remaining": "Uw andere rit gaat gewoon door",
+      "button": "Uw reservering bekijken",
+      "officeSubject": "Annulering {ref}",
+      "officeHeading": "Een klant heeft geannuleerd",
+      "officeReview": "Dit is na de kosteloze termijn. Beoordeel of er kosten zijn.",
+      "officeFree": "Dit is op tijd en kosteloos. De taxi is weer vrij."
+    },
+    "decided": {
+      "subject": "Onze beslissing over rit {ref}",
+      "heading": "Onze beslissing over uw annulering",
+      "fee": "De annuleringskosten zijn {fee}.",
+      "free": "We brengen geen kosten in rekening.",
+      "refund": "We hebben een terugbetaling van {amount} aangevraagd. We mailen u als het geld is teruggestort.",
+      "unpaid": "U krijgt hierover apart bericht van ons.",
+      "button": "Beslissing bekijken"
+    },
+    "refunded": {
+      "subject": "Terugbetaling voor rit {ref}",
+      "heading": "We hebben {amount} terugbetaald",
+      "text": "We hebben {amount} teruggestort. De correctie op uw factuur zit als pdf in de bijlage."
+    },
+    "dispute": {
+      "subject": "We hebben uw bezwaar ontvangen · rit {ref}",
+      "heading": "We hebben uw bezwaar ontvangen",
+      "text": "We bekijken uw rit opnieuw en sturen ons antwoord naar dit e-mailadres.",
+      "officeSubject": "Bezwaar bij rit {ref}",
+      "officeHeading": "Een klant maakt bezwaar",
+      "officeText": "Lees de uitleg van de klant en stuur uw antwoord vanuit het paneel."
+    },
+    "disputeDone": {
+      "subject": "Ons antwoord op uw bezwaar · rit {ref}",
+      "heading": "Ons antwoord op uw bezwaar",
+      "upheld": "We geven u gelijk. De kosten zijn nu {fee}. Het verschil krijgt u terug.",
+      "rejected": "Onze beslissing blijft gelijk."
+    },
+    "moved": {
+      "subject": "Nieuwe tijd voor rit {ref}",
+      "heading": "Uw rit heeft een nieuwe tijd",
+      "text": "Zoals afgesproken halen we u op: {when}. De prijs blijft gelijk."
     }
   },
   "versions": {
@@ -2270,6 +2353,13 @@
       "driver": "Chauffeur",
       "vehicle": "Auto",
       "note": "Dit ritbewijs is geen betaalbewijs. Uw factuur krijgt u na betaling."
+    },
+    "credit": {
+      "title": "Correctie {number}",
+      "original": "Hoort bij factuur",
+      "paidBack": "Terugbetaald op",
+      "total": "Totaal terugbetaald, incl. btw",
+      "note": "Deze correctie hoort bij de oorspronkelijke factuur. Die factuur verandert niet."
     }
   },
   "finance": {
@@ -2282,7 +2372,8 @@
     "tabs": {
       "label": "Betalingen",
       "payments": "Betalingen",
-      "day": "Dagafsluiting"
+      "day": "Dagafsluiting",
+      "refunds": "Terugbetalingen"
     },
     "record": "Betaling in de taxi vastleggen",
     "recordShort": "Vastleggen",
@@ -2340,7 +2431,7 @@
     "received": "Ontvangen",
     "receivedOn": "Ontvangen op",
     "resolution": "Wat heeft u besloten?",
-    "resolutionHint": "Dit boekt geen geld terug. Regel een terugbetaling eerst bij uw betaaldienst.",
+    "resolutionHint": "Dit boekt geen geld terug. Regel dat eerst bij uw betaaldienst.",
     "resolve": "Controle afronden",
     "resolved": "Controle afgerond",
     "resolvedBy": "Afgerond door {name}: {text}",
@@ -2398,7 +2489,8 @@
       },
       "filter": {
         "INVOICE": "Facturen",
-        "RIDE_RECEIPT": "Ritbewijzen"
+        "RIDE_RECEIPT": "Ritbewijzen",
+        "CREDIT_NOTE": "Correcties"
       },
       "paidWith": "Betaald met",
       "gross": "Totaal incl. btw",
@@ -2490,5 +2582,248 @@
         "PENDING": "Nog in behandeling"
       }
     }
+  },
+  "cancel": {
+    "title": "Rit annuleren",
+    "action": "{name} annuleren",
+    "keep": "Rit houden",
+    "which": "Welke rit wilt u annuleren?",
+    "otherStays": "Uw andere rit verandert niet.",
+    "both": "Beide ritten",
+    "together": "Samen, {amount}",
+    "otherTime": "Andere tijd nodig? Neem contact met ons op. Een nieuwe tijd geldt pas als wij allebei akkoord zijn.",
+    "receivedAt": "Geannuleerd op",
+    "paid": "Betaald",
+    "back": "U krijgt terug",
+    "minimum": "U krijgt minimaal terug",
+    "maximum": "U betaalt maximaal",
+    "seen": "Maximum dat u vooraf zag",
+    "loss": "Aantoonbare schade",
+    "fee": "Kosten voor u",
+    "calculation": "Berekening",
+    "calculationTitle": "Zo hebben we gerekend",
+    "yourRefund": "Uw terugbetaling",
+    "explanation": "Uitleg",
+    "free": {
+      "intro": "U bent op tijd. Annuleren is kosteloos.",
+      "back": "U krijgt {amount} terug",
+      "title": "Uw {name} annuleren is kosteloos",
+      "until": "Kosteloos annuleren kan tot en met {when}."
+    },
+    "late": {
+      "intro": "De kosteloze termijn is voorbij sinds {time}.",
+      "since": "De kosteloze termijn liep tot en met {when}.",
+      "maximum": "U betaalt maximaal {amount}",
+      "text": "Alleen als wij schade kunnen aantonen. Anders krijgt u alles terug.",
+      "textUnpaid": "Alleen als wij schade kunnen aantonen. Anders betaalt u niets.",
+      "what": "Wat gebeurt er?",
+      "now": "Uw rit wordt meteen geannuleerd",
+      "check": "Wij bekijken of er schade is",
+      "mail": "U krijgt onze beslissing met uitleg",
+      "action": "Toch annuleren",
+      "received": "We ontvingen uw annulering op {when}.",
+      "decision": "We mailen u onze beslissing met de berekening."
+    },
+    "closed": {
+      "title": "Online annuleren kan nu niet",
+      "text": "Uw rit is al geannuleerd, begonnen of de ophaaltijd is voorbij. Neem contact met ons op als u vragen heeft."
+    },
+    "done": {
+      "title": "Uw rit is geannuleerd",
+      "titleMany": "Uw ritten zijn geannuleerd",
+      "partTitle": "Uw {name} is geannuleerd",
+      "partReview": "Uw andere rit verandert niet. We beoordelen of er kosten zijn voor de geannuleerde rit.",
+      "onTime": "U annuleerde op tijd.",
+      "byUs": "Wij konden deze rit niet rijden.",
+      "back": "U krijgt {amount} terug.",
+      "onItsWay": "U krijgt {amount} terug. Het geld is nog onderweg.",
+      "payNothing": "U betaalt niets.",
+      "mail": "We mailen u als het geld is teruggestort",
+      "mailNothing": "We mailen u een bevestiging",
+      "to": "Naar {email}"
+    },
+    "next": {
+      "decision": "U krijgt onze beslissing per e-mail",
+      "decisionText": "Met de reden en de berekening.",
+      "money": "Uw geld komt terug",
+      "moneyText": "Op de rekening waarmee u betaalde.",
+      "moneyBank": "Wij nemen contact op over uw rekeningnummer.",
+      "credit": "U krijgt een correctie op uw factuur",
+      "creditText": "Die mailen we u."
+    },
+    "decision": {
+      "title": "Onze beslissing over uw annulering",
+      "partial": "U krijgt {amount} van {paid} terug.",
+      "unpaid": "Hieronder ziet u onze berekening.",
+      "full": "U krijgt alles terug",
+      "nothing": "U betaalt niets",
+      "noLoss": "Wij brengen geen kosten in rekening."
+    },
+    "dispute": {
+      "action": "Bezwaar maken",
+      "intro": "Bent u het niet eens met onze beslissing? Leg uit waarom.",
+      "why": "Waarom bent u het niet eens?",
+      "hint": "Zet geen betaalgegevens in dit bericht",
+      "send": "Bezwaar versturen",
+      "after": "Wat gebeurt er daarna?",
+      "step1": "U krijgt een bevestiging",
+      "step2": "We bekijken uw rit opnieuw",
+      "step2Text": "Met uw uitleg erbij.",
+      "step3": "Komen we er samen niet uit?",
+      "scheme": "[Geschillenregeling wordt nog bevestigd.]",
+      "sent": "We hebben uw bezwaar ontvangen",
+      "sentText": "We sturen ons antwoord naar uw e-mailadres.",
+      "none": "Er is niets om bezwaar tegen te maken",
+      "noneText": "Er zijn geen kosten in rekening gebracht of u heeft al bezwaar gemaakt.",
+      "states": {
+        "OPEN": "We bekijken uw bezwaar",
+        "UPHELD": "Uw bezwaar is toegekend",
+        "REJECTED": "Onze beslissing blijft gelijk"
+      }
+    }
+  },
+  "review": {
+    "title": "Annuleringen beoordelen",
+    "cancellation": "Annulering",
+    "one": "Annulering {ref}",
+    "when": "Geannuleerd op {received}. Ophalen was om {pickup}.",
+    "waiting": "{count, plural, =0 {Er wachten geen annuleringen op uw besluit.} one {# annulering wacht op uw besluit.} other {# annuleringen wachten op uw besluit.}}",
+    "none": "Alles is beoordeeld",
+    "noneText": "Nieuwe late annuleringen ziet u hier.",
+    "maximum": "Maximaal",
+    "rule": "Zonder besluit worden er nooit kosten ingehouden",
+    "ruleText": "Zonder bewijs van schade krijgt de klant alles terug.",
+    "disputes": "Bezwaren",
+    "incidents": "Gebeurtenissen tijdens de rit",
+    "rate": "{rate}% van {amount}",
+    "cap": "Maximum K{tier}",
+    "noProof": "Geen bewijs",
+    "allowed": "U mag maximaal inhouden",
+    "customerReason": "Reden van de annulering",
+    "replaced": "Deze tijd is opnieuw gebruikt",
+    "replacedText": "Een nieuwe rit in dezelfde tijd verlaagt uw schade. Houd daar rekening mee.",
+    "evidence": "Bewijs van de schade",
+    "noEvidence": "Nog geen bewijs toegevoegd.",
+    "addedBy": "Toegevoegd door {name}, {when}",
+    "addEvidence": "Bewijs toevoegen",
+    "evidenceAdded": "Het bewijs is opgeslagen",
+    "chooseFile": "Bestand kiezen",
+    "fileHint": "Pdf, jpg of png, maximaal 5 MB",
+    "lossTotal": "Totale netto schade",
+    "lossHint": "Tel al het bewijs op en trek besparingen af",
+    "evidenceNote": "Wat toont dit aan?",
+    "decision": "Uw besluit",
+    "tooHigh": "Dit bedrag is te hoog",
+    "tooHighText": "U kunt maximaal {amount} inhouden.",
+    "noLoss": "Er is geen schade aangetoond",
+    "noLossText": "U kunt dan niets inhouden. De klant krijgt alles terug.",
+    "keep": "Inhouden",
+    "keepHint": "Tussen € 0,00 en {amount}",
+    "keepNone": "Zonder bewijs altijd € 0,00",
+    "keepMax": "Maximaal {amount}",
+    "customerGets": "De klant krijgt terug",
+    "invalid": "Nog niet geldig",
+    "unpaid": "Deze klant heeft nog niet betaald. Vraag kosten apart aan de klant.",
+    "explanation": "Uitleg voor de klant",
+    "explanationHint": "De klant ziet deze tekst en de berekening",
+    "send": "Besluit versturen",
+    "sendTitle": "Besluit versturen?",
+    "sendText": "U houdt {fee} in en vraagt {amount} terugbetaling aan. De klant krijgt uw uitleg per e-mail.",
+    "sendTextUnpaid": "De kosten worden vastgesteld op {fee}. De klant krijgt uw uitleg per e-mail.",
+    "keepNothing": "Niets inhouden",
+    "refundAll": "Alles terugbetalen",
+    "sent": "Het besluit wordt gemaild",
+    "requested": "Terugbetaling van {amount} is aangevraagd",
+    "requestedText": "Nog niet afgerond. U ziet hier wanneer de betaling is bevestigd.",
+    "state": "Stand van zaken",
+    "kept": "Ingehouden",
+    "toRefund": "Terug te betalen",
+    "by": "Besluit door",
+    "back": "Terug naar overzicht",
+    "decisions": {
+      "FREE": "Kosteloos",
+      "REVIEW": "Wacht op uw besluit",
+      "WAIVED": "Niets ingehouden",
+      "CHARGED": "Kosten ingehouden"
+    },
+    "dispute": "Bezwaar van de klant",
+    "answer": "Antwoord op het bezwaar",
+    "newFee": "Kosten na het bezwaar",
+    "newFeeHint": "Nu {amount}. Lager betekent dat het bezwaar is toegekend.",
+    "sendAnswer": "Antwoord versturen",
+    "disputeSent": "Het antwoord wordt gemaild"
+  },
+  "refunds": {
+    "title": "Terugbetalingen",
+    "one": "Terugbetaling",
+    "subtitle": "Elke terugbetaling heeft een eigen status.",
+    "detail": "Terugbetaling {ref}",
+    "toReview": "{count, plural, one {# annulering of gebeurtenis wacht op uw besluit} other {# annuleringen of gebeurtenissen wachten op uw besluit}}",
+    "none": "Er zijn nog geen terugbetalingen",
+    "noneText": "Na een annulering ziet u hier de stand van zaken.",
+    "last": "Laatste stap",
+    "difference": "Online betalingen van {date} kloppen niet",
+    "differenceText": "Bij ons {ours}, bij de betaaldienst {theirs}.",
+    "replaced": "Deze terugbetaling is vervangen",
+    "replacedText": "Er is een nieuwe terugbetaling voor hetzelfde bedrag.",
+    "failed": "Deze terugbetaling is niet gelukt",
+    "failedText": "De klant heeft nog geen {amount} ontvangen.",
+    "byHand": "Maak dit bedrag zelf over",
+    "byHandText": "De klant betaalde in de taxi. Vraag het rekeningnummer en maak {amount} over.",
+    "whatHappened": "Wat is er gebeurd?",
+    "requested": "Aangevraagd",
+    "by": "Door",
+    "provider": "Melding van de betaaldienst",
+    "proof": "Bewijs",
+    "codes": {
+      "NO_ANSWER": "Nog geen antwoord",
+      "PROVIDER_REJECTED": "Geweigerd",
+      "PROVIDER_FAILED": "Niet uitgevoerd",
+      "AMOUNT_MISMATCH": "Bedrag klopt niet"
+    },
+    "checkFirst": "Kijk eerst of er al geld is teruggestort. Zo voorkomt u dat de klant dubbel geld krijgt.",
+    "check": "Status controleren",
+    "checked": "De status is gecontroleerd",
+    "retry": "Opnieuw terugbetalen",
+    "retried": "De terugbetaling is opnieuw aangevraagd",
+    "manual": "Handmatig uitzoeken",
+    "manualTitle": "Zelf terugbetaald?",
+    "manualText": "Leg dit pas vast als {amount} echt is overgemaakt. De klant krijgt dan een correctie op de factuur.",
+    "reference": "Kenmerk van de overboeking",
+    "referenceHint": "Vul geen volledig rekeningnummer in",
+    "record": "Terugbetaling vastleggen",
+    "recorded": "De terugbetaling is vastgelegd",
+    "openCancellation": "Annulering openen"
+  },
+  "incident": {
+    "title": "Gebeurtenis",
+    "kinds": {
+      "NO_SHOW": "Klant niet verschenen",
+      "TERMINATED_EARLY": "Rit eerder gestopt"
+    },
+    "reported": "Gemeld op",
+    "rule": "Hier geldt geen standaardregel",
+    "ruleText": "Overleg met de klant en beslis zelf of u geld teruggeeft.",
+    "refund": "Terugbetalen",
+    "noShowText": "De rit vervalt en de taxi is weer vrij. Er worden geen kosten automatisch berekend.",
+    "stopText": "De rit wordt afgerond. U beslist daarna of de klant geld terugkrijgt."
+  },
+  "rideActions": {
+    "title": "Rit wijzigen",
+    "move": "Andere tijd",
+    "moveText": "Nu: {when}. De prijs blijft gelijk. De klant krijgt de nieuwe tijd per e-mail.",
+    "agreed": "De klant is akkoord met deze tijd",
+    "agreedError": "Spreek de nieuwe tijd eerst met de klant af",
+    "moved": "De nieuwe tijd is opgeslagen",
+    "conflict": "Kies een andere tijd. De oude tijd staat nog vast.",
+    "who": "Wie annuleert?",
+    "customer": "De klant",
+    "customerHint": "Kosteloos tot en met {when}",
+    "company": "Wij",
+    "companyHint": "De klant betaalt nooit kosten",
+    "received": "Wanneer meldde de klant dit?",
+    "receivedHint": "Leeg betekent: nu",
+    "cancelled": "De rit is geannuleerd",
+    "reported": "De gebeurtenis is vastgelegd"
   }
 }

@@ -14,7 +14,7 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/admin/i
   const text = (name: string) => (typeof query[name] === "string" ? query[name].slice(0, 100) : "");
   const page = Math.max(1, Number.parseInt(text("page"), 10) || 1);
   const type = text("type");
-  const { rows, total } = await listDocuments(getDb(), { search: text("q"), type: type === "INVOICE" || type === "RIDE_RECEIPT" ? type : null, month: null, page });
+  const { rows, total } = await listDocuments(getDb(), { search: text("q"), type: type === "INVOICE" || type === "RIDE_RECEIPT" || type === "CREDIT_NOTE" ? type : null, month: null, page });
   return (
     <>
       <PageHeader title={t("admin.invoices")} subtitle={t("finance.invoices.subtitle")} />

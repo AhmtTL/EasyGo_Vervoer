@@ -178,7 +178,7 @@ export const schemas = {
     })
     .refine((value) => (value.latitude === null) === (value.longitude === null), { path: ["longitude"] })
     .refine((value) => !value.active || value.latitude !== null, { path: ["latitude"] }),
-  move: z.object({ direction: z.enum(["up", "down"]) }),
+  order: z.object({ direction: z.enum(["up", "down"]) }),
   review: z.object({ reviewOutOfRegion: z.boolean() }),
   trip: z.object({
     /** Yalnız yönetici ucunda okunur. */
@@ -227,6 +227,16 @@ export const schemas = {
     .object({ method: z.enum(["CASH", "POS"]), amountCents: cents.min(1), terminalRef: optionalText(40), received: z.literal(true) })
     .refine((value) => value.method === "CASH" || value.terminalRef !== null, { path: ["terminalRef"] }),
   resolution: z.object({ resolution: text(600) }),
+  guestCancel: z.object({ token: bookingToken, rideIds: z.array(z.uuid()).min(1).max(MAX_RIDES), free: z.boolean(), reason: optionalText(600) }),
+  staffCancel: z.object({ initiator: z.enum(["CUSTOMER", "COMPANY"]), receivedAt: z.iso.datetime({ offset: true }).nullable(), reason: text(600) }),
+  decision: z.object({ feeCents: cents, reason: optionalText(1000) }),
+  evidence: z.object({ name: text(120), content: z.base64().min(8).max(7_000_000), note: optionalText(300), netLossCents: cents }),
+  dispute: z.object({ token: bookingToken, rideId: z.uuid(), message: text(4000) }),
+  disputeResolution: z.object({ feeCents: cents, resolution: text(1000) }),
+  incident: z.object({ kind: z.enum(["NO_SHOW", "TERMINATED_EARLY"]), reason: text(600) }),
+  incidentResolution: z.object({ refundCents: cents, resolution: text(1000) }),
+  refundByHand: z.object({ evidenceNote: text(300) }),
+  move: z.object({ ...chosenMoment, agreed: z.literal(true) }),
   dayClosing: z.object({ date, countedCents: cents, expectedCents: cents, explanation: optionalText(600) }),
   fakePayment: z.object({ outcome: z.enum(["PAID", "FAILED", "CANCELED", "EXPIRED", "PENDING"]) }),
   preferences: z.object({ locale, theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }),

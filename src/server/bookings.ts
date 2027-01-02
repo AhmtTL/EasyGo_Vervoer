@@ -8,6 +8,7 @@ import type { Db } from "@/server/db";
 import { currentDrive } from "@/server/drive";
 import { currentOperation } from "@/server/operations";
 import { jobOf } from "@/server/planning";
+import { cancellationsOf, isFree } from "@/server/cancellations";
 import { documentView } from "@/server/documents";
 import { moneyOf, withMoney } from "@/server/payments";
 import { closeProposal, notifyStaff } from "@/server/expire-proposals";
@@ -107,6 +108,7 @@ export async function viewBooking(db: Db, token: string) {
   const booking = await db.booking.findUniqueOrThrow({ where: { id: await readViewToken(db, token) }, include: { ...withMoney, documents: { orderBy: { issuedAt: "asc" } }, proposals: { orderBy: { createdAt: "desc" }, take: 1, include: { quote: { include: quoteRides } } } } });
   const [proposal] = booking.proposals;
   const offered = proposal && { ACTIVE: booking.status === "ALTERNATIVE_PROPOSED", DECLINED: true, EXPIRED: booking.status === "EXPIRED" }[proposal.status as "ACTIVE"];
+  const [cancellations, balances, now] = [await cancellationsOf(db, booking.id), moneyOf(booking).balances, new Date()];
   const withdrawn = booking.status === "CANCELLED" && booking.rides.every((ride) => ride.status === "NOT_ACCEPTED");
   return {
     ref: booking.ref,
@@ -117,7 +119,16 @@ export async function viewBooking(db: Db, token: string) {
     reason: booking.customerReason,
     payment: { state: moneyOf(booking).state, openCents: moneyOf(booking).openCents },
     documents: booking.documents.map(documentView),
-    rides: booking.rides.map((ride) => rideView(ride.acceptedQuoteRide)),
+    rides: booking.rides.map((ride, index) => ({
+      ...rideView(ride.acceptedQuoteRide),
+      id: ride.id,
+      status: ride.status,
+      paidCents: balances[index]!.paidCents,
+      /** Çevrim içi iptal yalnız alış saatine kadar açıktır. */
+      cancellable: ride.status === "CONFIRMED" && ride.pickupAt > now,
+      free: isFree(ride.acceptedQuoteRide, now),
+      cancellation: cancellations.get(ride.id) ?? null,
+    })),
     totalCents: booking.rides.reduce((sum, ride) => sum + ride.acceptedQuoteRide.grossCents, 0),
     /** Karar bekleyen, reddedilen veya süresi biten son öneri. */
     proposal: offered ? { id: proposal.id, open: proposal.status === "ACTIVE" && proposal.expiresAt > new Date(), expiresAt: proposal.expiresAt.toISOString(), message: proposal.message, rides: proposal.quote.rides.map(rideView), totalCents: proposal.quote.totalCents } : null,

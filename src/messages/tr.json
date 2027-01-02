@@ -487,7 +487,13 @@
       "countedCents": "Sayılan tutarı girin",
       "explanation": "Farkı kısaca açıklayın",
       "resolution": "Kararınızı kısaca yazın",
-      "received": "Parayı aldığınızı onaylayın"
+      "received": "Parayı aldığınızı onaylayın",
+      "dispute": "Neden katılmadığınızı açıklayın",
+      "feeCents": "Bu tutar geçerli değil",
+      "netLossCents": "Bir tutar veya 0 yazın",
+      "explanationCustomer": "Kararınızı müşteriye açıklayın",
+      "evidenceNote": "Havale referansını yazın",
+      "receivedAt": "Onay ile şu an arasında bir zaman seçin"
     },
     "TWO_FACTOR_INACTIVE": "İki adımlı giriş zaten kapalı.",
     "VERSION_PUBLISHED": "Bu sürüm yayımlanmış, artık değiştirilemez.",
@@ -534,7 +540,15 @@
     "DAY_CLOSED": "Bu gün zaten kapatıldı.",
     "RIDE_STATE": "Yolculuğun durumu az önce değişti. Sayfa güncellendi.",
     "RIDE_TOO_EARLY": "Yolculuğu alış saatinden en çok 2 saat önce başlatabilirsiniz.",
-    "DOCUMENT_NOT_READY": "PDF hazırlanıyor. Bir dakika sonra yeniden deneyin."
+    "DOCUMENT_NOT_READY": "PDF hazırlanıyor. Bir dakika sonra yeniden deneyin.",
+    "TERMS_MOVED": "Ücretsiz süre az önce doldu. Yeni koşulu okuyup tekrar onaylayın.",
+    "CAP_EXCEEDED": "Bu tutar izin verilenden yüksek.",
+    "DISPUTE_EXISTS": "Daha önce itiraz ettiniz.",
+    "NO_DISPUTE": "Bu karara itiraz edilemez.",
+    "FILE_INVALID": "En fazla 5 MB boyutunda PDF, JPG veya PNG seçin.",
+    "PICKUP_AHEAD": "Alış saati henüz geçmedi.",
+    "REFUND_OPEN": "Bu iade sürüyor. Önce durumunu kontrol edin.",
+    "REFUND_DONE": "Bu tutar için zaten yeni bir iade var."
   },
   "users": {
     "title": "Kullanıcılar ve yetkiler",
@@ -802,7 +816,13 @@
       "ride": {
         "reassigned": "Araç veya şoför değişti",
         "started": "Yolculuk başlatıldı",
-        "completed": "Yolculuk tamamlandı"
+        "completed": "Yolculuk tamamlandı",
+        "cancelled": "Müşteri yolculuğu iptal etti",
+        "cancelled_by_us": "Yolculuğu biz iptal ettik",
+        "moved": "Yeni saat kararlaştırıldı",
+        "no_show": "Müşteri gelmedi",
+        "terminated": "Yolculuk erken bitti",
+        "incident_resolved": "Olay sonuçlandı"
       },
       "hours": {
         "saved": "Çalışma saatleri değişti"
@@ -814,13 +834,26 @@
       "payment": {
         "recorded": "Taksideki ödeme kaydedildi",
         "link_sent": "Ödeme bağlantısı gönderildi",
-        "review_resolved": "Ödeme incelendi"
+        "review_resolved": "Ödeme incelendi",
+        "difference_closed": "Ödeme hizmetiyle fark kapatıldı"
       },
       "day": {
         "closed": "Gün kapatıldı"
       },
       "document": {
         "resent": "Belge yeniden gönderildi"
+      },
+      "cancellation": {
+        "evidence_added": "Zarar kanıtı eklendi",
+        "charged": "İptal kesintisi yapıldı",
+        "waived": "İptal kesintisi yapılmadı"
+      },
+      "dispute": {
+        "resolved": "İtiraz yanıtlandı"
+      },
+      "refund": {
+        "retried": "İade yeniden istendi",
+        "by_hand": "İade elle kaydedildi"
       }
     },
     "fields": {
@@ -835,7 +868,8 @@
       "date": "tarih",
       "expectedCents": "beklenen",
       "countedCents": "sayılan",
-      "number": "numara"
+      "number": "numara",
+      "pickupAt": "alış zamanı"
     },
     "seats": "{count} koltuk",
     "perPeriod": "{value} dk"
@@ -954,6 +988,55 @@
       "subject": "{ref} yolculuğunun ödemesi bekliyor",
       "heading": "Ödemeniz henüz tamamlanmadı",
       "text": "{amount} ödeme bekliyor. Yolculuğunuz onaylı kalır. Tutar hesabınızdan çekildiyse önce bize ulaşın."
+    },
+    "cancelled": {
+      "subject": "{ref} numaralı yolculuğunuz iptal edildi",
+      "subjectReview": "{ref} numaralı yolculuğun iptali",
+      "heading": "Yolculuğunuz iptal edildi",
+      "text": "İptalinizi işledik.",
+      "byUs": "Maalesef bu yolculuğu yapamıyoruz. Özür dileriz.",
+      "review": "Masraf olup olmadığını inceliyoruz. Üst sınır {limit}. Kararımızı e-postayla göndereceğiz.",
+      "refund": "{amount} geri alacaksınız. Para henüz iade edilmedi. İade edilince size yazacağız.",
+      "free": "Ücret ödemezsiniz.",
+      "remaining": "Diğer yolculuğunuz devam ediyor",
+      "button": "Rezervasyonunuzu görüntüleyin",
+      "officeSubject": "İptal {ref}",
+      "officeHeading": "Bir müşteri iptal etti",
+      "officeReview": "Ücretsiz süreden sonra yapıldı. Masraf olup olmadığını inceleyin.",
+      "officeFree": "Zamanında ve ücretsiz. Taksi yeniden boş."
+    },
+    "decided": {
+      "subject": "{ref} numaralı yolculuk hakkındaki kararımız",
+      "heading": "İptaliniz hakkındaki kararımız",
+      "fee": "İptal ücreti {fee}.",
+      "free": "Sizden ücret almıyoruz.",
+      "refund": "{amount} iade istedik. Para iade edilince size yazacağız.",
+      "unpaid": "Bu konuda size ayrıca ulaşacağız.",
+      "button": "Kararı görüntüleyin"
+    },
+    "refunded": {
+      "subject": "{ref} numaralı yolculuk için iade",
+      "heading": "{amount} iade ettik",
+      "text": "{amount} iade ettik. Faturanızın düzeltme belgesi PDF olarak ektedir."
+    },
+    "dispute": {
+      "subject": "İtirazınızı aldık · yolculuk {ref}",
+      "heading": "İtirazınızı aldık",
+      "text": "Yolculuğunuzu yeniden inceleyip yanıtımızı bu adrese göndereceğiz.",
+      "officeSubject": "{ref} numaralı yolculukta itiraz",
+      "officeHeading": "Bir müşteri itiraz etti",
+      "officeText": "Müşterinin açıklamasını okuyun ve panelden yanıtlayın."
+    },
+    "disputeDone": {
+      "subject": "İtirazınıza yanıtımız · yolculuk {ref}",
+      "heading": "İtirazınıza yanıtımız",
+      "upheld": "Size hak verdik. Ücret artık {fee}. Farkı geri alacaksınız.",
+      "rejected": "Kararımız değişmedi."
+    },
+    "moved": {
+      "subject": "{ref} numaralı yolculuk için yeni saat",
+      "heading": "Yolculuğunuzun yeni saati var",
+      "text": "Anlaştığımız gibi sizi alacağımız zaman: {when}. Fiyat değişmedi."
     }
   },
   "versions": {
@@ -2270,6 +2353,13 @@
       "driver": "Şoför",
       "vehicle": "Araç",
       "note": "Bu belge ödeme kanıtı değildir. Faturanız ödemeden sonra gönderilir."
+    },
+    "credit": {
+      "title": "Düzeltme {number}",
+      "original": "İlgili fatura",
+      "paidBack": "İade tarihi",
+      "total": "Toplam iade, KDV dahil",
+      "note": "Bu düzeltme özgün faturaya aittir. Fatura değişmez."
     }
   },
   "finance": {
@@ -2282,7 +2372,8 @@
     "tabs": {
       "label": "Ödemeler",
       "payments": "Ödemeler",
-      "day": "Gün sonu"
+      "day": "Gün sonu",
+      "refunds": "İadeler"
     },
     "record": "Taksideki ödemeyi kaydet",
     "recordShort": "Kaydet",
@@ -2340,7 +2431,7 @@
     "received": "Alınan",
     "receivedOn": "Alınma zamanı",
     "resolution": "Kararınız nedir?",
-    "resolutionHint": "Bu işlem para iade etmez. İadeyi önce ödeme hizmetinizden yapın.",
+    "resolutionHint": "Bu işlem para iade etmez. Önce ödeme hizmetinizden iade edin.",
     "resolve": "İncelemeyi bitir",
     "resolved": "İnceleme bitti",
     "resolvedBy": "{name} bitirdi: {text}",
@@ -2398,7 +2489,8 @@
       },
       "filter": {
         "INVOICE": "Faturalar",
-        "RIDE_RECEIPT": "Yolculuk belgeleri"
+        "RIDE_RECEIPT": "Yolculuk belgeleri",
+        "CREDIT_NOTE": "Düzeltmeler"
       },
       "paidWith": "Ödeme yolu",
       "gross": "KDV dahil toplam",
@@ -2490,5 +2582,248 @@
         "PENDING": "Hâlâ beklemede"
       }
     }
+  },
+  "cancel": {
+    "title": "Yolculuğu iptal et",
+    "action": "İptal et: {name}",
+    "keep": "Yolculuğu koru",
+    "which": "Hangi yolculuğu iptal etmek istiyorsunuz?",
+    "otherStays": "Diğer yolculuğunuz değişmez.",
+    "both": "Bütün yolculuklar",
+    "together": "Toplam, {amount}",
+    "otherTime": "Başka bir saat mi gerekli? Bize ulaşın. Yeni saat ancak iki taraf da onaylayınca geçerli olur.",
+    "receivedAt": "İptal zamanı",
+    "paid": "Ödenen",
+    "back": "Geri alacağınız",
+    "minimum": "En az geri alacağınız",
+    "maximum": "En fazla ödeyeceğiniz",
+    "seen": "Önceden gördüğünüz üst sınır",
+    "loss": "Kanıtlanan zarar",
+    "fee": "Size yansıyan tutar",
+    "calculation": "Hesaplama",
+    "calculationTitle": "Nasıl hesapladık",
+    "yourRefund": "İadeniz",
+    "explanation": "Açıklama",
+    "free": {
+      "intro": "Süre dolmadı. İptal ücretsiz.",
+      "back": "{amount} geri alacaksınız",
+      "title": "Ücretsiz iptal: {name}",
+      "until": "Ücretsiz iptal {when} anına kadar mümkündür."
+    },
+    "late": {
+      "intro": "Ücretsiz iptal süresi saat {time} itibarıyla doldu.",
+      "since": "Ücretsiz süre {when} anında doldu.",
+      "maximum": "En fazla {amount} ödersiniz",
+      "text": "Yalnız zararımızı kanıtlayabilirsek. Aksi hâlde tamamını geri alırsınız.",
+      "textUnpaid": "Yalnız zararımızı kanıtlayabilirsek. Aksi hâlde ücret ödemezsiniz.",
+      "what": "Ne olacak?",
+      "now": "Yolculuğunuz hemen iptal edilir",
+      "check": "Zarar olup olmadığını inceleriz",
+      "mail": "Kararımızı açıklamasıyla göndeririz",
+      "action": "Yine de iptal et",
+      "received": "İptalinizi {when} tarihinde aldık.",
+      "decision": "Kararımızı hesaplamasıyla birlikte e-postayla göndereceğiz."
+    },
+    "closed": {
+      "title": "Şu an çevrim içi iptal edilemiyor",
+      "text": "Yolculuğunuz zaten iptal edildi, başladı veya alış saati geçti. Sorunuz varsa bize ulaşın."
+    },
+    "done": {
+      "title": "Yolculuğunuz iptal edildi",
+      "titleMany": "Yolculuklarınız iptal edildi",
+      "partTitle": "İptal edildi: {name}",
+      "partReview": "Diğer yolculuğunuz değişmez. İptal edilen yolculuk için ücret olup olmadığını inceliyoruz.",
+      "onTime": "Zamanında iptal ettiniz.",
+      "byUs": "Bu yolculuğu yapamadık.",
+      "back": "{amount} geri alacaksınız.",
+      "onItsWay": "{amount} geri alacaksınız. Para henüz yolda.",
+      "payNothing": "Ücret ödemezsiniz.",
+      "mail": "Para iade edildiğinde size e-posta göndereceğiz",
+      "mailNothing": "Size onay e-postası göndereceğiz",
+      "to": "{email} adresine"
+    },
+    "next": {
+      "decision": "Kararımızı e-postayla alırsınız",
+      "decisionText": "Gerekçe ve hesaplamayla birlikte.",
+      "money": "Paranız geri geliyor",
+      "moneyText": "Ödeme yaptığınız hesaba.",
+      "moneyBank": "Hesap numaranız için sizinle iletişime geçeceğiz.",
+      "credit": "Faturanız için düzeltme belgesi alırsınız",
+      "creditText": "Bunu e-postayla göndeririz."
+    },
+    "decision": {
+      "title": "İptaliniz hakkındaki kararımız",
+      "partial": "{paid} tutarının {amount} kısmını geri alacaksınız.",
+      "unpaid": "Hesaplamamızı aşağıda görebilirsiniz.",
+      "full": "Tamamını geri alacaksınız",
+      "nothing": "Ücret ödemezsiniz",
+      "noLoss": "Sizden ücret almıyoruz."
+    },
+    "dispute": {
+      "action": "Karara itiraz et",
+      "intro": "Kararımıza katılmıyor musunuz? Nedenini açıklayın.",
+      "why": "Neden katılmıyorsunuz?",
+      "hint": "Bu iletiye ödeme bilgilerinizi yazmayın",
+      "send": "İtirazı gönder",
+      "after": "Sonra ne olacak?",
+      "step1": "Onay iletisi alırsınız",
+      "step2": "Yolculuğunuzu yeniden inceleriz",
+      "step2Text": "Açıklamanızı da dikkate alarak.",
+      "step3": "Anlaşamazsak ne olur?",
+      "scheme": "[Uyuşmazlık kuralı daha sonra bildirilecek.]",
+      "sent": "İtirazınızı aldık",
+      "sentText": "Yanıtımızı e-posta adresinize göndereceğiz.",
+      "none": "İtiraz edilecek bir karar yok",
+      "noneText": "Ücret alınmadı veya daha önce itiraz ettiniz.",
+      "states": {
+        "OPEN": "İtirazınızı inceliyoruz",
+        "UPHELD": "İtirazınız kabul edildi",
+        "REJECTED": "Kararımız değişmedi"
+      }
+    }
+  },
+  "review": {
+    "title": "İptalleri incele",
+    "cancellation": "İptal",
+    "one": "İptal {ref}",
+    "when": "İptal: {received}. Alış zamanı: {pickup}.",
+    "waiting": "{count, plural, =0 {Kararınızı bekleyen iptal yok.} other {# iptal kararınızı bekliyor.}}",
+    "none": "Tümü incelendi",
+    "noneText": "Yeni geç iptaller burada görünür.",
+    "maximum": "Üst sınır",
+    "rule": "Karar verilmeden hiçbir kesinti yapılmaz",
+    "ruleText": "Zarar kanıtı yoksa müşteri tamamını geri alır.",
+    "disputes": "İtirazlar",
+    "incidents": "Yolculuk olayları",
+    "rate": "{amount} tutarının %{rate} payı",
+    "cap": "K{tier} üst sınırı",
+    "noProof": "Kanıt yok",
+    "allowed": "En fazla kesebileceğiniz",
+    "customerReason": "İptal nedeni",
+    "replaced": "Bu saat yeniden kullanıldı",
+    "replacedText": "Aynı saatte alınan yeni yolculuk zararınızı azaltır. Bunu hesaba katın.",
+    "evidence": "Zarar kanıtı",
+    "noEvidence": "Henüz kanıt eklenmedi.",
+    "addedBy": "{name} ekledi, {when}",
+    "addEvidence": "Kanıt ekle",
+    "evidenceAdded": "Kanıt kaydedildi",
+    "chooseFile": "Dosya seç",
+    "fileHint": "PDF, JPG veya PNG, en fazla 5 MB",
+    "lossTotal": "Toplam net zarar",
+    "lossHint": "Bütün kanıtları toplayıp tasarrufları düşün",
+    "evidenceNote": "Bu neyi kanıtlıyor?",
+    "decision": "Kararınız",
+    "tooHigh": "Bu tutar çok yüksek",
+    "tooHighText": "En fazla {amount} kesebilirsiniz.",
+    "noLoss": "Zarar kanıtlanmadı",
+    "noLossText": "Bu durumda kesinti yapamazsınız. Müşteri tamamını geri alır.",
+    "keep": "Kesinti",
+    "keepHint": "€0,00 ile {amount} arasında",
+    "keepNone": "Kanıt yoksa her zaman €0,00",
+    "keepMax": "En fazla {amount}",
+    "customerGets": "Müşterinin geri alacağı",
+    "invalid": "Henüz geçerli değil",
+    "unpaid": "Bu müşteri henüz ödeme yapmadı. Varsa ücreti müşteriden ayrıca isteyin.",
+    "explanation": "Müşteriye açıklama",
+    "explanationHint": "Müşteri bu metni ve hesaplamayı görür",
+    "send": "Kararı gönder",
+    "sendTitle": "Karar gönderilsin mi?",
+    "sendText": "{fee} kesip {amount} iade istiyorsunuz. Müşteri açıklamanızı e-postayla alır.",
+    "sendTextUnpaid": "Ücret {fee} olarak belirlenir. Müşteri açıklamanızı e-postayla alır.",
+    "keepNothing": "Kesinti yapma",
+    "refundAll": "Tamamını iade et",
+    "sent": "Karar e-postayla gönderiliyor",
+    "requested": "{amount} iade istendi",
+    "requestedText": "Henüz tamamlanmadı. Ödeme doğrulanınca burada görürsünüz.",
+    "state": "Güncel durum",
+    "kept": "Kesilen",
+    "toRefund": "İade edilecek",
+    "by": "Kararı veren",
+    "back": "Listeye dön",
+    "decisions": {
+      "FREE": "Ücretsiz",
+      "REVIEW": "Kararınızı bekliyor",
+      "WAIVED": "Kesinti yapılmadı",
+      "CHARGED": "Kesinti yapıldı"
+    },
+    "dispute": "Müşterinin itirazı",
+    "answer": "İtiraza yanıt",
+    "newFee": "İtirazdan sonraki ücret",
+    "newFeeHint": "Şu an {amount}. Daha düşük tutar itirazın kabulü demektir.",
+    "sendAnswer": "Yanıtı gönder",
+    "disputeSent": "Yanıt e-postayla gönderiliyor"
+  },
+  "refunds": {
+    "title": "İadeler",
+    "one": "İade",
+    "subtitle": "Her iadenin kendi durumu vardır.",
+    "detail": "İade {ref}",
+    "toReview": "{count, plural, other {# iptal veya olay kararınızı bekliyor}}",
+    "none": "Henüz iade yok",
+    "noneText": "İptalden sonra durumu burada görürsünüz.",
+    "last": "Son adım",
+    "difference": "{date} tarihli çevrim içi ödemeler tutmuyor",
+    "differenceText": "Bizde {ours}, ödeme hizmetinde {theirs}.",
+    "replaced": "Bu iadenin yerine yenisi açıldı",
+    "replacedText": "Aynı tutar için yeni bir iade var.",
+    "failed": "Bu iade başarısız oldu",
+    "failedText": "Müşteri {amount} tutarını henüz almadı.",
+    "byHand": "Bu tutarı kendiniz gönderin",
+    "byHandText": "Müşteri takside ödedi. Hesap numarasını isteyip {amount} gönderin.",
+    "whatHappened": "Ne oldu?",
+    "requested": "İstendi",
+    "by": "Kaydeden",
+    "provider": "Ödeme hizmetinin iletisi",
+    "proof": "Kanıt",
+    "codes": {
+      "NO_ANSWER": "Henüz yanıt yok",
+      "PROVIDER_REJECTED": "Reddedildi",
+      "PROVIDER_FAILED": "Gerçekleşmedi",
+      "AMOUNT_MISMATCH": "Tutar uyuşmuyor"
+    },
+    "checkFirst": "Önce paranın zaten iade edilip edilmediğine bakın. Böylece müşteriye iki kez ödeme yapılmaz.",
+    "check": "Durumu kontrol et",
+    "checked": "Durum kontrol edildi",
+    "retry": "Yeniden iade et",
+    "retried": "İade yeniden istendi",
+    "manual": "Elle çöz",
+    "manualTitle": "İadeyi kendiniz mi yaptınız?",
+    "manualText": "Bunu ancak {amount} gerçekten gönderildiyse kaydedin. Müşteriye düzeltme belgesi gider.",
+    "reference": "Havale referansı",
+    "referenceHint": "Hesap numarasının tamamını yazmayın",
+    "record": "İadeyi kaydet",
+    "recorded": "İade kaydedildi",
+    "openCancellation": "İptali aç"
+  },
+  "incident": {
+    "title": "Olay",
+    "kinds": {
+      "NO_SHOW": "Müşteri gelmedi",
+      "TERMINATED_EARLY": "Yolculuk erken bitti"
+    },
+    "reported": "Bildirim zamanı",
+    "rule": "Burada standart kural uygulanmaz",
+    "ruleText": "Müşteriyle görüşün ve iade yapıp yapmayacağınıza karar verin.",
+    "refund": "İade edilecek tutar",
+    "noShowText": "Yolculuk düşer, taksi yeniden boşalır. Kendiliğinden ücret alınmaz.",
+    "stopText": "Yolculuk tamamlanır. Müşteriye iade yapılıp yapılmayacağına sonra karar verirsiniz."
+  },
+  "rideActions": {
+    "title": "Yolculuğu değiştir",
+    "move": "Başka saat",
+    "moveText": "Şu an: {when}. Fiyat değişmez. Müşteri yeni saati e-postayla alır.",
+    "agreed": "Müşteri bu saati kabul etti",
+    "agreedError": "Yeni saati önce müşteriyle kararlaştırın",
+    "moved": "Yeni saat kaydedildi",
+    "conflict": "Başka bir saat seçin. Eski saat geçerli.",
+    "who": "Kim iptal ediyor?",
+    "customer": "Müşteri",
+    "customerHint": "{when} anına kadar ücretsiz",
+    "company": "Biz",
+    "companyHint": "Müşteri hiçbir ücret ödemez",
+    "received": "Müşteri bunu ne zaman bildirdi?",
+    "receivedHint": "Boş bırakılırsa: şimdi",
+    "cancelled": "Yolculuk iptal edildi",
+    "reported": "Olay kaydedildi"
   }
 }

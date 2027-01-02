@@ -17,7 +17,7 @@ import { paymentUrl } from "@/server/payments";
 import { qrPng } from "@/worker/qr-png";
 import { quoteRides, rideView, type RideView } from "@/server/trips";
 
-const messages = { nl, en, tr } satisfies Record<Locale, unknown>;
+export const messages = { nl, en, tr } satisfies Record<Locale, unknown>;
 export interface MailContext {
   db: Db;
   appUrl: string;
@@ -31,7 +31,7 @@ export const address = (context: MailContext, path: string) => `${new URL(contex
 export const logo = (context: MailContext) => address(context, "/brand/easygo-logo.png");
 
 /** Her yolculuk kendi saati, noktaları, tutarı ve iptal koşuluyla yazılır. */
-function rideCard(t: Texts, locale: Locale, ride: RideView, payment: string, terms: boolean): EmailCard {
+export function rideCard(t: Texts, locale: Locale, ride: RideView, payment: string, terms: boolean): EmailCard {
   const format = createFormat(locale);
   const when = (instant: string) => `${format.dayHeading(toLocal(instant).date)} ${toLocal(instant).date.slice(0, 4)}`;
   const last = ride.points.length - 1;

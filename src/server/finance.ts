@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import type { DocumentType, Prisma } from "@/generated/prisma/client";
 import { addDays, addMonths, today, toLocal } from "@/domain/local-time";
 import type { PaymentState } from "@/domain/payment";
 import { includedVat } from "@/domain/pricing";
@@ -117,7 +117,7 @@ export async function getReview(db: Db, id: string) {
   return reviewRow(item);
 }
 
-export async function listDocuments(db: Db, { search, type, month, page }: { search: string; type: "INVOICE" | "RIDE_RECEIPT" | null; month: string | null; page: number }) {
+export async function listDocuments(db: Db, { search, type, month, page }: { search: string; type: DocumentType | null; month: string | null; page: number }) {
   const contains = { contains: search, mode: "insensitive" as const };
   const where: Prisma.DocumentWhereInput = {
     ...(type && { type }),
@@ -177,8 +177,8 @@ export const localToday = () => toLocal(new Date().toISOString()).date;
 /** Kayıtlı belge yeniden gönderilir; yeni belge veya numara oluşmaz. */
 export async function resendDocument(tx: Tx, actor: StaffActor, id: string): Promise<string> {
   const document = await tx.document.findUnique({ where: { id }, select: { bookingId: true, type: true, number: true } });
-  if (!document || document.type === "CREDIT_NOTE") throw new ApiError(404, "NOT_FOUND");
-  await enqueue(tx, { eventKey: `document-again:${crypto.randomUUID()}`, type: document.type === "INVOICE" ? "payment.received" : "ride.completed", payload: { bookingId: document.bookingId, documentId: id } });
+  if (!document) throw new ApiError(404, "NOT_FOUND");
+  await enqueue(tx, { eventKey: `document-again:${crypto.randomUUID()}`, type: { INVOICE: "payment.received", RIDE_RECEIPT: "ride.completed", CREDIT_NOTE: "refund.completed" }[document.type], payload: { bookingId: document.bookingId, documentId: id } });
   await audit(tx, actor, { action: "document.resent", targetType: "booking", targetId: document.bookingId, after: { number: document.number } });
   return id;
 }
@@ -188,21 +188,25 @@ export async function getDocument(db: Db, id: string) {
     where: { id },
     include: {
       settlement: { include: { allocations: { select: { rideId: true, amountCents: true } } } },
+      refund: { select: { rideId: true } },
+      previousDocument: { select: { id: true, number: true } },
       booking: { select: { id: true, ref: true, contactName: true, contactEmail: true, rides: { orderBy: { seq: "asc" }, select: { id: true, pickupAt: true, acceptedQuoteRide: { select: { metres: true, stops: { orderBy: { seq: "asc" }, select: { label: true } } } } } } } },
     },
   });
   if (!document) throw new ApiError(404, "NOT_FOUND");
   const mails = await db.outboxEvent.findMany({ where: { payload: { path: ["documentId"], equals: id } }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, createdAt: true, status: true, deliveries: { select: { target: true, status: true, sentAt: true } } } });
-  const amounts = new Map(document.settlement?.allocations.map((part) => [part.rideId, part.amountCents]) ?? [[document.rideId!, document.totalCents]]);
+  const amounts = new Map(document.settlement?.allocations.map((part) => [part.rideId, part.amountCents]) ?? [[(document.rideId ?? document.refund?.rideId)!, document.totalCents]]);
+  const sign = document.type === "CREDIT_NOTE" ? -1 : 1;
   return {
     ...documentView(document),
     vatBps: document.vatBps,
-    vatCents: includedVat(document.totalCents, document.vatBps),
+    vatCents: sign * includedVat(document.totalCents, document.vatBps),
     method: document.settlement?.method ?? null,
+    previous: document.previousDocument,
     booking: { id: document.booking.id, ref: document.booking.ref, customer: document.booking.contactName, email: document.booking.contactEmail },
     lines: document.booking.rides
       .filter((ride) => amounts.has(ride.id))
-      .map((ride) => ({ id: ride.id, pickupAt: ride.pickupAt.toISOString(), from: ride.acceptedQuoteRide.stops[0]!.label, to: ride.acceptedQuoteRide.stops.at(-1)!.label, metres: ride.acceptedQuoteRide.metres, amountCents: amounts.get(ride.id)! })),
+      .map((ride) => ({ id: ride.id, pickupAt: ride.pickupAt.toISOString(), from: ride.acceptedQuoteRide.stops[0]!.label, to: ride.acceptedQuoteRide.stops.at(-1)!.label, metres: ride.acceptedQuoteRide.metres, amountCents: sign * amounts.get(ride.id)! })),
     mails: mails.map((mail) => ({ id: mail.id, target: mail.deliveries[0]?.target ?? document.booking.contactEmail, sentAt: mail.deliveries[0]?.sentAt?.toISOString() ?? null, failed: mail.status === "FAILED" })),
   };
 }

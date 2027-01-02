@@ -487,7 +487,13 @@
       "countedCents": "Enter the counted amount",
       "explanation": "Briefly explain the difference",
       "resolution": "Briefly write what you decided",
-      "received": "Confirm that you received the money"
+      "received": "Confirm that you received the money",
+      "dispute": "Explain why you disagree",
+      "feeCents": "This amount is not allowed",
+      "netLossCents": "Enter an amount, or 0",
+      "explanationCustomer": "Explain your decision to the customer",
+      "evidenceNote": "Enter the transfer reference",
+      "receivedAt": "Choose a moment between the confirmation and now"
     },
     "TWO_FACTOR_INACTIVE": "Two-step sign-in is already off.",
     "VERSION_PUBLISHED": "This version is already published and can no longer be changed.",
@@ -534,7 +540,15 @@
     "DAY_CLOSED": "This day has already been closed.",
     "RIDE_STATE": "The status of this ride has just changed. The page has been updated.",
     "RIDE_TOO_EARLY": "You can start a ride from 2 hours before pickup.",
-    "DOCUMENT_NOT_READY": "The PDF is still being made. Try again in a minute."
+    "DOCUMENT_NOT_READY": "The PDF is still being made. Try again in a minute.",
+    "TERMS_MOVED": "The free period has just ended. Read the new terms and confirm again.",
+    "CAP_EXCEEDED": "This amount is higher than allowed.",
+    "DISPUTE_EXISTS": "You have already objected.",
+    "NO_DISPUTE": "You cannot object to this decision.",
+    "FILE_INVALID": "Choose a PDF, JPG or PNG of up to 5 MB.",
+    "PICKUP_AHEAD": "The pickup time has not passed yet.",
+    "REFUND_OPEN": "This refund is still in progress. Check the status first.",
+    "REFUND_DONE": "There is already a new refund for this amount."
   },
   "users": {
     "title": "Users and permissions",
@@ -802,7 +816,13 @@
       "ride": {
         "reassigned": "Car or driver changed",
         "started": "Ride started",
-        "completed": "Ride completed"
+        "completed": "Ride completed",
+        "cancelled": "Ride cancelled by the customer",
+        "cancelled_by_us": "Ride cancelled by us",
+        "moved": "New time agreed",
+        "no_show": "Customer did not show up",
+        "terminated": "Ride ended early",
+        "incident_resolved": "Incident resolved"
       },
       "hours": {
         "saved": "Working hours changed"
@@ -814,13 +834,26 @@
       "payment": {
         "recorded": "Payment in the taxi recorded",
         "link_sent": "Payment link emailed",
-        "review_resolved": "Payment checked"
+        "review_resolved": "Payment checked",
+        "difference_closed": "Difference with the payment provider closed"
       },
       "day": {
         "closed": "Day closed"
       },
       "document": {
         "resent": "Document emailed again"
+      },
+      "cancellation": {
+        "evidence_added": "Proof of loss added",
+        "charged": "Cancellation costs withheld",
+        "waived": "No cancellation costs"
+      },
+      "dispute": {
+        "resolved": "Objection answered"
+      },
+      "refund": {
+        "retried": "Refund requested again",
+        "by_hand": "Refund recorded manually"
       }
     },
     "fields": {
@@ -835,7 +868,8 @@
       "date": "date",
       "expectedCents": "expected",
       "countedCents": "counted",
-      "number": "number"
+      "number": "number",
+      "pickupAt": "pickup time"
     },
     "seats": "{count} seats",
     "perPeriod": "{value} min"
@@ -954,6 +988,55 @@
       "subject": "Your payment for ride {ref} is still open",
       "heading": "Your payment is not finished yet",
       "text": "{amount} is still open. Your ride remains confirmed. Has the amount already been debited? Then contact us first."
+    },
+    "cancelled": {
+      "subject": "Your ride {ref} is cancelled",
+      "subjectReview": "Cancellation of ride {ref}",
+      "heading": "Your ride is cancelled",
+      "text": "We have processed your cancellation.",
+      "byUs": "Unfortunately we cannot drive this ride. We apologise.",
+      "review": "We are checking whether costs were made. The maximum is {limit}. You will receive our decision by email.",
+      "refund": "You get {amount} back. The money has not been returned yet. We will email you when it has.",
+      "free": "You pay nothing.",
+      "remaining": "Your other ride goes ahead",
+      "button": "View your booking",
+      "officeSubject": "Cancellation {ref}",
+      "officeHeading": "A customer has cancelled",
+      "officeReview": "This is after the free period. Check whether there are costs.",
+      "officeFree": "This is in time and free of charge. The taxi is free again."
+    },
+    "decided": {
+      "subject": "Our decision on ride {ref}",
+      "heading": "Our decision on your cancellation",
+      "fee": "The cancellation costs are {fee}.",
+      "free": "We do not charge any costs.",
+      "refund": "We have requested a refund of {amount}. We will email you when the money has been returned.",
+      "unpaid": "We will contact you about this separately.",
+      "button": "View decision"
+    },
+    "refunded": {
+      "subject": "Refund for ride {ref}",
+      "heading": "We have refunded {amount}",
+      "text": "We have returned {amount}. The correction to your invoice is attached as a PDF."
+    },
+    "dispute": {
+      "subject": "We have received your objection · ride {ref}",
+      "heading": "We have received your objection",
+      "text": "We will review your ride again and send our answer to this email address.",
+      "officeSubject": "Objection on ride {ref}",
+      "officeHeading": "A customer objects",
+      "officeText": "Read the customer's explanation and answer from the panel."
+    },
+    "disputeDone": {
+      "subject": "Our answer to your objection · ride {ref}",
+      "heading": "Our answer to your objection",
+      "upheld": "We agree with you. The costs are now {fee}. You get the difference back.",
+      "rejected": "Our decision stays the same."
+    },
+    "moved": {
+      "subject": "New time for ride {ref}",
+      "heading": "Your ride has a new time",
+      "text": "As agreed, we will pick you up: {when}. The price stays the same."
     }
   },
   "versions": {
@@ -2270,6 +2353,13 @@
       "driver": "Driver",
       "vehicle": "Vehicle",
       "note": "This ride receipt is not proof of payment. You receive your invoice after payment."
+    },
+    "credit": {
+      "title": "Correction {number}",
+      "original": "Belongs to invoice",
+      "paidBack": "Refunded on",
+      "total": "Total refunded, incl. VAT",
+      "note": "This correction belongs to the original invoice. That invoice does not change."
     }
   },
   "finance": {
@@ -2282,7 +2372,8 @@
     "tabs": {
       "label": "Payments",
       "payments": "Payments",
-      "day": "Day closing"
+      "day": "Day closing",
+      "refunds": "Refunds"
     },
     "record": "Record payment in the taxi",
     "recordShort": "Record",
@@ -2340,7 +2431,7 @@
     "received": "Received",
     "receivedOn": "Received on",
     "resolution": "What did you decide?",
-    "resolutionHint": "This does not refund any money. Arrange a refund with your payment provider first.",
+    "resolutionHint": "This does not refund any money. Arrange that with your payment provider first.",
     "resolve": "Finish check",
     "resolved": "Check finished",
     "resolvedBy": "Finished by {name}: {text}",
@@ -2398,7 +2489,8 @@
       },
       "filter": {
         "INVOICE": "Invoices",
-        "RIDE_RECEIPT": "Ride receipts"
+        "RIDE_RECEIPT": "Ride receipts",
+        "CREDIT_NOTE": "Corrections"
       },
       "paidWith": "Paid with",
       "gross": "Total incl. VAT",
@@ -2490,5 +2582,248 @@
         "PENDING": "Still pending"
       }
     }
+  },
+  "cancel": {
+    "title": "Cancel ride",
+    "action": "Cancel {name}",
+    "keep": "Keep my ride",
+    "which": "Which ride do you want to cancel?",
+    "otherStays": "Your other ride does not change.",
+    "both": "Both rides",
+    "together": "Together, {amount}",
+    "otherTime": "Need a different time? Contact us. A new time only applies once we both agree.",
+    "receivedAt": "Cancelled on",
+    "paid": "Paid",
+    "back": "You get back",
+    "minimum": "You get back at least",
+    "maximum": "You pay at most",
+    "seen": "Maximum shown beforehand",
+    "loss": "Proven loss",
+    "fee": "Cost for you",
+    "calculation": "Calculation",
+    "calculationTitle": "How we calculated this",
+    "yourRefund": "Your refund",
+    "explanation": "Explanation",
+    "free": {
+      "intro": "You are in time. Cancelling is free.",
+      "back": "You get {amount} back",
+      "title": "Cancelling is free: {name}",
+      "until": "You can cancel free of charge until {when}."
+    },
+    "late": {
+      "intro": "The free period ended at {time}.",
+      "since": "The free period ended on {when}.",
+      "maximum": "You pay at most {amount}",
+      "text": "Only if we can prove a loss. Otherwise you get everything back.",
+      "textUnpaid": "Only if we can prove a loss. Otherwise you pay nothing.",
+      "what": "What happens next?",
+      "now": "Your ride is cancelled immediately",
+      "check": "We check whether there is a loss",
+      "mail": "You receive our decision with an explanation",
+      "action": "Cancel anyway",
+      "received": "We received your cancellation on {when}.",
+      "decision": "We will email you our decision with the calculation."
+    },
+    "closed": {
+      "title": "You cannot cancel online now",
+      "text": "Your ride is already cancelled, has started, or the pickup time has passed. Contact us if you have questions."
+    },
+    "done": {
+      "title": "Your ride is cancelled",
+      "titleMany": "Your rides are cancelled",
+      "partTitle": "Cancelled: {name}",
+      "partReview": "Your other ride does not change. We are checking whether the cancelled ride has costs.",
+      "onTime": "You cancelled in time.",
+      "byUs": "We could not drive this ride.",
+      "back": "You get {amount} back.",
+      "onItsWay": "You get {amount} back. The money is still on its way.",
+      "payNothing": "You pay nothing.",
+      "mail": "We will email you when the money has been returned",
+      "mailNothing": "We will email you a confirmation",
+      "to": "To {email}"
+    },
+    "next": {
+      "decision": "You receive our decision by email",
+      "decisionText": "With the reason and the calculation.",
+      "money": "Your money comes back",
+      "moneyText": "To the account you paid with.",
+      "moneyBank": "We will contact you about your account number.",
+      "credit": "You receive a correction to your invoice",
+      "creditText": "We will email it to you."
+    },
+    "decision": {
+      "title": "Our decision on your cancellation",
+      "partial": "You get {amount} of {paid} back.",
+      "unpaid": "You can see our calculation below.",
+      "full": "You get everything back",
+      "nothing": "You pay nothing",
+      "noLoss": "We do not charge any costs."
+    },
+    "dispute": {
+      "action": "Object to this decision",
+      "intro": "Do you disagree with our decision? Explain why.",
+      "why": "Why do you disagree?",
+      "hint": "Do not include payment details in this message",
+      "send": "Send objection",
+      "after": "What happens next?",
+      "step1": "You receive a confirmation",
+      "step2": "We review your ride again",
+      "step2Text": "Including your explanation.",
+      "step3": "Can we not agree?",
+      "scheme": "[Dispute scheme to be confirmed.]",
+      "sent": "We have received your objection",
+      "sentText": "We will send our answer to your email address.",
+      "none": "There is nothing to object to",
+      "noneText": "No costs were charged, or you have already objected.",
+      "states": {
+        "OPEN": "We are reviewing your objection",
+        "UPHELD": "Your objection was accepted",
+        "REJECTED": "Our decision stays the same"
+      }
+    }
+  },
+  "review": {
+    "title": "Review cancellations",
+    "cancellation": "Cancellation",
+    "one": "Cancellation {ref}",
+    "when": "Cancelled on {received}. Pickup was {pickup}.",
+    "waiting": "{count, plural, =0 {No cancellations await your decision.} one {# cancellation awaits your decision.} other {# cancellations await your decision.}}",
+    "none": "Everything has been reviewed",
+    "noneText": "New late cancellations will appear here.",
+    "maximum": "Maximum",
+    "rule": "Costs are never withheld without a decision",
+    "ruleText": "Without proof of loss, the customer gets everything back.",
+    "disputes": "Objections",
+    "incidents": "Ride incidents",
+    "rate": "{rate}% of {amount}",
+    "cap": "Maximum K{tier}",
+    "noProof": "No proof",
+    "allowed": "You may withhold at most",
+    "customerReason": "Reason for cancelling",
+    "replaced": "This time was used again",
+    "replacedText": "A new ride in the same time lowers your loss. Take this into account.",
+    "evidence": "Proof of loss",
+    "noEvidence": "No proof added yet.",
+    "addedBy": "Added by {name}, {when}",
+    "addEvidence": "Add proof",
+    "evidenceAdded": "The proof has been saved",
+    "chooseFile": "Choose file",
+    "fileHint": "PDF, JPG or PNG, up to 5 MB",
+    "lossTotal": "Total net loss",
+    "lossHint": "Add up all proof and deduct savings",
+    "evidenceNote": "What does this prove?",
+    "decision": "Your decision",
+    "tooHigh": "This amount is too high",
+    "tooHighText": "You can withhold at most {amount}.",
+    "noLoss": "No loss has been proven",
+    "noLossText": "You cannot withhold anything. The customer gets everything back.",
+    "keep": "Withhold",
+    "keepHint": "Between €0.00 and {amount}",
+    "keepNone": "Always €0.00 without proof",
+    "keepMax": "At most {amount}",
+    "customerGets": "The customer gets back",
+    "invalid": "Not valid yet",
+    "unpaid": "This customer has not paid yet. Ask the customer for any costs separately.",
+    "explanation": "Explanation for the customer",
+    "explanationHint": "The customer sees this text and the calculation",
+    "send": "Send decision",
+    "sendTitle": "Send decision?",
+    "sendText": "You withhold {fee} and request a refund of {amount}. The customer receives your explanation by email.",
+    "sendTextUnpaid": "The costs are set at {fee}. The customer receives your explanation by email.",
+    "keepNothing": "Withhold nothing",
+    "refundAll": "Refund everything",
+    "sent": "The decision is being emailed",
+    "requested": "A refund of {amount} has been requested",
+    "requestedText": "Not completed yet. You will see here when the payment is confirmed.",
+    "state": "Current status",
+    "kept": "Withheld",
+    "toRefund": "To be refunded",
+    "by": "Decided by",
+    "back": "Back to overview",
+    "decisions": {
+      "FREE": "Free of charge",
+      "REVIEW": "Awaiting your decision",
+      "WAIVED": "Nothing withheld",
+      "CHARGED": "Costs withheld"
+    },
+    "dispute": "Customer's objection",
+    "answer": "Answer to the objection",
+    "newFee": "Costs after the objection",
+    "newFeeHint": "Currently {amount}. A lower amount means the objection is accepted.",
+    "sendAnswer": "Send answer",
+    "disputeSent": "The answer is being emailed"
+  },
+  "refunds": {
+    "title": "Refunds",
+    "one": "Refund",
+    "subtitle": "Every refund has its own status.",
+    "detail": "Refund {ref}",
+    "toReview": "{count, plural, one {# cancellation or incident awaits your decision} other {# cancellations or incidents await your decision}}",
+    "none": "There are no refunds yet",
+    "noneText": "After a cancellation you will see the status here.",
+    "last": "Last step",
+    "difference": "Online payments of {date} do not match",
+    "differenceText": "Our records: {ours}, payment provider: {theirs}.",
+    "replaced": "This refund was replaced",
+    "replacedText": "There is a new refund for the same amount.",
+    "failed": "This refund failed",
+    "failedText": "The customer has not received {amount} yet.",
+    "byHand": "Transfer this amount yourself",
+    "byHandText": "The customer paid in the taxi. Ask for the account number and transfer {amount}.",
+    "whatHappened": "What happened?",
+    "requested": "Requested",
+    "by": "By",
+    "provider": "Message from the payment provider",
+    "proof": "Proof",
+    "codes": {
+      "NO_ANSWER": "No answer yet",
+      "PROVIDER_REJECTED": "Rejected",
+      "PROVIDER_FAILED": "Not carried out",
+      "AMOUNT_MISMATCH": "Amount does not match"
+    },
+    "checkFirst": "First check whether money was already returned. This prevents paying the customer twice.",
+    "check": "Check status",
+    "checked": "The status has been checked",
+    "retry": "Refund again",
+    "retried": "The refund was requested again",
+    "manual": "Resolve manually",
+    "manualTitle": "Refunded it yourself?",
+    "manualText": "Only record this once {amount} has actually been transferred. The customer then receives a correction to the invoice.",
+    "reference": "Transfer reference",
+    "referenceHint": "Do not enter a full account number",
+    "record": "Record refund",
+    "recorded": "The refund has been recorded",
+    "openCancellation": "Open cancellation"
+  },
+  "incident": {
+    "title": "Incident",
+    "kinds": {
+      "NO_SHOW": "Customer did not show up",
+      "TERMINATED_EARLY": "Ride ended early"
+    },
+    "reported": "Reported on",
+    "rule": "No standard rule applies here",
+    "ruleText": "Talk to the customer and decide whether to refund.",
+    "refund": "Refund",
+    "noShowText": "The ride is dropped and the taxi is free again. No costs are charged automatically.",
+    "stopText": "The ride is completed. You then decide whether the customer gets money back."
+  },
+  "rideActions": {
+    "title": "Change ride",
+    "move": "Different time",
+    "moveText": "Now: {when}. The price stays the same. The customer receives the new time by email.",
+    "agreed": "The customer agreed to this time",
+    "agreedError": "Agree the new time with the customer first",
+    "moved": "The new time has been saved",
+    "conflict": "Choose another time. The old time still stands.",
+    "who": "Who is cancelling?",
+    "customer": "The customer",
+    "customerHint": "Free until {when}",
+    "company": "We are",
+    "companyHint": "The customer never pays costs",
+    "received": "When did the customer report this?",
+    "receivedHint": "Empty means: now",
+    "cancelled": "The ride is cancelled",
+    "reported": "The incident has been recorded"
   }
 }

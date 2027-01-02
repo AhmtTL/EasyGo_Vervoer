@@ -2,7 +2,7 @@
 
 Baarn ve Utrecht merkezli, önceden rezervasyonla çalışan taksi işletmesi için web sitesi, rezervasyon ve yönetim uygulaması. Arayüz dilleri Hollandaca (varsayılan), İngilizce ve Türkçe.
 
-**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları), S04 (genel site, adres ve rota), S05 (misafir rezervasyonu ve teklif), S06 (talep kararları, takvim ve müsaitlik) ve S07 (ödeme, fatura ve ritbewijs) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Talepler panelden onaylanır, reddedilir veya başka saat önerilir; telefonla alınan yolculuk elle girilir. Aracın başlangıç noktası yer tutucudur (Station Baarn); gerçek nokta **Voertuigen** ekranından girilmelidir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
+**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları), S04 (genel site, adres ve rota), S05 (misafir rezervasyonu ve teklif), S06 (talep kararları, takvim ve müsaitlik), S07 (ödeme, fatura ve ritbewijs) ve S08 (iptal, iade ve mutabakat) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Talepler panelden onaylanır, reddedilir veya başka saat önerilir; telefonla alınan yolculuk elle girilir. Aracın başlangıç noktası yer tutucudur (Station Baarn); gerçek nokta **Voertuigen** ekranından girilmelidir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
 
 Yerel kurulum dış servise bağlanmaz, gerçek mesaj göndermez ve ödeme almaz.
 
@@ -119,6 +119,15 @@ Aynı komut `visual-report/index.html` raporunu üretir. Rapor, uygulamadaki ör
 - **Takside:** Nakit veya kart **Betalingen** ekranından kaydedilir. Kartta fiş numarası gerekir; kart bilgisi girilmez. Gün sonu, kapanmamış bütün araç içi tahsilatı birlikte kapatır.
 - **Kontrol:** Yanlış tutar, geç veya ikinci ödeme ritlere işlenmez ve fatura üretmez; yöneticinin incelemesine düşer.
 - **Belgeler:** Her tahsilatın bir faturası (`2027-0001`), her biten yolculuğun bir ritbewijs'i (`RB-1001`) vardır. PDF'i worker bir kez üretir. Şirket bilgileri gelene kadar belgede `[volgt]` yazar; bu hâliyle gerçek müşteriye fatura gönderilmemelidir.
+
+## İptal ve iade
+
+- **Müşteri:** Kişisel bağlantısından yolculukları ayrı ayrı iptal eder. Ücretsiz süre ve üst sınır teklifte donar; bildirimin sunucuya ulaştığı saniye geçerlidir.
+- **Geç iptal:** **Betalingen → Annuleringen beoordelen** ekranına düşer. Kesinti, müşterinin gördüğü sınırı ve belgelenen net zararı geçemez; kanıt yoksa kesinti yoktur. Müşteri karara bir kez itiraz edebilir.
+- **İade:** Worker sağlayıcıya önce sorar, kaydı yoksa tek istek gönderir. Yanıt kaybolursa ikinci iade açılmaz. Düzeltme belgesi (`C2027-0001`) para geri verildikten sonra oluşur.
+- **Takside ödenen iade:** Banka havalesiyle elle yapılır ve kanıt notuyla kaydedilir.
+- **Mutabakat:** Worker her gün önceki günün çevrim içi tahsilatını sağlayıcıyla karşılaştırır. Fark ve ters ibraz yöneticinin incelemesine düşer.
+- **Deneme:** `fake` modunda iade hemen başarılı olur.
 
 ## Yedek ve geri yükleme
 

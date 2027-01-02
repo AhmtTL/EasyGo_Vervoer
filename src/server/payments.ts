@@ -3,6 +3,7 @@ import { toLocal } from "@/domain/local-time";
 import { allocate, openTotal, paymentState, rideBalances } from "@/domain/payment";
 import type { Checkout, ProviderPayment } from "@/integrations/checkout";
 import type { TokenPurpose } from "@/generated/prisma/client";
+import { reviewChargeback } from "@/server/refunds";
 import { issueToken, tokenFor } from "@/server/action-token";
 import { ApiError } from "@/server/api-error";
 import { audit, type StaffActor } from "@/server/audit";
@@ -173,7 +174,10 @@ export async function applyPayment(db: Db, checkout: Checkout, payment: Provider
       }
       await lock(tx, found.bookingId);
       const attempt = await tx.paymentAttempt.findUniqueOrThrow({ where: { id: found.id }, include: { settlement: { select: { id: true } } } });
-      if (attempt.settlement) return;
+      if (attempt.settlement) {
+        if (payment.chargedBackCents > 0) await reviewChargeback(tx, { id: attempt.id, bookingId: attempt.bookingId, settlementId: attempt.settlement.id }, payment);
+        return;
+      }
       await tx.paymentAttempt.update({ where: { id: attempt.id }, data: { providerPaymentId: payment.id, status: payment.status, method: payment.method, checkoutExpiresAt: payment.expiresAt, lastCheckedAt: new Date(), failureCode: null } });
       const booking = await loadMoney(tx, attempt.bookingId);
       if (payment.status !== "PAID") {
@@ -289,7 +293,7 @@ export async function resendPaymentLink(tx: Tx, actor: StaffActor, bookingId: st
   return bookingId;
 }
 
-/** İnceleme kararı açıklamayla kapanır; para hareketi üretmez. İade S08'dedir. */
+/** İnceleme kararı açıklamayla kapanır; para hareketi üretmez. */
 export async function resolveReview(tx: Tx, actor: StaffActor, id: string, resolution: string): Promise<string> {
   const { count } = await tx.paymentReview.updateMany({ where: { id, status: "OPEN" }, data: { status: "RESOLVED", resolution, resolvedById: actor.id, resolvedAt: new Date() } });
   if (count === 0) throw (await tx.paymentReview.findUnique({ where: { id }, select: { id: true } })) ? new ApiError(409, "ALREADY_DECIDED") : new ApiError(404, "NOT_FOUND");

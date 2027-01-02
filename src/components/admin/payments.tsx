@@ -567,7 +567,7 @@ export function InvoiceList({ rows, total, page, size }: { rows: DocumentRow[]; 
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
         <SearchField placeholder={t("finance.search")} />
         <div className="flex flex-wrap gap-2">
-          {(["INVOICE", "RIDE_RECEIPT"] as const).map((type) => (
+          {(["INVOICE", "RIDE_RECEIPT", "CREDIT_NOTE"] as const).map((type) => (
             <FilterChip key={type} selected={chosen === type} onToggle={() => set({ type: chosen === type ? "" : type, page: "" })}>
               {t(`finance.invoices.filter.${type}`)}
             </FilterChip>
@@ -657,9 +657,16 @@ export function InvoiceDetail({ document: item }: { document: DocumentDetail }) 
           <DetailRow label={t("finance.invoices.gross")} total>
             {format.money(item.totalCents)}
           </DetailRow>
+          {item.previous && (
+            <DetailRow label={t("pdf.credit.original")}>
+              <Link href={`${INVOICES}/${item.previous.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline">
+                {item.previous.number}
+              </Link>
+            </DetailRow>
+          )}
           {item.method && <DetailRow label={t("finance.invoices.paidWith")}>{t(`finance.methods.${item.method}`)}</DetailRow>}
         </dl>
-        <p className="text-muted">{t(item.type === "RIDE_RECEIPT" ? "pdf.receipt.note" : "pdf.invoice.note")}</p>
+        <p className="text-muted">{t(item.type === "RIDE_RECEIPT" ? "pdf.receipt.note" : item.type === "CREDIT_NOTE" ? "pdf.credit.note" : "pdf.invoice.note")}</p>
       </Card>
       <div className="grid min-w-0 gap-5">
         <Alert tone="warning" title={t("finance.invoices.companyMissing")} />

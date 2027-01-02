@@ -18,6 +18,8 @@ async function contentOf(db: Db, id: string): Promise<PdfContent> {
     where: { id },
     include: {
       settlement: { include: { allocations: true } },
+      refund: true,
+      previousDocument: { select: { number: true } },
       booking: { include: { customer: { select: { companyName: true } }, rides: { orderBy: { seq: "asc" }, include: { acceptedQuoteRide: { include: { stops: { orderBy: { seq: "asc" } } } }, assignments: { where: { endedAt: null }, include: { vehicle: true, driver: true } } } } } },
     },
   });
@@ -57,6 +59,29 @@ async function contentOf(db: Db, id: string): Promise<PdfContent> {
       }),
       totals: [...shared.totals, { label: t("pdf.invoice.paid"), amount: format.money(document.totalCents), strong: true }],
       note: t("pdf.invoice.note"),
+    };
+  }
+  if (document.refund) {
+    const { rideId, settledAt } = document.refund;
+    const { pickupAt, acceptedQuoteRide } = booking.rides.find((ride) => ride.id === rideId)!;
+    return {
+      ...shared,
+      title: t("pdf.credit.title", { number: document.number }),
+      recipient: { title: t("pdf.invoice.to"), lines: [booking.customer.companyName, booking.contactName, booking.contactEmail].filter((line) => line !== null) },
+      facts: [
+        [t("pdf.number"), document.number],
+        [t("pdf.date"), format.dateFull(toLocal(document.issuedAt.toISOString()).date)],
+        [t("pdf.credit.original"), document.previousDocument!.number],
+        [t("ride.reference"), booking.ref],
+        [t("pdf.credit.paidBack"), settledAt ? format.dateTime(settledAt.toISOString()) : "–"],
+      ],
+      lines: [{ text: t("pdf.invoice.line", { when: format.dateTime(pickupAt.toISOString()) }), detail: acceptedQuoteRide.stops.map(placeOf).join(" → "), amount: format.money(-document.totalCents) }],
+      totals: [
+        { label: t("pdf.net"), amount: format.money(vatCents - document.totalCents) },
+        { label: shared.totals[1]!.label, amount: format.money(-vatCents) },
+        { label: t("pdf.credit.total"), amount: format.money(-document.totalCents), strong: true },
+      ],
+      note: t("pdf.credit.note"),
     };
   }
   const ride = booking.rides.find((item) => item.id === document.rideId)!;
