@@ -36,7 +36,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
     if (key === "pickupAt") return String(value).split(", ").map(format.dateTimeNumeric).join(", ");
     if (key === "reason") return t(`requests.reasons.${value}` as "requests.reasons.OTHER");
     if (key === "kind") return t(`availability.kinds.${value}` as "availability.kinds.CLOSED");
-    if (/^(from|to|validFrom)$/.test(key) && /^\d{4}-\d\d-\d\d$/.test(String(value))) return format.dateNumeric(String(value));
+    if (/^(from|to|validFrom|date)$/.test(key) && /^\d{4}-\d\d-\d\d$/.test(String(value))) return format.dateNumeric(String(value));
     if (typeof value === "number") {
       if (key.endsWith("Cents")) return format.money(value);
       if (key.endsWith("MultiplierBps")) return `× ${format.number(value / 10_000, 2)}`;

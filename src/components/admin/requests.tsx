@@ -15,7 +15,7 @@ import { rideStatusKey } from "./planning";
 import { RecordCard, TableFrame } from "./record-card";
 import { PageFooter, SearchField, useQuery } from "./search-field";
 
-function Nothing() {
+export function Nothing() {
   const t = useTranslations();
   const query = useQuery();
   return (
@@ -23,7 +23,7 @@ function Nothing() {
       <Search aria-hidden className="mx-auto mb-3 size-8 text-muted" strokeWidth={1.5} />
       <p className="font-semibold">{t("states.noResults.title")}</p>
       <p className="mb-4 text-muted">{t("states.noResults.text")}</p>
-      <Button block onClick={() => query.set({ q: "", state: "", month: "", status: "", resource: "", page: "" })}>
+      <Button block onClick={() => query.set({ q: "", state: "", month: "", status: "", type: "", resource: "", page: "" })}>
         {t("requests.clear")}
       </Button>
     </Card>

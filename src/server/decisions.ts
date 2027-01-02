@@ -1,4 +1,4 @@
-import type { BookingStatus, Prisma } from "@/generated/prisma/client";
+import type { BookingStatus, PaymentChoice, Prisma } from "@/generated/prisma/client";
 import type { RejectionReason } from "@/domain/contact";
 import { pickupInstant, type TripRide } from "@/domain/trip";
 import { assessRides, type Assignment, type DriveBetween } from "@/domain/planning";
@@ -11,6 +11,7 @@ import { currentOperation } from "@/server/operations";
 import { getEnv } from "@/server/env";
 import { closeProposal, notifyStaff } from "@/server/expire-proposals";
 import { enqueue } from "@/server/outbox";
+import { issuePaymentToken } from "@/server/payments";
 import { jobOf, loadPlan, reserve, spanOf, type Reservation } from "@/server/planning";
 import { priceRides, quoteRides, storeQuote, type SpecialPrice, type TimedRide } from "@/server/trips";
 
@@ -53,14 +54,16 @@ export async function approveBooking(tx: Tx, drive: DriveBetween, actor: StaffAc
   await tx.ride.updateMany({ where: { bookingId: id }, data: { status: "CONFIRMED", revision: { increment: 1 } } });
   await tx.booking.update({ where: { id }, data: { status: "CONFIRMED", acceptedQuoteId: booking.initialQuoteId, decidedById: actor.id, decidedAt: new Date(), revision: { increment: 1 } } });
   await settleTasks(tx, id);
-  if (sendMail) await confirmedMailFor(tx, id, booking.rides.map((ride) => ride.pickupAt));
+  if (sendMail) await confirmedMailFor(tx, booking, booking.rides.map((ride) => ride.pickupAt));
   await audit(tx, actor, { action: "booking.confirmed", targetType: "booking", targetId: id });
   return id;
 }
 
-async function confirmedMailFor(tx: Tx, bookingId: string, pickups: Date[]) {
+/** Ödeme bağlantısı yalnız çevrim içi ödemeyi seçen müşteriye ve ancak onaydan sonra verilir (BR-08). */
+async function confirmedMailFor(tx: Tx, { id: bookingId, paymentChoice }: { id: string; paymentChoice: PaymentChoice }, pickups: Date[]) {
   const tokenId = await issueViewToken(tx, bookingId, pickups);
-  await enqueue(tx, { eventKey: `booking-confirmed:${bookingId}`, type: "booking.confirmed", payload: { bookingId, tokenId } });
+  const paymentTokenId = paymentChoice === "ONLINE" ? await issuePaymentToken(tx, bookingId, pickups) : undefined;
+  await enqueue(tx, { eventKey: `booking-confirmed:${bookingId}`, type: "booking.confirmed", payload: { bookingId, tokenId, ...(paymentTokenId && { paymentTokenId }) } });
 }
 
 export async function rejectBooking(tx: Tx, actor: StaffActor, id: string, revision: number, { reason, note }: { reason: RejectionReason; note: string | null }): Promise<string> {
@@ -190,7 +193,7 @@ export async function respondToProposal(db: Db, token: string, proposalId: strin
     await tx.quote.update({ where: { id: proposal.quoteId }, data: { consumedAt: now } });
     await tx.booking.update({ where: { id }, data: { status: "CONFIRMED", acceptedQuoteId: proposal.quoteId, decidedById: proposal.createdById, decidedAt: now, revision: { increment: 1 } } });
     await notifyStaff(tx, id, "proposal.accepted");
-    await confirmedMailFor(tx, id, proposal.quote.rides.map((ride) => ride.pickupAt));
+    await confirmedMailFor(tx, proposal.booking, proposal.quote.rides.map((ride) => ride.pickupAt));
   });
 }
 

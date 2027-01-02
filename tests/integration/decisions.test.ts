@@ -72,7 +72,7 @@ it("AC-06, EC-06: iki yönetici son aracı aynı anda onaylayamaz; kaybeden çak
   expect(await activeBlocks(winner.id)).toHaveLength(2);
   expect((await openRequests(panel.db, currentDrive())).find((row) => row.id === loser.id)?.state).toBe("conflict");
   await work();
-  expect(mails(winner === a ? "a1@example.test" : "b1@example.test")).toContain(`Uw rit ${winner.ref} is bevestigd`);
+  expect(mails(winner === a ? "a1@example.test" : "b1@example.test")).toContain(`Uw rit ${winner.ref} is bevestigd · betaal online`);
   const entries = (await calendar(panel.db, currentDrive(), day(0), addDays(day(0), 1))).entries;
   expect(entries.map((entry) => [entry.ref, entry.kind]).sort()).toEqual([[winner.ref, "confirmed"], [loser.ref, "conflict"]].sort());
 });
@@ -117,7 +117,7 @@ it("AC-07, EC-29: öneri zamanı tutar, bağlantıyı açmak karar vermez, kabul
   expect((await activeBlocks(booking.id)).map((block) => block.type)).toEqual(["CONFIRMED", "CONFIRMED"]);
   expect(await answer(token, id, "DECLINE")).toMatchObject({ status: 410, body: { error: { code: "PROPOSAL_CLOSED" } } });
   await work();
-  expect(mails("oneri@example.test").filter((subject) => subject.endsWith("is bevestigd"))).toHaveLength(1);
+  expect(mails("oneri@example.test").filter((subject) => subject.includes("is bevestigd"))).toHaveLength(1);
   const saved = await panel.db.booking.findUniqueOrThrow({ where: { id: booking.id }, include: { rides: true } });
   expect(toLocal(saved.rides[0]!.pickupAt.toISOString()).time).toBe("17:15");
 });
@@ -207,5 +207,5 @@ it("AC-10, EC-10: elle girilen yolculukta özel fiyat neden ister, kabul kaydı 
   expect(detail).toMatchObject({ status: "CONFIRMED", source: "MANUAL", acceptanceMethod: "PHONE", acceptanceNote: "Gebeld om 10:00", recordedBy: "Eigenaar", totalCents: 5000 });
   expect(detail.rides[0]).toMatchObject({ standardCents: 6000, manualReason: "Vaste klant", planning: { approach: { metres: 2000 }, onward: { metres: 20_000 }, costs: { known: false, totalMetres: 42_000 } } });
   await work();
-  expect(mails("bel@example.test")).toEqual([`Uw rit ${detail.ref} is bevestigd`]);
+  expect(mails("bel@example.test")).toEqual([expect.stringContaining(`Uw rit ${detail.ref} is bevestigd`)]);
 });

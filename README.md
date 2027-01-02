@@ -2,7 +2,7 @@
 
 Baarn ve Utrecht merkezli, önceden rezervasyonla çalışan taksi işletmesi için web sitesi, rezervasyon ve yönetim uygulaması. Arayüz dilleri Hollandaca (varsayılan), İngilizce ve Türkçe.
 
-**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları), S04 (genel site, adres ve rota), S05 (misafir rezervasyonu ve teklif) ve S06 (talep kararları, takvim ve müsaitlik) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Talepler panelden onaylanır, reddedilir veya başka saat önerilir; telefonla alınan yolculuk elle girilir. Aracın başlangıç noktası yer tutucudur (Station Baarn); gerçek nokta **Voertuigen** ekranından girilmelidir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
+**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları), S04 (genel site, adres ve rota), S05 (misafir rezervasyonu ve teklif), S06 (talep kararları, takvim ve müsaitlik) ve S07 (ödeme, fatura ve ritbewijs) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Talepler panelden onaylanır, reddedilir veya başka saat önerilir; telefonla alınan yolculuk elle girilir. Aracın başlangıç noktası yer tutucudur (Station Baarn); gerçek nokta **Voertuigen** ekranından girilmelidir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
 
 Yerel kurulum dış servise bağlanmaz, gerçek mesaj göndermez ve ödeme almaz.
 
@@ -110,6 +110,15 @@ Aynı komut `visual-report/index.html` raporunu üretir. Rapor, uygulamadaki ör
 - `ROUTING_MODE=osrm` adresleri PDOK'tan, yolu kendi OSRM sunucunuzdan alır. `PDOK_BASE_URL=https://api.pdok.nl/bzk/locatieserver/search/v3_1/` ve `OSRM_BASE_URL` gerekir. Rota bulunamazsa fiyat üretilmez.
 - İletişim ve şikâyet mesajları kaydedilir ve `MAIL_REPLY_TO` adresine gider. Yerelde Mailpit'te görünür.
 - Sitedeki tutar ve süreler yürürlükteki tarife ve iptal kurallarından okunur. Köşeli parantezli metinler işletmenin vereceği bilgileri bekler.
+
+## Ödeme ve belgeler
+
+- **Akış:** Onay iletisi, çevrim içi ödemeyi seçen müşteriye kişisel bağlantı ve kare kod taşır. Takside ödemede bağlantı yoktur. Tarayıcının dönmesi kanıt sayılmaz; sonuç sağlayıcıdan okunur, bildirim gelmezse worker kendisi sorar.
+- **`PAYMENT_MODE=fake`:** Sağlayıcı yerine `/betalen/test/…` sayfası açılır ve istenen sonuç seçilir. Kayıtları `DOCUMENT_ROOT/fake-payments` altındadır; web ve worker aynı klasörü görmelidir. Canlıda bu sayfa 404 döner.
+- **`PAYMENT_MODE=test`:** Mollie test anahtarı, profil kimliği ve dışarıdan erişilen `WEBHOOK_BASE_URL` ister. Bildirim ucu `/api/v1/webhooks/mollie`. Bu mod gerçek Mollie hesabıyla henüz denenmedi.
+- **Takside:** Nakit veya kart **Betalingen** ekranından kaydedilir. Kartta fiş numarası gerekir; kart bilgisi girilmez. Gün sonu, kapanmamış bütün araç içi tahsilatı birlikte kapatır.
+- **Kontrol:** Yanlış tutar, geç veya ikinci ödeme ritlere işlenmez ve fatura üretmez; yöneticinin incelemesine düşer.
+- **Belgeler:** Her tahsilatın bir faturası (`2027-0001`), her biten yolculuğun bir ritbewijs'i (`RB-1001`) vardır. PDF'i worker bir kez üretir. Şirket bilgileri gelene kadar belgede `[volgt]` yazar; bu hâliyle gerçek müşteriye fatura gönderilmemelidir.
 
 ## Yedek ve geri yükleme
 

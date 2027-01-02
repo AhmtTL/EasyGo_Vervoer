@@ -1,4 +1,4 @@
-import { ArrowLeftRight, CarFront, Clock, Inbox, TriangleAlert } from "lucide-react";
+import { ArrowLeftRight, CarFront, Clock, EuroIcon, Inbox, TriangleAlert } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/admin/page-header";
 import { titled } from "@/components/admin/server";
@@ -11,13 +11,14 @@ import { createFormat } from "@/i18n/format";
 import { requireStaff } from "@/server/auth/staff";
 import { getDb } from "@/server/db";
 import { currentDrive } from "@/server/drive";
+import { listPayments } from "@/server/finance";
 import { overview } from "@/server/requests";
 
 export const generateMetadata = titled("admin.overview");
 
 export default async function AdminPage() {
   await requireStaff();
-  const [t, locale, { requests, today: rides, now }] = await Promise.all([getTranslations(), getLocale(), overview(getDb(), currentDrive())]);
+  const [t, locale, { requests, today: rides, now }, money] = await Promise.all([getTranslations(), getLocale(), overview(getDb(), currentDrive()), listPayments(getDb(), { search: "", state: "open", month: null, page: 1 })]);
   const format = createFormat(locale);
   const { date, time } = toLocal(now);
   const waiting = requests.filter((row) => row.state !== "proposed");
@@ -27,6 +28,7 @@ export default async function AdminPage() {
     { key: "waiting", icon: Inbox, value: waiting.length, text: waiting[0] ? t("overview.first", { when: format.dateTimeCompact(waiting[0].pickupAt) }) : t("overview.nothingWaiting"), line: waiting.length ? "border-warning" : "border-hairline" },
     { key: "conflicts", icon: TriangleAlert, value: conflicts.length, text: conflicts.length ? conflicts.map((row) => row.ref).join(", ") : t("overview.noConflicts"), line: conflicts.length ? "border-danger" : "border-hairline" },
     { key: "rides", icon: CarFront, value: rides.length, text: rides[0] ? t("overview.firstRide", { time: format.time(rides[0].pickupAt) }) : t("overview.noRides"), line: "border-hairline" },
+    { key: "toPay", icon: EuroIcon, value: format.money(money.openCents), text: t("overview.toPayCount", { count: money.total }), line: "border-hairline" },
   ] as const;
   return (
     <>
@@ -39,7 +41,7 @@ export default async function AdminPage() {
           </ButtonLink>
         }
       />
-      <ul className="mb-5 grid gap-3 md:grid-cols-3">
+      <ul className="mb-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {tiles.map(({ key, icon: Icon, value, text, line }) => (
           <li key={key} className={`rounded-card border bg-surface p-5 ${line}`}>
             <p className="flex items-center gap-2 text-muted">

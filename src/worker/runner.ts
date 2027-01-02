@@ -1,11 +1,14 @@
 import type { Mailer } from "@/integrations/mail";
 import type { Db } from "@/server/db";
-import { deliverEmail } from "@/server/email-delivery";
+import { deliverEmail, skipEmail } from "@/server/email-delivery";
 import { expireProposals } from "@/server/expire-proposals";
+import { currentCheckout } from "@/integrations/checkout";
+import { checkPayments } from "@/server/payments";
 import { claimNext, fail, finish, PermanentError, type ClaimedEvent } from "@/server/outbox";
 import { removeStaleQuotes } from "@/server/trips";
 import { confirmedMail, expiredMail, linkMail, proposedMail, quoteRequestMail, receivedMail, rejectedMail, requestedMail, withdrawnMail } from "@/worker/booking-mail";
 import { contactMail } from "@/worker/contact-mail";
+import { paymentLinkMail, paymentOpenMail, paymentReceivedMail, rideCompletedMail } from "@/worker/payment-mail";
 import { invitationMail, loginMail } from "@/worker/auth-mail";
 
 export interface WorkerContext {
@@ -50,6 +53,16 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
       return deliverEmail(context.db, context.mailer, event.id, await expiredMail(context, event));
     case "booking.link":
       return deliverEmail(context.db, context.mailer, event.id, await linkMail(context, event));
+    case "payment.received":
+      return deliverEmail(context.db, context.mailer, event.id, await paymentReceivedMail(context, event));
+    case "payment.link":
+      return deliverEmail(context.db, context.mailer, event.id, await paymentLinkMail(context, event));
+    case "payment.open": {
+      const mail = await paymentOpenMail(context, event);
+      return "skip" in mail ? skipEmail(context.db, event.id, mail.to, mail.skip) : deliverEmail(context.db, context.mailer, event.id, mail);
+    }
+    case "ride.completed":
+      return deliverEmail(context.db, context.mailer, event.id, await rideCompletedMail(context, event));
     case "quote.requested":
       return deliverEmail(context.db, context.mailer, event.id, await quoteRequestMail(context, event));
     default:
@@ -61,6 +74,8 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
 export async function runOnce(context: WorkerContext, maxEvents = 100): Promise<number> {
   await expireProposals(context.db);
   await removeStaleQuotes(context.db);
+  // Sağlayıcı yanıt vermese de kuyruk ilerler.
+  await checkPayments(context.db, currentCheckout);
   let processed = 0;
   while (processed < maxEvents) {
     const event = await claimNext(context.db, context.workerId);

@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Db } from "@/server/db";
 
-export const auditGroups = { rights: ["user", "invitation"], resources: ["driver", "vehicle", "block"], rides: ["booking", "availability"], customers: ["customer"], fares: ["pricing", "policy", "costs"], region: ["area", "place", "operation"] } as const;
+export const auditGroups = { rights: ["user", "invitation"], resources: ["driver", "vehicle", "block"], rides: ["booking", "availability"], finance: ["payment", "day"], customers: ["customer"], fares: ["pricing", "policy", "costs"], region: ["area", "place", "operation"] } as const;
 export type AuditGroup = keyof typeof auditGroups;
 export const AUDIT_PAGE_SIZE = 10;
 const DAYS = 30;

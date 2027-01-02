@@ -41,8 +41,8 @@ function checkOrigin(request: Request) {
   if (request.method !== "GET" && request.headers.get("origin") !== new URL(getEnv().APP_URL).origin) throw new ApiError(403, "BAD_ORIGIN");
 }
 
-function checkId({ id }: Params) {
-  if (id !== undefined && !uuid.test(id)) throw new ApiError(404, "NOT_FOUND");
+function checkId({ id }: Params, pattern = uuid) {
+  if (id !== undefined && !pattern.test(id)) throw new ApiError(404, "NOT_FOUND");
 }
 
 interface Call {
@@ -54,12 +54,14 @@ interface Call {
 
 /** Oturum gerektirmeyen uçlar. */
 export const publicRoute =
-  <T>(schema: z.ZodType<T>, run: (call: Call & { body: T }) => Promise<Response>) =>
-  async (request: Request) => {
+  <T>(schema: z.ZodType<T>, run: (call: Call & { body: T }) => Promise<Response>, idPattern = uuid) =>
+  async (request: Request, context?: RouteContext) => {
     const requestId = randomUUID();
     try {
       checkOrigin(request);
-      return await run({ request, db: getDb(), params: {}, requestId, body: await readBody(request, schema) });
+      const params = (await context?.params) ?? {};
+      checkId(params, idPattern);
+      return await run({ request, db: getDb(), params, requestId, body: await readBody(request, schema) });
     } catch (error) {
       return failure(error, requestId);
     }
@@ -85,7 +87,8 @@ export const publicGet =
   async (request: Request, context: RouteContext) => {
     const requestId = randomUUID();
     try {
-      return await run({ request, db: getDb(), params: (await context.params) ?? {}, requestId });
+      const params = (await context.params) ?? {};
+      return await run({ request, db: getDb(), params, requestId });
     } catch (error) {
       return failure(error, requestId);
     }

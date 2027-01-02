@@ -481,7 +481,13 @@
       "longitude": "Hollanda içinde bir boylam girin, örneğin 5,2849",
       "settlements": "Her satıra 4 haneli kod ve ad yazın",
       "message": "Sorunuzu kısaca yazın",
-      "reference": "Referansınızı girin"
+      "reference": "Referansınızı girin",
+      "amountCents": "0 € üzerinde bir tutar girin",
+      "terminalRef": "Kart fişinin numarasını girin",
+      "countedCents": "Sayılan tutarı girin",
+      "explanation": "Farkı kısaca açıklayın",
+      "resolution": "Kararınızı kısaca yazın",
+      "received": "Parayı aldığınızı onaylayın"
     },
     "TWO_FACTOR_INACTIVE": "İki adımlı giriş zaten kapalı.",
     "VERSION_PUBLISHED": "Bu sürüm yayımlanmış, artık değiştirilemez.",
@@ -516,7 +522,19 @@
     "HOURS_AFFECT_RIDES": "Bu saatlerin dışında kalan yolculuklar var.",
     "EXCEPTION_EXISTS": "Bu günler için zaten bir istisna var.",
     "EXCEPTION_HAS_RIDES": "Bu günlerde yolculuk var. Önce onları çözün.",
-    "TIME_TAKEN": "Bu saat az önce doldu."
+    "TIME_TAKEN": "Bu saat az önce doldu.",
+    "ALREADY_PAID": "Bu yolculuk zaten ödendi.",
+    "NOTHING_DUE": "Ödenecek tutar yok.",
+    "PAY_IN_TAXI": "Bu yolculuk takside ödenecek.",
+    "PAYMENT_PENDING": "Süren bir ödeme var. Sonucu bekleyin.",
+    "PAYMENT_IN_REVIEW": "Önceki bir ödemeyi inceliyoruz. Yeniden ödemeyin.",
+    "CHECKOUT_UNAVAILABLE": "Çevrim içi ödeme şu an açılamıyor. Birazdan yeniden deneyin.",
+    "TERMINAL_REF_USED": "Bu fiş numarası bugün zaten kullanıldı.",
+    "AMOUNT_TOO_HIGH": "Bu tutar kalan borçtan fazla.",
+    "DAY_CLOSED": "Bu gün zaten kapatıldı.",
+    "RIDE_STATE": "Yolculuğun durumu az önce değişti. Sayfa güncellendi.",
+    "RIDE_TOO_EARLY": "Yolculuğu alış saatinden en çok 2 saat önce başlatabilirsiniz.",
+    "DOCUMENT_NOT_READY": "PDF hazırlanıyor. Bir dakika sonra yeniden deneyin."
   },
   "users": {
     "title": "Kullanıcılar ve yetkiler",
@@ -705,7 +723,8 @@
       "customers": "Müşteriler",
       "fares": "Tarife ve kurallar",
       "region": "Hizmet bölgesi",
-      "rides": "Yolculuklar ve takvim"
+      "rides": "Yolculuklar ve takvim",
+      "finance": "Ödemeler"
     },
     "time": "Zaman",
     "who": "Kim",
@@ -781,7 +800,9 @@
         "withdrawn": "Öneri geri alındı"
       },
       "ride": {
-        "reassigned": "Araç veya şoför değişti"
+        "reassigned": "Araç veya şoför değişti",
+        "started": "Yolculuk başlatıldı",
+        "completed": "Yolculuk tamamlandı"
       },
       "hours": {
         "saved": "Çalışma saatleri değişti"
@@ -789,6 +810,17 @@
       "exception": {
         "added": "Gün istisnası eklendi",
         "removed": "Gün istisnası silindi"
+      },
+      "payment": {
+        "recorded": "Taksideki ödeme kaydedildi",
+        "link_sent": "Ödeme bağlantısı gönderildi",
+        "review_resolved": "Ödeme incelendi"
+      },
+      "day": {
+        "closed": "Gün kapatıldı"
+      },
+      "document": {
+        "resent": "Belge yeniden gönderildi"
       }
     },
     "fields": {
@@ -797,7 +829,13 @@
       "phone": "telefon",
       "companyName": "şirket",
       "locale": "dil",
-      "internalNote": "not"
+      "internalNote": "not",
+      "method": "ödeme yolu",
+      "amountCents": "tutar",
+      "date": "tarih",
+      "expectedCents": "beklenen",
+      "countedCents": "sayılan",
+      "number": "numara"
     },
     "seats": "{count} koltuk",
     "perPeriod": "{value} dk"
@@ -865,9 +903,11 @@
     "confirmed": {
       "subject": "{ref} yolculuğunuz onaylandı",
       "heading": "Yolculuğunuz onaylandı",
-      "online": "Kararlaştırılan saatte geliyoruz. Ödemeyi çevrim içi yaparsınız.",
+      "online": "Kararlaştırılan saatte geliyoruz. Ödemeyi çevrim içi yaparsınız. Ödemeden sonra faturayı göndeririz.",
       "inTaxi": "Kararlaştırılan saatte geliyoruz. Ödemeyi yolculuktan sonra takside yaparsınız.",
-      "button": "Yolculuğunuzu görün"
+      "button": "Yolculuğunuzu görün",
+      "subjectOnline": "{ref} yolculuğunuz onaylandı · çevrim içi ödeyin",
+      "subjectInTaxi": "{ref} yolculuğunuz onaylandı · takside ödeyin"
     },
     "proposed": {
       "subject": "{ref} için başka bir alış saati uyar mı?",
@@ -890,6 +930,30 @@
       "heading": "Önerimizin süresi doldu",
       "text": "Yanıt alamadık. Yolculuğunuz yok; hiçbir ücret ödemezsiniz.",
       "button": "Yeniden talep et"
+    },
+    "pay": {
+      "button": "Güvenle çevrim içi öde",
+      "qr": "Ya da bu kodu telefonunuzla okutun"
+    },
+    "paid": {
+      "subject": "Ödeme alındı · fatura {number}",
+      "heading": "Ödemenizi aldık",
+      "text": "{ref} yolculuğu için {amount} aldık. Faturanız PDF olarak ektedir."
+    },
+    "completed": {
+      "subject": "{ref} yolculuğunuzun belgesi",
+      "heading": "Bizimle yolculuk ettiğiniz için teşekkürler",
+      "text": "Yolculuk belgeniz ektedir. Sorunuz varsa bu e-postayı yanıtlayın."
+    },
+    "payLink": {
+      "subject": "{ref} yolculuğu için ödeme bağlantınız",
+      "heading": "Yeni ödeme bağlantınız",
+      "text": "Bu bağlantıyla {ref} yolculuğu için {amount} ödersiniz. Önceki ödeme bağlantıları artık çalışmaz."
+    },
+    "payOpen": {
+      "subject": "{ref} yolculuğunun ödemesi bekliyor",
+      "heading": "Ödemeniz henüz tamamlanmadı",
+      "text": "{amount} ödeme bekliyor. Yolculuğunuz onaylı kalır. Tutar hesabınızdan çekildiyse önce bize ulaşın."
     }
   },
   "versions": {
@@ -1821,7 +1885,7 @@
       "pickup": "Sizi alırız",
       "pickupText": "{when}, {place}",
       "online": "Çevrim içi ödersiniz",
-      "onlineText": "{amount} için güvenli bir ödeme bağlantısı göndeririz.",
+      "onlineText": "Güvenli ödeme sayfasında: {amount}.",
       "inTaxi": "Takside ödersiniz",
       "inTaxiText": "{amount}, yolculuktan sonra."
     },
@@ -1858,7 +1922,8 @@
       "declineTitle": "Öneri reddedilsin mi?",
       "declineTitleAction": "Öneriyi reddet",
       "declineText": "Talebiniz sona erer. Ücret ödemezsiniz ve her zaman yeni yolculuk isteyebilirsiniz."
-    }
+    },
+    "payment": "Ödeme ve belgeler"
   },
   "quote": {
     "title": "Teklif isteyin",
@@ -2099,7 +2164,9 @@
     },
     "solve": "Çöz",
     "today": "Bugün, {day}",
-    "openCalendar": "Takvimi aç"
+    "openCalendar": "Takvimi aç",
+    "toPay": "Ödeme bekleyen",
+    "toPayCount": "{count, plural, =0 {Hepsi ödendi} one {# yolculuk} other {# yolculuk}}"
   },
   "agenda": {
     "subtitle": "Tüm yolculuklar, kapanışlar ve tutulan saatler.",
@@ -2174,5 +2241,254 @@
     "numberError": "{min} ile {max} arasında tam sayı girin",
     "settingsSaved": "Ayarlar kaydedildi",
     "resourcesText": "Tam günleri kapatmak için aracı veya şoförü açın."
+  },
+  "pdf": {
+    "company": {
+      "address": "Adres",
+      "coc": "KvK",
+      "vat": "KDV no",
+      "soon": "[eklenecek]"
+    },
+    "net": "KDV hariç toplam",
+    "vat": "KDV %{rate}",
+    "footer": "EasyGo Vervoer · belgeyle ilgili sorularınız için e-postamızı yanıtlayın.",
+    "number": "Numara",
+    "date": "Tarih",
+    "invoice": {
+      "title": "Fatura {number}",
+      "to": "Müşteri",
+      "paidOn": "Ödeme tarihi",
+      "line": "Taksi yolculuğu, {when}",
+      "paid": "KDV dahil toplam, ödendi",
+      "note": "Bu fatura ödendi. Yapmanız gereken bir şey yok."
+    },
+    "receipt": {
+      "title": "{ref} yolculuk belgesi",
+      "started": "Kalkış",
+      "ended": "Varış",
+      "distance": "Rotaya göre mesafe",
+      "driver": "Şoför",
+      "vehicle": "Araç",
+      "note": "Bu belge ödeme kanıtı değildir. Faturanız ödemeden sonra gönderilir."
+    }
+  },
+  "finance": {
+    "methods": {
+      "ONLINE": "Çevrim içi",
+      "CASH": "Nakit",
+      "POS": "Kart"
+    },
+    "subtitle": "Çevrim içi ve takside.",
+    "tabs": {
+      "label": "Ödemeler",
+      "payments": "Ödemeler",
+      "day": "Gün sonu"
+    },
+    "record": "Taksideki ödemeyi kaydet",
+    "recordShort": "Kaydet",
+    "toReview": "{count, plural, one {# ödeme incelemenizi bekliyor} other {# ödeme incelemenizi bekliyor}}",
+    "search": "Referans, ad veya fatura",
+    "states": {
+      "open": "Ödeme bekleyen",
+      "review": "İncelenecek",
+      "paid": "Ödenen"
+    },
+    "customer": "Müşteri",
+    "method": "Yol",
+    "inTaxi": "Takside",
+    "detail": "Ödeme {ref}",
+    "payment": "Ödeme",
+    "due": "Kalan borç",
+    "paidTotal": "Alınan",
+    "history": "Geçmiş",
+    "noHistory": "Henüz ödeme yok.",
+    "receivedBy": "{amount} · {method}",
+    "by": "Kaydeden: {name}",
+    "byProvider": "Ödeme hizmeti doğruladı",
+    "terminal": "Kart fişi {number}",
+    "attempt": {
+      "CREATED": "Ödeme başlatıldı",
+      "OPEN": "Ödeme sayfası açıldı",
+      "PENDING": "Ödeme hizmeti bekleniyor",
+      "PAID": "Ödeme doğrulandı",
+      "FAILED": "Ödeme başarısız",
+      "CANCELED": "Müşteri ödemeyi iptal etti",
+      "EXPIRED": "Ödeme sayfasının süresi doldu",
+      "UNKNOWN": "Sonuç henüz bilinmiyor"
+    },
+    "providerId": "Ödeme hizmeti numarası",
+    "sendLink": "Yeni ödeme bağlantısı gönder",
+    "linkSent": "Ödeme bağlantısı gönderiliyor",
+    "documents": "Belgeler",
+    "noDocuments": "Henüz belge yok.",
+    "openRide": "Yolculuğu aç",
+    "openPayment": "Ödemeyi aç",
+    "reviewTitle": "Ödemeyi incele",
+    "review": {
+      "LATE_PAYMENT": "Borç yokken ödeme geldi",
+      "DUPLICATE_PAYMENT": "Bu yolculuk iki kez ödenmiş olabilir",
+      "AMOUNT_MISMATCH": "Alınan tutar uyuşmuyor",
+      "CURRENCY_MISMATCH": "Ödeme başka para biriminde",
+      "PROFILE_MISMATCH": "Ödeme başka bir hesaba ait",
+      "OTHER": "Bu ödemeyi tanımıyoruz",
+      "CHARGEBACK": "Müşteri ödemeyi geri aldı",
+      "REFUND_MISMATCH": "Bir iade uyuşmuyor"
+    },
+    "reviewText": "Tutar bir yolculuğa işlenmedi ve fatura kesilmedi.",
+    "whatsWrong": "Ne uyuşmuyor?",
+    "expected": "Beklenen",
+    "received": "Alınan",
+    "receivedOn": "Alınma zamanı",
+    "resolution": "Kararınız nedir?",
+    "resolutionHint": "Bu işlem para iade etmez. İadeyi önce ödeme hizmetinizden yapın.",
+    "resolve": "İncelemeyi bitir",
+    "resolved": "İnceleme bitti",
+    "resolvedBy": "{name} bitirdi: {text}",
+    "check": "İncele",
+    "take": {
+      "which": "Hangi yolculuk?",
+      "due": "Ödenecek, KDV dahil",
+      "how": "Müşteri nasıl ödedi?",
+      "cashHint": "Parayı siz alırsınız",
+      "posHint": "Kart cihazında onayı bekleyin",
+      "amount": "Alınan tutar",
+      "less": "Bu tutar kalan borçtan az. Gerisi açık kalır.",
+      "terminal": "Kart fişindeki numara",
+      "terminalHint": "Kart bilgisi girmeyin",
+      "cashDone": "Bu tutarı aldım",
+      "posDone": "Kart cihazı onayı gösteriyor",
+      "submit": "Ödemeyi kaydet",
+      "failed": "Kart ödemesi başarısız mı oldu?",
+      "failedText": "O zaman kayıt yapmayın. Yeniden deneyin veya nakit seçin.",
+      "paidTitle": "Bu yolculuk zaten ödendi",
+      "paidText": "Yeniden kaydedemezsiniz.",
+      "doneTitle": "{amount} kaydedildi",
+      "doneText": "Fatura {email} adresine gönderiliyor.",
+      "back": "Ödemelere dön"
+    },
+    "day": {
+      "title": "Gün sonu",
+      "subtitle": "Nakdi sayın ve günü kapatın.",
+      "date": "Gün",
+      "total": "Toplam",
+      "count": "{count, plural, =0 {Ödeme yok} one {# ödeme} other {# ödeme}}",
+      "countTitle": "Nakdi sayın",
+      "expected": "Beklenen",
+      "counted": "Sayılan tutar",
+      "difference": "Fark",
+      "explanation": "Farkın açıklaması",
+      "close": "Günü kapat",
+      "closed": "Bu gün kapatıldı",
+      "closedBy": "{name}, {when}. Artık değiştiremezsiniz.",
+      "carry": "Önceki günlerden kapanmamış ödemeler de buradadır.",
+      "list": "Taksideki ödemeler",
+      "none": "Kapatılacak ödeme yok.",
+      "previous": "Önceki gün",
+      "next": "Sonraki gün"
+    },
+    "invoices": {
+      "subtitle": "Faturalar ve yolculuk belgeleri.",
+      "number": "Numara",
+      "kind": "Tür",
+      "date": "Tarih",
+      "types": {
+        "INVOICE": "Fatura",
+        "CREDIT_NOTE": "Düzeltme",
+        "RIDE_RECEIPT": "Yolculuk belgesi"
+      },
+      "filter": {
+        "INVOICE": "Faturalar",
+        "RIDE_RECEIPT": "Yolculuk belgeleri"
+      },
+      "paidWith": "Ödeme yolu",
+      "gross": "KDV dahil toplam",
+      "ride": "Taksi yolculuğu",
+      "actions": "İşlemler",
+      "pdf": "PDF aç",
+      "preparing": "PDF hazırlanıyor. Sayfayı bir dakika sonra yenileyin.",
+      "resend": "Yeniden gönder",
+      "resent": "Belge yeniden gönderiliyor",
+      "sent": "Gönderim",
+      "sending": "Gönderiliyor",
+      "notSent": "Gönderilemedi",
+      "companyMissing": "Şirket bilgileriniz bu belgede henüz eksik."
+    },
+    "progress": {
+      "title": "Yolculuğu yürüt",
+      "start": "Yolculuğu başlat",
+      "started": "Yolculuk başlatıldı",
+      "complete": "Yolculuğu tamamla",
+      "completeTitle": "Yolculuk bitti mi?",
+      "completeText": "Müşteriye yolculuk belgesi gider. Ödeme durumu değişmez.",
+      "completed": "Yolculuk tamamlandı"
+    }
+  },
+  "pay": {
+    "pageTitle": "Ödeme",
+    "loading": "Ödemeniz açılıyor",
+    "start": {
+      "title": "{amount} ödeyin",
+      "text": "Yolculuğunuz onaylı. Ödemeyi güvenli bir sayfada yaparsınız.",
+      "how": "Ödeme yolları",
+      "methods": "iDEAL / Wero veya kart. Sonraki sayfada seçersiniz.",
+      "button": "Ödemeye geç",
+      "phone": "Telefonunuzdan mı ödeyeceksiniz?",
+      "phoneText": "Kodu kameranızla okutun.",
+      "qr": "Ödeme bağlantınızın kodu"
+    },
+    "checking": {
+      "title": "Ödemenizi kontrol ediyoruz",
+      "text": "Genellikle birkaç dakika sürer. Yeniden ödemeyin.",
+      "again": "Yeniden kontrol et"
+    },
+    "paid": {
+      "title": "Ödemeniz alındı",
+      "text": "{ref} yolculuğunun faturası e-postayla gelir."
+    },
+    "failed": {
+      "title": "Ödemeniz gerçekleşmedi",
+      "text": "Hesabınızdan para çekilmedi. Yolculuğunuz onaylı kalır.",
+      "button": "Yeniden öde",
+      "noLink": "Yeniden ödemek için e-postamızdaki bağlantıyı açın."
+    },
+    "cancelled": {
+      "title": "Ödeme yapmadınız",
+      "text": "Ödemeyi iptal ettiniz. Yolculuğunuz onaylı kalır.",
+      "button": "Şimdi öde"
+    },
+    "expired": {
+      "title": "Ödeme sayfasının süresi doldu",
+      "text": "Hesabınızdan para çekilmedi. Ödemeyi yeniden başlatın."
+    },
+    "review": {
+      "title": "Ödemenizi inceliyoruz",
+      "text": "Yeniden ödemeyin. Sizinle iletişime geçeceğiz."
+    },
+    "inTaxi": {
+      "title": "Takside ödersiniz",
+      "text": "Yolculuktan sonra nakit veya kartla ödersiniz."
+    },
+    "notDue": {
+      "title": "Ödemeniz gereken bir tutar yok",
+      "text": "{ref} yolculuğu için bekleyen tutar yok."
+    },
+    "link": {
+      "title": "Bu ödeme bağlantısı artık çalışmıyor",
+      "text": "Son e-postamızdaki bağlantıyı kullanın veya yolculuğunuz için yeni bağlantı isteyin."
+    },
+    "yourRide": "Yolculuğunuz",
+    "yourRides": "Yolculuklarınız",
+    "viewRide": "Yolculuğu gör",
+    "test": {
+      "title": "Deneme ödemesi",
+      "text": "Bu gerçek bir ödeme sayfası değil. Denemek istediğiniz sonucu seçin. Para çekilmez.",
+      "outcomes": {
+        "PAID": "Ödendi",
+        "FAILED": "Başarısız",
+        "CANCELED": "Müşteri iptal etti",
+        "EXPIRED": "Süresi doldu",
+        "PENDING": "Hâlâ beklemede"
+      }
+    }
   }
 }

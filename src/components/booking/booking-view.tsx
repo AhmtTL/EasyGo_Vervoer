@@ -16,6 +16,7 @@ import { useFormat } from "@/i18n/use-format";
 import type { BookingView as Booking } from "@/server/bookings";
 import { ArrivalNotice } from "./airport";
 import { nameIn } from "./details-form";
+import { DocumentButton, useDocumentName } from "./document-button";
 import { clearDraft, newPoint, newRide, saveRides } from "./draft";
 import { ProposalChoice } from "./proposal-choice";
 import { RoutePoints, useRideTitle } from "./ride-details";
@@ -92,6 +93,9 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
   const format = useFormat();
   const title = useRideTitle(booking.rides);
   const nameOf = nameIn(popular);
+  const documentName = useDocumentName();
+  const { payment, documents } = booking;
+  const payable = payment.state === "onlineDue" || payment.state === "failed" || payment.state === "checking";
   const { submit, pending, message } = useSubmit();
   const [asking, setAsking] = useState(false);
   const [withdrawn, setWithdrawn] = useState(false);
@@ -109,7 +113,7 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
   const steps: [LucideIcon, string, string][] = confirmed
     ? [
         [CarFront, t("booking.sure.pickup"), t("booking.sure.pickupText", { when: format.dateTime(first.pickupAt), place: nameOf(first.points[0]!) })],
-        [Euro, t(booking.paymentChoice === "ONLINE" ? "booking.sure.online" : "booking.sure.inTaxi"), t(booking.paymentChoice === "ONLINE" ? "booking.sure.onlineText" : "booking.sure.inTaxiText", { amount: format.money(booking.totalCents) })],
+        ...(payment.openCents > 0 ? [[Euro, t(booking.paymentChoice === "ONLINE" ? "booking.sure.online" : "booking.sure.inTaxi"), t(booking.paymentChoice === "ONLINE" ? "booking.sure.onlineText" : "booking.sure.inTaxiText", { amount: format.money(payment.openCents) })] as [LucideIcon, string, string]] : []),
       ]
     : failed
       ? [
@@ -133,7 +137,7 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
       <div role={withdrawn ? "status" : undefined}>
         <div className="flex flex-wrap gap-2">
           <RideStatus status={proposed ? "expired" : statuses[booking.status]} />
-          {confirmed && <PaymentStatus status={booking.paymentChoice === "ONLINE" ? "onlineDue" : "inVehicle"} />}
+          {(confirmed || booking.status === "COMPLETED") && <PaymentStatus status={payment.state} />}
           {waiting && <PaymentStatus status="notDue" />}
         </div>
         <h1 className="mt-2 text-display-mobile md:text-heading">{t(`booking.head.${heading}.title`, { ref: booking.ref, when: format.dateTime(first.pickupAt) })}</h1>
@@ -155,6 +159,19 @@ function Loaded({ booking, token, received, popular, onChange }: { booking: Book
                   </li>
                 ))}
               </ul>
+            </Card>
+          )}
+          {(payable || documents.length > 0) && (
+            <Card className="grid justify-items-start gap-3 md:p-7">
+              <h2 className="text-section">{t("booking.payment")}</h2>
+              {payable && (
+                <ButtonLink href={`/betalen#${token}`} variant="accent">
+                  {t("ride.payNow")}
+                </ButtonLink>
+              )}
+              {documents.map((item) => (
+                <DocumentButton key={item.id} document={item} token={token} name={documentName(item)} />
+              ))}
             </Card>
           )}
           <div className="grid gap-3 md:flex">

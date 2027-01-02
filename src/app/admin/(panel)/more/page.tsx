@@ -1,4 +1,4 @@
-import { CarFront, EuroIcon, Globe, IdCard, Settings, Users } from "lucide-react";
+import { CarFront, EuroIcon, FileText, Globe, IdCard, Settings, Tags, Users } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/admin/page-header";
@@ -15,7 +15,9 @@ export default async function MorePage() {
     { href: "/admin/customers", icon: Users, label: t("admin.customers") },
     { href: "/admin/vehicles", icon: CarFront, label: t("admin.vehicles") },
     { href: "/admin/drivers", icon: IdCard, label: t("admin.drivers") },
-    { href: "/admin/fares", icon: EuroIcon, label: t("admin.fares") },
+    { href: "/admin/payments", icon: EuroIcon, label: t("admin.payments") },
+    { href: "/admin/invoices", icon: FileText, label: t("admin.invoices") },
+    { href: "/admin/fares", icon: Tags, label: t("admin.fares") },
     { href: "/admin/settings", icon: Settings, label: t("admin.settings") },
     { href: "/", icon: Globe, label: t("nav.website") },
   ];

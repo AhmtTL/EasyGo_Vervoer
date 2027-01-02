@@ -223,5 +223,11 @@ export const schemas = {
       .max(MAX_RIDES),
   }),
   contact: z.object({ kind: z.enum(["QUESTION", "COMPLAINT"]), name: text(120), email, subject: z.enum(contactSubjects), reference: optionalText(40), message: text(4000), locale }),
+  settlement: z
+    .object({ method: z.enum(["CASH", "POS"]), amountCents: cents.min(1), terminalRef: optionalText(40), received: z.literal(true) })
+    .refine((value) => value.method === "CASH" || value.terminalRef !== null, { path: ["terminalRef"] }),
+  resolution: z.object({ resolution: text(600) }),
+  dayClosing: z.object({ date, countedCents: cents, expectedCents: cents, explanation: optionalText(600) }),
+  fakePayment: z.object({ outcome: z.enum(["PAID", "FAILED", "CANCELED", "EXPIRED", "PENDING"]) }),
   preferences: z.object({ locale, theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }),
 };

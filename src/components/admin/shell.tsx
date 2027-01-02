@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CarFront, EuroIcon, Globe, IdCard, Inbox, LayoutDashboard, LogOut, MoreHorizontal, Settings, UserRound, Users } from "lucide-react";
+import { CalendarDays, CarFront, EuroIcon, FileText, Globe, IdCard, Inbox, LayoutDashboard, LogOut, MoreHorizontal, Settings, Tags, UserRound, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -22,7 +22,9 @@ export function AdminShell({ name, email, children }: { name: string; email: str
     { href: "/admin/customers", label: t("admin.customers"), icon: Users },
     { href: "/admin/vehicles", label: t("admin.vehicles"), icon: CarFront },
     { href: "/admin/drivers", label: t("admin.drivers"), icon: IdCard },
-    { href: "/admin/fares", label: t("admin.fares"), icon: EuroIcon },
+    { href: "/admin/payments", label: t("admin.payments"), icon: EuroIcon },
+    { href: "/admin/invoices", label: t("admin.invoices"), icon: FileText },
+    { href: "/admin/fares", label: t("admin.fares"), icon: Tags },
     { href: "/admin/settings", label: t("admin.settings"), icon: Settings },
     { href: "/", label: t("nav.website"), icon: Globe },
   ];

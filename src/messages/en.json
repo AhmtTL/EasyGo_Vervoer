@@ -481,7 +481,13 @@
       "longitude": "Enter a longitude in the Netherlands, such as 5.2849",
       "settlements": "Enter one 4-digit code and name per line",
       "message": "Briefly describe your question",
-      "reference": "Enter your reference"
+      "reference": "Enter your reference",
+      "amountCents": "Enter an amount above €0",
+      "terminalRef": "Enter the card receipt number",
+      "countedCents": "Enter the counted amount",
+      "explanation": "Briefly explain the difference",
+      "resolution": "Briefly write what you decided",
+      "received": "Confirm that you received the money"
     },
     "TWO_FACTOR_INACTIVE": "Two-step sign-in is already off.",
     "VERSION_PUBLISHED": "This version is already published and can no longer be changed.",
@@ -516,7 +522,19 @@
     "HOURS_AFFECT_RIDES": "Some rides fall outside these hours.",
     "EXCEPTION_EXISTS": "There is already an exception for these days.",
     "EXCEPTION_HAS_RIDES": "There are rides on these days. Resolve those first.",
-    "TIME_TAKEN": "This time has just been taken."
+    "TIME_TAKEN": "This time has just been taken.",
+    "ALREADY_PAID": "This ride has already been paid.",
+    "NOTHING_DUE": "There is nothing to pay.",
+    "PAY_IN_TAXI": "This ride is paid in the taxi.",
+    "PAYMENT_PENDING": "A payment is already in progress. Wait for the result.",
+    "PAYMENT_IN_REVIEW": "We are checking an earlier payment. Do not pay again.",
+    "CHECKOUT_UNAVAILABLE": "Online payment is not available right now. Try again shortly.",
+    "TERMINAL_REF_USED": "This receipt number has already been used today.",
+    "AMOUNT_TOO_HIGH": "This is more than the amount due.",
+    "DAY_CLOSED": "This day has already been closed.",
+    "RIDE_STATE": "The status of this ride has just changed. The page has been updated.",
+    "RIDE_TOO_EARLY": "You can start a ride from 2 hours before pickup.",
+    "DOCUMENT_NOT_READY": "The PDF is still being made. Try again in a minute."
   },
   "users": {
     "title": "Users and permissions",
@@ -705,7 +723,8 @@
       "customers": "Customers",
       "fares": "Fares and rules",
       "region": "Service area",
-      "rides": "Rides and calendar"
+      "rides": "Rides and calendar",
+      "finance": "Payments"
     },
     "time": "Time",
     "who": "Who",
@@ -781,7 +800,9 @@
         "withdrawn": "Offer withdrawn"
       },
       "ride": {
-        "reassigned": "Car or driver changed"
+        "reassigned": "Car or driver changed",
+        "started": "Ride started",
+        "completed": "Ride completed"
       },
       "hours": {
         "saved": "Working hours changed"
@@ -789,6 +810,17 @@
       "exception": {
         "added": "Exception added",
         "removed": "Exception removed"
+      },
+      "payment": {
+        "recorded": "Payment in the taxi recorded",
+        "link_sent": "Payment link emailed",
+        "review_resolved": "Payment checked"
+      },
+      "day": {
+        "closed": "Day closed"
+      },
+      "document": {
+        "resent": "Document emailed again"
       }
     },
     "fields": {
@@ -797,7 +829,13 @@
       "phone": "phone",
       "companyName": "company",
       "locale": "language",
-      "internalNote": "note"
+      "internalNote": "note",
+      "method": "payment method",
+      "amountCents": "amount",
+      "date": "date",
+      "expectedCents": "expected",
+      "countedCents": "counted",
+      "number": "number"
     },
     "seats": "{count} seats",
     "perPeriod": "{value} min"
@@ -865,9 +903,11 @@
     "confirmed": {
       "subject": "Your ride {ref} is confirmed",
       "heading": "Your ride is confirmed",
-      "online": "We will drive at the agreed time. You pay online.",
+      "online": "We will drive at the agreed time. You pay online. We email the invoice after your payment.",
       "inTaxi": "We will drive at the agreed time. You pay in the taxi, after the ride.",
-      "button": "View your ride"
+      "button": "View your ride",
+      "subjectOnline": "Your ride {ref} is confirmed · pay online",
+      "subjectInTaxi": "Your ride {ref} is confirmed · pay in the taxi"
     },
     "proposed": {
       "subject": "Would another pickup time work for ride {ref}?",
@@ -890,6 +930,30 @@
       "heading": "Our offer has expired",
       "text": "We did not receive a reply. You have no ride and pay nothing.",
       "button": "Request again"
+    },
+    "pay": {
+      "button": "Pay securely online",
+      "qr": "Or scan this code with your phone"
+    },
+    "paid": {
+      "subject": "Payment received · invoice {number}",
+      "heading": "We have received your payment",
+      "text": "We received {amount} for ride {ref}. Your invoice is attached as a PDF."
+    },
+    "completed": {
+      "subject": "Your ride receipt for ride {ref}",
+      "heading": "Thank you for travelling with us",
+      "text": "Your ride receipt is attached. Do you have a question about your ride? Just reply to this email."
+    },
+    "payLink": {
+      "subject": "Your payment link for ride {ref}",
+      "heading": "Your new payment link",
+      "text": "Use this link to pay {amount} for ride {ref}. Earlier payment links no longer work."
+    },
+    "payOpen": {
+      "subject": "Your payment for ride {ref} is still open",
+      "heading": "Your payment is not finished yet",
+      "text": "{amount} is still open. Your ride remains confirmed. Has the amount already been debited? Then contact us first."
     }
   },
   "versions": {
@@ -1821,7 +1885,7 @@
       "pickup": "We will pick you up",
       "pickupText": "{when}, {place}",
       "online": "You pay online",
-      "onlineText": "We will send you a secure payment link for {amount}.",
+      "onlineText": "Securely on a payment page: {amount}.",
       "inTaxi": "You pay in the taxi",
       "inTaxiText": "{amount}, after the ride."
     },
@@ -1858,7 +1922,8 @@
       "declineTitle": "Decline offer?",
       "declineTitleAction": "Decline offer",
       "declineText": "Your request then ends. You pay nothing and can always request a new ride."
-    }
+    },
+    "payment": "Payment and documents"
   },
   "quote": {
     "title": "Request a quote",
@@ -2099,7 +2164,9 @@
     },
     "solve": "Solve",
     "today": "Today, {day}",
-    "openCalendar": "Open calendar"
+    "openCalendar": "Open calendar",
+    "toPay": "Still to pay",
+    "toPayCount": "{count, plural, =0 {Everything is paid} one {# ride} other {# rides}}"
   },
   "agenda": {
     "subtitle": "All rides, blocks and held times.",
@@ -2174,5 +2241,254 @@
     "numberError": "Enter a whole number from {min} to {max}",
     "settingsSaved": "Settings saved",
     "resourcesText": "Open a car or driver to close full days."
+  },
+  "pdf": {
+    "company": {
+      "address": "Address",
+      "coc": "Chamber of Commerce",
+      "vat": "VAT number",
+      "soon": "[to follow]"
+    },
+    "net": "Total excl. VAT",
+    "vat": "VAT {rate}%",
+    "footer": "EasyGo Vervoer · questions about this document? Reply to our email.",
+    "number": "Number",
+    "date": "Date",
+    "invoice": {
+      "title": "Invoice {number}",
+      "to": "Customer",
+      "paidOn": "Paid on",
+      "line": "Taxi ride on {when}",
+      "paid": "Total incl. VAT, paid",
+      "note": "This invoice has been paid. You do not need to do anything."
+    },
+    "receipt": {
+      "title": "Ride receipt for ride {ref}",
+      "started": "Departure",
+      "ended": "Arrival",
+      "distance": "Distance by route",
+      "driver": "Driver",
+      "vehicle": "Vehicle",
+      "note": "This ride receipt is not proof of payment. You receive your invoice after payment."
+    }
+  },
+  "finance": {
+    "methods": {
+      "ONLINE": "Online",
+      "CASH": "Cash",
+      "POS": "Card"
+    },
+    "subtitle": "Online and in the taxi.",
+    "tabs": {
+      "label": "Payments",
+      "payments": "Payments",
+      "day": "Day closing"
+    },
+    "record": "Record payment in the taxi",
+    "recordShort": "Record",
+    "toReview": "{count, plural, one {# payment needs your check} other {# payments need your check}}",
+    "search": "Reference, name or invoice",
+    "states": {
+      "open": "Still to pay",
+      "review": "To check",
+      "paid": "Paid"
+    },
+    "customer": "Customer",
+    "method": "Method",
+    "inTaxi": "In the taxi",
+    "detail": "Payment {ref}",
+    "payment": "Payment",
+    "due": "Still to pay",
+    "paidTotal": "Received",
+    "history": "History",
+    "noHistory": "Nothing has been paid yet.",
+    "receivedBy": "{amount} · {method}",
+    "by": "Recorded by {name}",
+    "byProvider": "Confirmed by the payment provider",
+    "terminal": "Card receipt {number}",
+    "attempt": {
+      "CREATED": "Payment started",
+      "OPEN": "Payment page opened",
+      "PENDING": "Waiting for the provider",
+      "PAID": "Payment confirmed",
+      "FAILED": "Payment failed",
+      "CANCELED": "Customer cancelled the payment",
+      "EXPIRED": "Payment page expired",
+      "UNKNOWN": "Result not known yet"
+    },
+    "providerId": "Provider number",
+    "sendLink": "Email a new payment link",
+    "linkSent": "The payment link is being emailed",
+    "documents": "Documents",
+    "noDocuments": "There are no documents yet.",
+    "openRide": "Open ride",
+    "openPayment": "Open payment",
+    "reviewTitle": "Check payment",
+    "review": {
+      "LATE_PAYMENT": "A payment arrived while nothing was due",
+      "DUPLICATE_PAYMENT": "This ride may have been paid twice",
+      "AMOUNT_MISMATCH": "The received amount is not correct",
+      "CURRENCY_MISMATCH": "The payment is in another currency",
+      "PROFILE_MISMATCH": "The payment belongs to another account",
+      "OTHER": "We do not know this payment",
+      "CHARGEBACK": "The customer reversed the payment",
+      "REFUND_MISMATCH": "A refund does not match"
+    },
+    "reviewText": "The amount has not been booked to a ride and no invoice has been made.",
+    "whatsWrong": "What is wrong?",
+    "expected": "Expected",
+    "received": "Received",
+    "receivedOn": "Received on",
+    "resolution": "What did you decide?",
+    "resolutionHint": "This does not refund any money. Arrange a refund with your payment provider first.",
+    "resolve": "Finish check",
+    "resolved": "Check finished",
+    "resolvedBy": "Finished by {name}: {text}",
+    "check": "Check",
+    "take": {
+      "which": "Which ride?",
+      "due": "To pay incl. VAT",
+      "how": "How did the customer pay?",
+      "cashHint": "You receive the money yourself",
+      "posHint": "Wait for \"Approved\" on the card terminal",
+      "amount": "Amount received",
+      "less": "This is less than the amount due. The rest stays open.",
+      "terminal": "Number on the card receipt",
+      "terminalHint": "Never enter card details",
+      "cashDone": "I received this amount",
+      "posDone": "The card terminal shows \"Approved\"",
+      "submit": "Record payment",
+      "failed": "Did the card payment fail?",
+      "failedText": "Then do not record anything. Try again or choose cash.",
+      "paidTitle": "This ride has already been paid",
+      "paidText": "You cannot record it again.",
+      "doneTitle": "{amount} recorded",
+      "doneText": "The invoice is being emailed to {email}.",
+      "back": "Back to payments"
+    },
+    "day": {
+      "title": "Day closing",
+      "subtitle": "Count the cash and close the day.",
+      "date": "Day",
+      "total": "Total",
+      "count": "{count, plural, =0 {No payments} one {# payment} other {# payments}}",
+      "countTitle": "Count the cash",
+      "expected": "Expected",
+      "counted": "Counted amount",
+      "difference": "Difference",
+      "explanation": "Explanation of the difference",
+      "close": "Close the day",
+      "closed": "This day has been closed",
+      "closedBy": "By {name}, {when}. You can no longer change this.",
+      "carry": "Payments from earlier days that were not closed are included.",
+      "list": "Payments in the taxi",
+      "none": "There are no payments to close.",
+      "previous": "Previous day",
+      "next": "Next day"
+    },
+    "invoices": {
+      "subtitle": "Invoices and ride receipts.",
+      "number": "Number",
+      "kind": "Type",
+      "date": "Date",
+      "types": {
+        "INVOICE": "Invoice",
+        "CREDIT_NOTE": "Correction",
+        "RIDE_RECEIPT": "Ride receipt"
+      },
+      "filter": {
+        "INVOICE": "Invoices",
+        "RIDE_RECEIPT": "Ride receipts"
+      },
+      "paidWith": "Paid with",
+      "gross": "Total incl. VAT",
+      "ride": "Taxi ride",
+      "actions": "Actions",
+      "pdf": "Open PDF",
+      "preparing": "The PDF is being made. Refresh the page in a minute.",
+      "resend": "Email again",
+      "resent": "The document is being emailed again",
+      "sent": "Sent",
+      "sending": "Being sent",
+      "notSent": "Sending failed",
+      "companyMissing": "Your company details are still missing on this document."
+    },
+    "progress": {
+      "title": "Carry out the ride",
+      "start": "Start ride",
+      "started": "Ride started",
+      "complete": "Complete ride",
+      "completeTitle": "Is this ride finished?",
+      "completeText": "The customer gets the ride receipt by email. The payment does not change.",
+      "completed": "Ride completed"
+    }
+  },
+  "pay": {
+    "pageTitle": "Payment",
+    "loading": "We are opening your payment",
+    "start": {
+      "title": "Pay {amount}",
+      "text": "Your ride is confirmed. You pay on a secure page.",
+      "how": "Ways to pay",
+      "methods": "iDEAL / Wero or card. You choose on the next page.",
+      "button": "Continue to payment",
+      "phone": "Prefer to pay on your phone?",
+      "phoneText": "Scan this code with your camera.",
+      "qr": "Code with your payment link"
+    },
+    "checking": {
+      "title": "We are checking your payment",
+      "text": "This usually takes a few minutes. Do not pay again.",
+      "again": "Check again"
+    },
+    "paid": {
+      "title": "We have received your payment",
+      "text": "You will get the invoice for ride {ref} by email."
+    },
+    "failed": {
+      "title": "Your payment did not go through",
+      "text": "Nothing was debited. Your ride remains confirmed.",
+      "button": "Pay again",
+      "noLink": "Open the link in our email to pay again."
+    },
+    "cancelled": {
+      "title": "You have not paid",
+      "text": "You cancelled the payment. Your ride remains confirmed.",
+      "button": "Pay now"
+    },
+    "expired": {
+      "title": "This payment page has expired",
+      "text": "Nothing was debited. Start the payment again."
+    },
+    "review": {
+      "title": "We are reviewing your payment",
+      "text": "Do not pay again. We will contact you."
+    },
+    "inTaxi": {
+      "title": "You pay in the taxi",
+      "text": "You pay after the ride, in cash or by card."
+    },
+    "notDue": {
+      "title": "You do not need to pay anything",
+      "text": "Nothing is due for ride {ref}."
+    },
+    "link": {
+      "title": "This payment link no longer works",
+      "text": "Use the link from our latest email or ask for a new link to your ride."
+    },
+    "yourRide": "Your ride",
+    "yourRides": "Your rides",
+    "viewRide": "View ride",
+    "test": {
+      "title": "Test payment",
+      "text": "This is not a real payment page. Choose the result you want to test. Nothing is debited.",
+      "outcomes": {
+        "PAID": "Paid",
+        "FAILED": "Failed",
+        "CANCELED": "Cancelled by customer",
+        "EXPIRED": "Expired",
+        "PENDING": "Still pending"
+      }
+    }
   }
 }

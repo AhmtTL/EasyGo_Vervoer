@@ -1,37 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { addDays, today } from "@/domain/local-time";
-import { choose, collectErrors, consent, inspect, mailLink, pickMoment, prefer } from "./support";
+import { choose, collectErrors, customer, heading, openRequest, inspect, mailLink, pickMoment, prefer } from "./support";
 
-const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 const address = (name: string) => `${name}-${process.env.E2E_RUN}@example.test`;
-
-/** Müşterinin talebi, panel oturumu olmayan ayrı bir tarayıcıdan gelir. */
-async function customer(page: Page, email: string, time: string, days: number) {
-  const context = await page.context().browser()!.newContext({ storageState: { cookies: [], origins: [] }, baseURL: "http://127.0.0.1:47302" });
-  const guest = await context.newPage();
-  await consent(guest);
-  await guest.goto("/reserveren");
-  await choose(guest, "Ophaallocatie", "station b", /Station Baarn/);
-  await choose(guest, "Bestemming", "utrecht c", /Utrecht Centraal/);
-  await pickMoment(guest, undefined, time, days);
-  await guest.getByRole("button", { name: "Bereken ritprijs" }).click();
-  await guest.getByRole("button", { name: "Verder met aanvraag" }).click();
-  await guest.getByLabel("Naam").fill("Sara de Vries");
-  await guest.getByLabel("E-mailadres").fill(email);
-  await guest.getByLabel("Telefoonnummer").fill("06 12 34 56 78");
-  await guest.getByText("Online na bevestiging").click();
-  await guest.getByRole("button", { name: "Verder naar controleren" }).click();
-  await guest.getByRole("checkbox", { name: /akkoord/ }).check();
-  await guest.getByRole("button", { name: "Rit aanvragen" }).click();
-  await expect(heading(guest)).toHaveText("We hebben uw aanvraag ontvangen");
-  const ref = /EG-\d+/.exec((await guest.locator("main").textContent())!)![0];
-  return { guest, ref, link: guest.url().replace("/reserveren/ontvangen", "/aanvraag") };
-}
-const openRequest = async (page: Page, ref: string) => {
-  await page.goto("/admin/requests");
-  await page.getByRole("row", { name: new RegExp(ref) }).getByRole("link").click();
-  await expect(heading(page)).toHaveText(new RegExp(ref));
-};
 
 test("Flow 02: yönetici onaylar, çakışan talebe başka saat önerir, müşteri kabul eder", async ({ page }) => {
   test.setTimeout(120_000);

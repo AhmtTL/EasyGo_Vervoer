@@ -16,13 +16,17 @@ import { useToast } from "@/components/ui/toast";
 import { paymentLabel, rejectionReasons, type RejectionReason } from "@/domain/contact";
 import type { Assignment } from "@/domain/planning";
 import { useFormat } from "@/i18n/use-format";
+import type { BookingFinance } from "@/server/finance";
 import type { RequestDetail as Detail } from "@/server/requests";
 import { AssignmentFields, bookingStatusKey, ConflictAlert, CostRows, PlanningRows, rideStatusKey } from "./planning";
+import { RideProgress } from "./payments";
 import { useSubmit } from "./use-submit";
 
 const nameOf = (point: { label: string }) => point.label;
 
-export function RequestDetail({ request }: { request: Detail }) {
+type Payment = Pick<BookingFinance, "state" | "openCents" | "paidCents" | "documents">;
+
+export function RequestDetail({ request, payment }: { request: Detail; payment?: Payment }) {
   const t = useTranslations();
   const format = useFormat();
   const title = useRideTitle(request.rides);
@@ -59,7 +63,7 @@ export function RequestDetail({ request }: { request: Detail }) {
             <h2 className="text-section">{t(many ? "booking.yourRidesAdmin" : "requests.asked")}</h2>
             <div className="flex flex-wrap gap-2">
               <RideStatus status={bookingStatusKey[request.status]} />
-              {request.status === "CONFIRMED" ? <PaymentStatus status={request.paymentChoice === "ONLINE" ? "onlineDue" : "inVehicle"} /> : active || proposal ? <PaymentStatus status="notDue" /> : null}
+              {(request.status === "CONFIRMED" || request.status === "COMPLETED") && payment ? <PaymentStatus status={payment.state} /> : active || proposal ? <PaymentStatus status="notDue" /> : null}
             </div>
             {rides.map((ride, index) => (
               <div key={ride.id} className={many ? "grid gap-3 border-b border-hairline pb-4 last:border-b-0 last:pb-0" : "grid gap-3"}>
@@ -128,6 +132,8 @@ export function RequestDetail({ request }: { request: Detail }) {
           {open && <Decision request={request} blocked={conflicts.length > 0 || unknown || request.passed} />}
           {proposal && <ProposalActions request={request} />}
           {!open && !proposal && <Current request={request} />}
+          {rides.map((ride, index) => (ride.status === "CONFIRMED" || ride.status === "IN_PROGRESS") && <RideProgress key={`${ride.id}-${ride.revision}`} ride={ride} title={many ? title(index) : undefined} />)}
+          {payment && (request.status === "CONFIRMED" || request.status === "COMPLETED") && <PaymentCard id={request.id} payment={payment} />}
           {request.status === "CONFIRMED" && rides.map((ride, index) => ride.status === "CONFIRMED" && ride.assigned && <Assign key={`${ride.id}-${ride.revision}`} ride={ride} assigned={ride.assigned} resources={request.resources} title={many ? title(index) : undefined} />)}
           {active && (
             <Card className="grid gap-4">
@@ -165,6 +171,30 @@ export function RequestDetail({ request }: { request: Detail }) {
         </div>
       </div>
     </div>
+  );
+}
+
+function PaymentCard({ id, payment }: { id: string; payment: Payment }) {
+  const t = useTranslations();
+  const format = useFormat();
+  return (
+    <Card className="grid gap-3">
+      <h2 className="text-section">{t("finance.payment")}</h2>
+      <dl>
+        <DetailRow label={t("finance.paidTotal")}>{format.money(payment.paidCents)}</DetailRow>
+        <DetailRow label={t("finance.due")} strong>
+          {format.money(payment.openCents)}
+        </DetailRow>
+        {payment.documents.map((item) => (
+          <DetailRow key={item.id} label={t(`finance.invoices.types.${item.type}`)}>
+            {item.number}
+          </DetailRow>
+        ))}
+      </dl>
+      <ButtonLink href={`/admin/payments/${id}`} variant="secondary">
+        {t("finance.openPayment")}
+      </ButtonLink>
+    </Card>
   );
 }
 

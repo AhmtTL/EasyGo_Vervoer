@@ -13,20 +13,22 @@ import { bookingDetail } from "@/server/bookings";
 import type { Db } from "@/server/db";
 import { renderEmail, type EmailCard } from "@/server/email-template";
 import { PermanentError, type ClaimedEvent } from "@/server/outbox";
+import { paymentUrl } from "@/server/payments";
+import { qrPng } from "@/worker/qr-png";
 import { quoteRides, rideView, type RideView } from "@/server/trips";
 
 const messages = { nl, en, tr } satisfies Record<Locale, unknown>;
-interface MailContext {
+export interface MailContext {
   db: Db;
   appUrl: string;
   secret: string;
   checkRecipient: string;
 }
 
-const textsFor = (locale: Locale) => createTranslator({ locale, messages: messages[locale] as typeof nl });
+export const textsFor = (locale: Locale) => createTranslator({ locale, messages: messages[locale] as typeof nl });
 type Texts = ReturnType<typeof textsFor>;
-const address = (context: MailContext, path: string) => `${new URL(context.appUrl).origin}${path}`;
-const logo = (context: MailContext) => address(context, "/brand/easygo-logo.png");
+export const address = (context: MailContext, path: string) => `${new URL(context.appUrl).origin}${path}`;
+export const logo = (context: MailContext) => address(context, "/brand/easygo-logo.png");
 
 /** Her yolculuk kendi saati, noktaları, tutarı ve iptal koşuluyla yazılır. */
 function rideCard(t: Texts, locale: Locale, ride: RideView, payment: string, terms: boolean): EmailCard {
@@ -54,9 +56,9 @@ function rideCard(t: Texts, locale: Locale, ride: RideView, payment: string, ter
 }
 
 async function read(context: MailContext, event: ClaimedEvent) {
-  const { bookingId, tokenId } = z.object({ bookingId: z.uuid(), tokenId: z.uuid().optional() }).parse(event.payload);
+  const { bookingId, tokenId, paymentTokenId } = z.object({ bookingId: z.uuid(), tokenId: z.uuid().optional(), paymentTokenId: z.uuid().optional() }).parse(event.payload);
   const booking = await context.db.booking.findUniqueOrThrow({ where: { id: bookingId }, include: bookingDetail });
-  return { booking, tokenId, rides: booking.rides.map((ride) => rideView(ride.acceptedQuoteRide)) };
+  return { booking, tokenId, paymentTokenId, rides: booking.rides.map((ride) => rideView(ride.acceptedQuoteRide)) };
 }
 
 function totalCard(t: Texts, locale: Locale, rides: RideView[]): EmailCard[] {
@@ -64,7 +66,7 @@ function totalCard(t: Texts, locale: Locale, rides: RideView[]): EmailCard[] {
 }
 
 /** Anahtar adresin # bölümündedir; sunucu günlüklerine yazılmaz ve açılışta karar verilmez. */
-const viewUrl = (context: MailContext, tokenId: string) => address(context, `/aanvraag#${tokenFor(context.secret, tokenId)}`);
+export const viewUrl = (context: MailContext, tokenId: string) => address(context, `/aanvraag#${tokenFor(context.secret, tokenId)}`);
 
 export async function receivedMail(context: MailContext, event: ClaimedEvent): Promise<MailMessage> {
   const { booking, tokenId, rides } = await read(context, event);
@@ -146,22 +148,29 @@ export async function linkMail(context: MailContext, event: ClaimedEvent): Promi
   });
 }
 
+/** Düğme ve kare kod aynı ödeme adresini taşır. */
+export function payButton(context: MailContext, t: Texts, tokenId: string) {
+  const url = paymentUrl(context.appUrl, context.secret, tokenId);
+  return { button: t("mail.pay.button"), url, qr: { image: qrPng(url), text: t("mail.pay.qr") } };
+}
+
 /** Karar iletilerinin ortak çerçevesi. */
-function decisionMail(context: MailContext, { booking, tokenId }: Awaited<ReturnType<typeof read>>, content: { kind: "confirmed" | "proposed" | "rejected" | "expired"; text: string; cards: EmailCard[]; callout?: { title: string; text: string } }): MailMessage {
+function decisionMail(context: MailContext, { booking, tokenId, paymentTokenId }: Awaited<ReturnType<typeof read>>, content: { kind: "confirmed" | "proposed" | "rejected" | "expired"; text: string; cards: EmailCard[]; callout?: { title: string; text: string } }): MailMessage {
   const locale = parseLocale(booking.locale.toLowerCase());
   const t = textsFor(locale);
   return renderEmail({
     to: booking.contactEmail,
     locale,
     reference: booking.ref,
-    subject: t(`mail.${content.kind}.subject`, { ref: booking.ref }),
+    subject: t(content.kind === "confirmed" ? (paymentTokenId ? "mail.confirmed.subjectOnline" : booking.paymentChoice === "IN_VEHICLE" ? "mail.confirmed.subjectInTaxi" : "mail.confirmed.subject") : `mail.${content.kind}.subject`, { ref: booking.ref }),
     heading: t(`mail.${content.kind}.heading`),
     greeting: t("mail.greeting", { name: booking.contactName }),
     text: content.text,
     callout: content.callout,
     cards: content.cards,
-    button: t(`mail.${content.kind}.button`),
-    url: tokenId ? viewUrl(context, tokenId) : address(context, "/reserveren"),
+    ...(paymentTokenId
+      ? { ...payButton(context, t, paymentTokenId), link: { text: t("mail.confirmed.button"), url: viewUrl(context, tokenId!) } }
+      : { button: t(`mail.${content.kind}.button`), url: tokenId ? viewUrl(context, tokenId) : address(context, "/reserveren") }),
     closing: t("mail.closing"),
     note: t("mail.received.note"),
     logoUrl: logo(context),

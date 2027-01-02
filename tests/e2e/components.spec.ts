@@ -50,7 +50,12 @@ test("form sekme sırası belge sırasıdır ve odak görünür", async ({ page 
   await page.keyboard.press("Tab");
   await expect(page.locator('a[href="#inhoud"]')).toBeFocused();
   const form = page.locator("#formulieren");
-  await form.locator("input").first().focus();
+  // Sayfa etkileşime hazır olmadan verilen odak kaybolabilir; odak kalıcı olunca sayım başlar.
+  await expect(async () => {
+    await form.locator("input").first().focus();
+    await page.waitForTimeout(300);
+    await expect(form.locator("input").first()).toBeFocused({ timeout: 100 });
+  }).toPass({ timeout: 10_000 });
   const order: number[] = [];
   for (let step = 0; step < 14; step++) {
     const read = () => page.evaluate(() => {

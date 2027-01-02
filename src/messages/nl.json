@@ -481,7 +481,13 @@
       "longitude": "Vul een lengtegraad in Nederland in, zoals 5,2849",
       "settlements": "Zet per regel een code van 4 cijfers en een naam",
       "message": "Schrijf kort wat uw vraag is",
-      "reference": "Vul uw referentie in"
+      "reference": "Vul uw referentie in",
+      "amountCents": "Vul een bedrag boven € 0 in",
+      "terminalRef": "Vul het nummer van de pinbon in",
+      "countedCents": "Vul het getelde bedrag in",
+      "explanation": "Leg het verschil kort uit",
+      "resolution": "Schrijf kort wat u heeft besloten",
+      "received": "Bevestig dat u het geld heeft ontvangen"
     },
     "TWO_FACTOR_INACTIVE": "Inloggen in twee stappen staat al uit.",
     "VERSION_PUBLISHED": "Deze versie is al gepubliceerd en kan niet meer worden gewijzigd.",
@@ -516,7 +522,19 @@
     "HOURS_AFFECT_RIDES": "Er vallen ritten buiten deze tijden.",
     "EXCEPTION_EXISTS": "Voor deze dagen bestaat al een uitzondering.",
     "EXCEPTION_HAS_RIDES": "Er staan ritten op deze dagen. Los die eerst op.",
-    "TIME_TAKEN": "Deze tijd is net bezet geraakt."
+    "TIME_TAKEN": "Deze tijd is net bezet geraakt.",
+    "ALREADY_PAID": "Deze rit is al betaald.",
+    "NOTHING_DUE": "Er hoeft niets te worden betaald.",
+    "PAY_IN_TAXI": "Deze rit wordt in de taxi betaald.",
+    "PAYMENT_PENDING": "Er loopt al een betaling. Wacht op de uitkomst.",
+    "PAYMENT_IN_REVIEW": "We controleren een eerdere betaling. Betaal niet opnieuw.",
+    "CHECKOUT_UNAVAILABLE": "Online betalen lukt nu niet. Probeer het zo opnieuw.",
+    "TERMINAL_REF_USED": "Dit bonnummer is vandaag al gebruikt.",
+    "AMOUNT_TOO_HIGH": "Dit is meer dan het openstaande bedrag.",
+    "DAY_CLOSED": "Deze dag is al afgesloten.",
+    "RIDE_STATE": "De status van deze rit is net gewijzigd. De pagina is bijgewerkt.",
+    "RIDE_TOO_EARLY": "U kunt een rit vanaf 2 uur voor de ophaaltijd starten.",
+    "DOCUMENT_NOT_READY": "De pdf wordt nog gemaakt. Probeer het over een minuut opnieuw."
   },
   "users": {
     "title": "Gebruikers en rechten",
@@ -705,7 +723,8 @@
       "customers": "Klanten",
       "fares": "Tarieven en regels",
       "region": "Werkgebied",
-      "rides": "Ritten en agenda"
+      "rides": "Ritten en agenda",
+      "finance": "Betalingen"
     },
     "time": "Tijd",
     "who": "Wie",
@@ -781,7 +800,9 @@
         "withdrawn": "Voorstel ingetrokken"
       },
       "ride": {
-        "reassigned": "Auto of chauffeur gewijzigd"
+        "reassigned": "Auto of chauffeur gewijzigd",
+        "started": "Rit gestart",
+        "completed": "Rit afgerond"
       },
       "hours": {
         "saved": "Werktijden gewijzigd"
@@ -789,6 +810,17 @@
       "exception": {
         "added": "Uitzondering toegevoegd",
         "removed": "Uitzondering verwijderd"
+      },
+      "payment": {
+        "recorded": "Betaling in de taxi vastgelegd",
+        "link_sent": "Betaallink gemaild",
+        "review_resolved": "Betaling gecontroleerd"
+      },
+      "day": {
+        "closed": "Dag afgesloten"
+      },
+      "document": {
+        "resent": "Document opnieuw gemaild"
       }
     },
     "fields": {
@@ -797,7 +829,13 @@
       "phone": "telefoon",
       "companyName": "bedrijf",
       "locale": "taal",
-      "internalNote": "notitie"
+      "internalNote": "notitie",
+      "method": "betaalwijze",
+      "amountCents": "bedrag",
+      "date": "datum",
+      "expectedCents": "verwacht",
+      "countedCents": "geteld",
+      "number": "nummer"
     },
     "seats": "{count} plaatsen",
     "perPeriod": "{value} min"
@@ -865,9 +903,11 @@
     "confirmed": {
       "subject": "Uw rit {ref} is bevestigd",
       "heading": "Uw rit is bevestigd",
-      "online": "We rijden op de afgesproken tijd. U betaalt online.",
+      "online": "We rijden op de afgesproken tijd. U betaalt online. Na uw betaling mailen we de factuur.",
       "inTaxi": "We rijden op de afgesproken tijd. U betaalt in de taxi, na de rit.",
-      "button": "Uw rit bekijken"
+      "button": "Uw rit bekijken",
+      "subjectOnline": "Uw rit {ref} is bevestigd · betaal online",
+      "subjectInTaxi": "Uw rit {ref} is bevestigd · betalen in de taxi"
     },
     "proposed": {
       "subject": "Past een andere ophaaltijd voor rit {ref}?",
@@ -890,6 +930,30 @@
       "heading": "Ons voorstel is verlopen",
       "text": "We hebben geen antwoord ontvangen. U heeft geen rit en betaalt niets.",
       "button": "Opnieuw aanvragen"
+    },
+    "pay": {
+      "button": "Veilig online betalen",
+      "qr": "Of scan deze code met uw telefoon"
+    },
+    "paid": {
+      "subject": "Betaling ontvangen · factuur {number}",
+      "heading": "We hebben uw betaling ontvangen",
+      "text": "We hebben {amount} voor rit {ref} ontvangen. Uw factuur zit als pdf in de bijlage."
+    },
+    "completed": {
+      "subject": "Uw ritbewijs voor rit {ref}",
+      "heading": "Bedankt voor uw reis",
+      "text": "Uw ritbewijs zit in de bijlage. Heeft u een vraag over uw rit? Antwoord dan op deze e-mail."
+    },
+    "payLink": {
+      "subject": "Uw betaallink voor rit {ref}",
+      "heading": "Uw nieuwe betaallink",
+      "text": "Met deze link betaalt u {amount} voor rit {ref}. Eerdere betaallinks werken niet meer."
+    },
+    "payOpen": {
+      "subject": "Uw betaling voor rit {ref} staat nog open",
+      "heading": "Uw betaling is nog niet afgerond",
+      "text": "Er staat nog {amount} open. Uw rit blijft bevestigd. Is het bedrag al afgeschreven? Neem dan eerst contact met ons op."
     }
   },
   "versions": {
@@ -1821,7 +1885,7 @@
       "pickup": "Wij halen u op",
       "pickupText": "{when}, {place}",
       "online": "U betaalt online",
-      "onlineText": "We sturen u een beveiligde betaallink voor {amount}.",
+      "onlineText": "Veilig via een betaalpagina: {amount}.",
       "inTaxi": "U betaalt in de taxi",
       "inTaxiText": "{amount}, na de rit."
     },
@@ -1858,7 +1922,8 @@
       "declineTitle": "Voorstel afwijzen?",
       "declineTitleAction": "Voorstel afwijzen",
       "declineText": "Uw aanvraag stopt dan. U betaalt niets en kunt altijd een nieuwe rit aanvragen."
-    }
+    },
+    "payment": "Betalen en documenten"
   },
   "quote": {
     "title": "Offerte aanvragen",
@@ -2099,7 +2164,9 @@
     },
     "solve": "Oplossen",
     "today": "Vandaag, {day}",
-    "openCalendar": "Agenda openen"
+    "openCalendar": "Agenda openen",
+    "toPay": "Nog te betalen",
+    "toPayCount": "{count, plural, =0 {Alles is betaald} one {# rit} other {# ritten}}"
   },
   "agenda": {
     "subtitle": "Alle ritten, blokken en vastgehouden tijden.",
@@ -2174,5 +2241,254 @@
     "numberError": "Vul een heel getal van {min} tot {max} in",
     "settingsSaved": "Instellingen zijn opgeslagen",
     "resourcesText": "Open een auto of chauffeur om hele dagen te sluiten."
+  },
+  "pdf": {
+    "company": {
+      "address": "Adres",
+      "coc": "KvK",
+      "vat": "Btw-nummer",
+      "soon": "[volgt]"
+    },
+    "net": "Totaal excl. btw",
+    "vat": "Btw {rate}%",
+    "footer": "EasyGo Vervoer · vragen over dit document? Antwoord op onze e-mail.",
+    "number": "Nummer",
+    "date": "Datum",
+    "invoice": {
+      "title": "Factuur {number}",
+      "to": "Klant",
+      "paidOn": "Betaald op",
+      "line": "Taxirit op {when}",
+      "paid": "Totaal incl. btw, betaald",
+      "note": "Deze factuur is betaald. U hoeft niets meer te doen."
+    },
+    "receipt": {
+      "title": "Ritbewijs voor rit {ref}",
+      "started": "Vertrek",
+      "ended": "Aankomst",
+      "distance": "Afstand volgens route",
+      "driver": "Chauffeur",
+      "vehicle": "Auto",
+      "note": "Dit ritbewijs is geen betaalbewijs. Uw factuur krijgt u na betaling."
+    }
+  },
+  "finance": {
+    "methods": {
+      "ONLINE": "Online",
+      "CASH": "Contant",
+      "POS": "Pin"
+    },
+    "subtitle": "Online en in de taxi.",
+    "tabs": {
+      "label": "Betalingen",
+      "payments": "Betalingen",
+      "day": "Dagafsluiting"
+    },
+    "record": "Betaling in de taxi vastleggen",
+    "recordShort": "Vastleggen",
+    "toReview": "{count, plural, one {# betaling vraagt uw controle} other {# betalingen vragen uw controle}}",
+    "search": "Referentie, naam of factuur",
+    "states": {
+      "open": "Nog te betalen",
+      "review": "Te controleren",
+      "paid": "Betaald"
+    },
+    "customer": "Klant",
+    "method": "Manier",
+    "inTaxi": "In de taxi",
+    "detail": "Betaling {ref}",
+    "payment": "Betaling",
+    "due": "Nog te betalen",
+    "paidTotal": "Ontvangen",
+    "history": "Geschiedenis",
+    "noHistory": "Er is nog niets betaald.",
+    "receivedBy": "{amount} · {method}",
+    "by": "Vastgelegd door {name}",
+    "byProvider": "Bevestigd door de betaaldienst",
+    "terminal": "Pinbon {number}",
+    "attempt": {
+      "CREATED": "Betaling gestart",
+      "OPEN": "Betaalpagina geopend",
+      "PENDING": "Wacht op de betaaldienst",
+      "PAID": "Betaling bevestigd",
+      "FAILED": "Betaling niet gelukt",
+      "CANCELED": "Klant brak de betaling af",
+      "EXPIRED": "Betaalpagina verlopen",
+      "UNKNOWN": "Uitkomst nog onbekend"
+    },
+    "providerId": "Nummer bij de betaaldienst",
+    "sendLink": "Nieuwe betaallink mailen",
+    "linkSent": "De betaallink wordt gemaild",
+    "documents": "Documenten",
+    "noDocuments": "Er zijn nog geen documenten.",
+    "openRide": "Rit openen",
+    "openPayment": "Betaling openen",
+    "reviewTitle": "Betaling controleren",
+    "review": {
+      "LATE_PAYMENT": "Er is betaald terwijl er niets openstond",
+      "DUPLICATE_PAYMENT": "Deze rit is misschien twee keer betaald",
+      "AMOUNT_MISMATCH": "Het ontvangen bedrag klopt niet",
+      "CURRENCY_MISMATCH": "Er is in een andere valuta betaald",
+      "PROFILE_MISMATCH": "De betaling hoort bij een andere rekening",
+      "OTHER": "We kennen deze betaling niet",
+      "CHARGEBACK": "De klant heeft de betaling teruggehaald",
+      "REFUND_MISMATCH": "Een terugbetaling klopt niet"
+    },
+    "reviewText": "Het bedrag is niet bij een rit geboekt en er is geen factuur gemaakt.",
+    "whatsWrong": "Wat klopt er niet?",
+    "expected": "Verwacht",
+    "received": "Ontvangen",
+    "receivedOn": "Ontvangen op",
+    "resolution": "Wat heeft u besloten?",
+    "resolutionHint": "Dit boekt geen geld terug. Regel een terugbetaling eerst bij uw betaaldienst.",
+    "resolve": "Controle afronden",
+    "resolved": "Controle afgerond",
+    "resolvedBy": "Afgerond door {name}: {text}",
+    "check": "Controleren",
+    "take": {
+      "which": "Welke rit?",
+      "due": "Te betalen incl. btw",
+      "how": "Hoe heeft de klant betaald?",
+      "cashHint": "U ontvangt het geld zelf",
+      "posHint": "Wacht op \"Akkoord\" op het pinapparaat",
+      "amount": "Ontvangen bedrag",
+      "less": "Dit is minder dan het openstaande bedrag. De rest blijft open.",
+      "terminal": "Nummer op de pinbon",
+      "terminalHint": "Vul nooit kaartgegevens in",
+      "cashDone": "Ik heb dit bedrag ontvangen",
+      "posDone": "Het pinapparaat toont \"Akkoord\"",
+      "submit": "Betaling vastleggen",
+      "failed": "Is de pinbetaling niet gelukt?",
+      "failedText": "Leg dan niets vast. Probeer opnieuw of kies contant.",
+      "paidTitle": "Deze rit is al betaald",
+      "paidText": "U kunt niet nog een keer vastleggen.",
+      "doneTitle": "{amount} vastgelegd",
+      "doneText": "De factuur wordt gemaild naar {email}.",
+      "back": "Terug naar betalingen"
+    },
+    "day": {
+      "title": "Dagafsluiting",
+      "subtitle": "Tel het contante geld en sluit de dag af.",
+      "date": "Dag",
+      "total": "Totaal",
+      "count": "{count, plural, =0 {Geen betalingen} one {# betaling} other {# betalingen}}",
+      "countTitle": "Contant geld tellen",
+      "expected": "Verwacht",
+      "counted": "Geteld bedrag",
+      "difference": "Verschil",
+      "explanation": "Uitleg bij het verschil",
+      "close": "Dag afsluiten",
+      "closed": "Deze dag is afgesloten",
+      "closedBy": "Door {name}, {when}. U kunt dit niet meer wijzigen.",
+      "carry": "Ook niet afgesloten betalingen van eerdere dagen staan hierbij.",
+      "list": "Betalingen in de taxi",
+      "none": "Er zijn geen betalingen om af te sluiten.",
+      "previous": "Vorige dag",
+      "next": "Volgende dag"
+    },
+    "invoices": {
+      "subtitle": "Facturen en ritbewijzen.",
+      "number": "Nummer",
+      "kind": "Soort",
+      "date": "Datum",
+      "types": {
+        "INVOICE": "Factuur",
+        "CREDIT_NOTE": "Correctie",
+        "RIDE_RECEIPT": "Ritbewijs"
+      },
+      "filter": {
+        "INVOICE": "Facturen",
+        "RIDE_RECEIPT": "Ritbewijzen"
+      },
+      "paidWith": "Betaald met",
+      "gross": "Totaal incl. btw",
+      "ride": "Taxirit",
+      "actions": "Acties",
+      "pdf": "Pdf openen",
+      "preparing": "De pdf wordt gemaakt. Vernieuw de pagina over een minuut.",
+      "resend": "Opnieuw mailen",
+      "resent": "Het document wordt opnieuw gemaild",
+      "sent": "Verstuurd",
+      "sending": "Wordt verstuurd",
+      "notSent": "Versturen is niet gelukt",
+      "companyMissing": "Uw bedrijfsgegevens ontbreken nog op dit document."
+    },
+    "progress": {
+      "title": "Rit uitvoeren",
+      "start": "Rit starten",
+      "started": "Rit gestart",
+      "complete": "Rit afronden",
+      "completeTitle": "Is deze rit klaar?",
+      "completeText": "De klant krijgt het ritbewijs per e-mail. De betaling verandert niet.",
+      "completed": "Rit afgerond"
+    }
+  },
+  "pay": {
+    "pageTitle": "Betalen",
+    "loading": "We openen uw betaling",
+    "start": {
+      "title": "Betaal {amount}",
+      "text": "Uw rit is bevestigd. U betaalt op een beveiligde pagina.",
+      "how": "Zo kunt u betalen",
+      "methods": "iDEAL / Wero of kaart. U kiest op de volgende pagina.",
+      "button": "Verder naar betalen",
+      "phone": "Liever op uw telefoon betalen?",
+      "phoneText": "Scan deze code met de camera.",
+      "qr": "Code met uw betaallink"
+    },
+    "checking": {
+      "title": "We controleren uw betaling",
+      "text": "Dit duurt meestal een paar minuten. Betaal niet opnieuw.",
+      "again": "Opnieuw controleren"
+    },
+    "paid": {
+      "title": "Uw betaling is ontvangen",
+      "text": "U krijgt de factuur voor rit {ref} per e-mail."
+    },
+    "failed": {
+      "title": "Uw betaling is niet gelukt",
+      "text": "Er is niets afgeschreven. Uw rit blijft bevestigd.",
+      "button": "Opnieuw betalen",
+      "noLink": "Open de link in onze e-mail om opnieuw te betalen."
+    },
+    "cancelled": {
+      "title": "U heeft niet betaald",
+      "text": "U brak de betaling af. Uw rit blijft bevestigd.",
+      "button": "Alsnog betalen"
+    },
+    "expired": {
+      "title": "Deze betaalpagina is verlopen",
+      "text": "Er is niets afgeschreven. Start de betaling opnieuw."
+    },
+    "review": {
+      "title": "We kijken uw betaling na",
+      "text": "Betaal niet opnieuw. We nemen contact met u op."
+    },
+    "inTaxi": {
+      "title": "U betaalt in de taxi",
+      "text": "U betaalt na de rit, contant of met pin."
+    },
+    "notDue": {
+      "title": "U hoeft niets te betalen",
+      "text": "Voor rit {ref} staat geen bedrag open."
+    },
+    "link": {
+      "title": "Deze betaallink werkt niet meer",
+      "text": "Gebruik de link uit onze laatste e-mail of vraag een nieuwe link naar uw rit aan."
+    },
+    "yourRide": "Uw rit",
+    "yourRides": "Uw ritten",
+    "viewRide": "Rit bekijken",
+    "test": {
+      "title": "Testbetaling",
+      "text": "Dit is geen echte betaalpagina. Kies welke uitkomst u wilt testen. Er wordt niets afgeschreven.",
+      "outcomes": {
+        "PAID": "Betaald",
+        "FAILED": "Mislukt",
+        "CANCELED": "Afgebroken door klant",
+        "EXPIRED": "Verlopen",
+        "PENDING": "Nog in behandeling"
+      }
+    }
   }
 }

@@ -8,6 +8,8 @@ import type { Db } from "@/server/db";
 import { currentDrive } from "@/server/drive";
 import { currentOperation } from "@/server/operations";
 import { jobOf } from "@/server/planning";
+import { documentView } from "@/server/documents";
+import { moneyOf, withMoney } from "@/server/payments";
 import { closeProposal, notifyStaff } from "@/server/expire-proposals";
 import { enqueue } from "@/server/outbox";
 import { nextRef } from "@/server/sequence";
@@ -102,7 +104,7 @@ export const bookingDetail = { rides: { orderBy: { seq: "asc" }, include: { acce
 
 /** Misafirin kendi başvurusu. Telefon, iç not ve karar veren kişi yanıtta yoktur. */
 export async function viewBooking(db: Db, token: string) {
-  const booking = await db.booking.findUniqueOrThrow({ where: { id: await readViewToken(db, token) }, include: { ...bookingDetail, proposals: { orderBy: { createdAt: "desc" }, take: 1, include: { quote: { include: quoteRides } } } } });
+  const booking = await db.booking.findUniqueOrThrow({ where: { id: await readViewToken(db, token) }, include: { ...withMoney, documents: { orderBy: { issuedAt: "asc" } }, proposals: { orderBy: { createdAt: "desc" }, take: 1, include: { quote: { include: quoteRides } } } } });
   const [proposal] = booking.proposals;
   const offered = proposal && { ACTIVE: booking.status === "ALTERNATIVE_PROPOSED", DECLINED: true, EXPIRED: booking.status === "EXPIRED" }[proposal.status as "ACTIVE"];
   const withdrawn = booking.status === "CANCELLED" && booking.rides.every((ride) => ride.status === "NOT_ACCEPTED");
@@ -113,6 +115,8 @@ export async function viewBooking(db: Db, token: string) {
     paymentChoice: booking.paymentChoice,
     inVehicleMethod: booking.inVehicleMethod,
     reason: booking.customerReason,
+    payment: { state: moneyOf(booking).state, openCents: moneyOf(booking).openCents },
+    documents: booking.documents.map(documentView),
     rides: booking.rides.map((ride) => rideView(ride.acceptedQuoteRide)),
     totalCents: booking.rides.reduce((sum, ride) => sum + ride.acceptedQuoteRide.grossCents, 0),
     /** Karar bekleyen, reddedilen veya süresi biten son öneri. */

@@ -43,6 +43,13 @@ export function RequestTabs({ current }: { current: "open" | "all" }) {
   return <Tabs label={t("label")} current={href[current]} items={(["open", "all"] as const).map((key) => ({ href: href[key], label: t(key) }))} />;
 }
 
+const PAYMENTS = "/admin/payments";
+export function PaymentTabs({ current }: { current: "payments" | "day" }) {
+  const t = useTranslations("finance.tabs");
+  const href = { payments: PAYMENTS, day: `${PAYMENTS}/day` };
+  return <Tabs label={t("label")} current={href[current]} items={(["payments", "day"] as const).map((key) => ({ href: href[key], label: t(key) }))} />;
+}
+
 const HOURS = "/admin/settings/availability";
 export function AvailabilityTabs({ current }: { current: "week" | "exceptions" | "resources" | "customers" }) {
   const t = useTranslations("availability.tabs");
