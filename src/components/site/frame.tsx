@@ -5,16 +5,17 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { SiteFooter, SiteHeader } from "@/components/patterns/navigation";
 
-/** Müşteri hesapları gelene kadar giriş yönetim paneline gider ve "Mijn ritten" bağlantısı gösterilmez. */
-const SIGN_IN = "/admin/login";
+type Account = "member" | "staff" | undefined;
+const accounts = { member: ["/mijn", "myRides"], staff: ["/admin", "panel"], guest: ["/inloggen", "signIn"] } as const;
 
-export function Header() {
+export function Header({ account }: { account?: Account }) {
   const t = useTranslations("nav");
   const path = usePathname();
+  const [href, label] = accounts[account ?? "guest"];
   return (
     <SiteHeader
       current={path}
-      signInHref={SIGN_IN}
+      account={{ href, label: t(label) }}
       requestHref="/reserveren"
       items={[
         { href: "/", label: t("home") },
@@ -27,8 +28,9 @@ export function Header() {
   );
 }
 
-export function Footer() {
+export function Footer({ account }: { account?: Account }) {
   const t = useTranslations("nav");
+  const [href, label] = accounts[account ?? "guest"];
   return (
     <SiteFooter
       groups={[
@@ -48,7 +50,7 @@ export function Footer() {
           items: [
             { href: "/contact", label: t("contact") },
             { href: "/klachten", label: t("complaints") },
-            { href: SIGN_IN, label: t("signIn") },
+            { href, label: t(label) },
           ],
         },
         {

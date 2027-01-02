@@ -10,6 +10,7 @@ export const kinds = {
   confirmed: [Check, "border-success bg-success-soft", "text-success"],
   pending: [Clock, "border-dashed border-warning bg-warning-soft", "text-warning"],
   hold: [ArrowLeftRight, "border-dashed border-info bg-info-soft", "text-info"],
+  proposed: [ArrowLeftRight, "border-dashed border-info bg-info-soft", "text-info"],
   inProgress: [CarFront, "border-info bg-info-soft", "text-info"],
   completed: [Flag, "border-outline bg-subtle", "text-muted"],
   cancelled: [X, "border-danger bg-danger-soft", "text-danger"],
@@ -28,13 +29,15 @@ export interface CalendarItem {
   /** Referans numarası veya tür adı */
   title: string;
   detail?: string;
+  /** Tür adının yerine görünen durum */
+  label?: string;
 }
 
 export function AgendaRow({ item, onSelect, href }: { item: CalendarItem; onSelect?: (item: CalendarItem) => void; href?: string }) {
   const t = useTranslations("calendar");
   const format = useFormat();
   const [Icon, , color] = kinds[item.kind];
-  const soft = { confirmed: "bg-success-soft", pending: "bg-warning-soft", hold: "bg-info-soft", inProgress: "bg-info-soft", cancelled: "bg-danger-soft", conflict: "bg-danger-soft", completed: "bg-subtle", blocked: "bg-subtle", buffer: "bg-subtle" }[item.kind];
+  const soft = { confirmed: "bg-success-soft", pending: "bg-warning-soft", hold: "bg-info-soft", proposed: "bg-info-soft", inProgress: "bg-info-soft", cancelled: "bg-danger-soft", conflict: "bg-danger-soft", completed: "bg-subtle", blocked: "bg-subtle", buffer: "bg-subtle" }[item.kind];
   const content = (
     <>
       <Icon aria-hidden className={cx("size-5 shrink-0", color)} />
@@ -42,7 +45,7 @@ export function AgendaRow({ item, onSelect, href }: { item: CalendarItem; onSele
         <span className="numeric block font-semibold">
           {format.time(item.start)}–{format.time(item.end)} · {item.title}
         </span>
-        <span className="block text-label">{[t(`kind.${item.kind}`), item.detail].filter((part) => part && part !== item.title).join(" · ")}</span>
+        <span className="block text-label">{[item.label ?? t(`kind.${item.kind}`), item.detail].filter((part) => part && part !== item.title).join(" · ")}</span>
       </span>
       {(onSelect || href) && <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />}
     </>

@@ -239,5 +239,10 @@ export const schemas = {
   move: z.object({ ...chosenMoment, agreed: z.literal(true) }),
   dayClosing: z.object({ date, countedCents: cents, expectedCents: cents, explanation: optionalText(600) }),
   fakePayment: z.object({ outcome: z.enum(["PAID", "FAILED", "CANCELED", "EXPIRED", "PENDING"]) }),
-  preferences: z.object({ locale, theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }),
+  preferences: z.object({ locale, theme: z.enum(["SYSTEM", "LIGHT", "DARK"]), reminderEmails: z.boolean() }).partial().refine((value) => Object.keys(value).length > 0),
+  register: z.object({ name: text(120), email, locale }),
+  profile: z.object({ name: text(120), email, phone }),
+  push: z.object({ endpoint: z.url({ protocol: /^https$/ }).max(1000), keys: z.object({ p256dh: text(200), auth: text(100) }) }),
+  pushOff: z.object({ endpoint: z.string().min(1).max(1000) }),
+  privacyDone: z.object({ note: text(1000) }),
 };

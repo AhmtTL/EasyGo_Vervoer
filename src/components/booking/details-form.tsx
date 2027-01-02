@@ -42,7 +42,8 @@ export function useStep() {
   return draft?.quote ? { ...draft, quote: draft.quote } : undefined;
 }
 
-export function DetailsForm({ popular }: { popular: PlaceOption[] }) {
+/** member: girişli müşterinin bilgileri; taslakta yazılmış bilgi önceliklidir. */
+export function DetailsForm({ popular, member = emptyContact }: { popular: PlaceOption[]; member?: DraftContact }) {
   const t = useTranslations();
   const router = useRouter();
   const draft = useStep();
@@ -50,7 +51,7 @@ export function DetailsForm({ popular }: { popular: PlaceOption[] }) {
   const [checked, setChecked] = useState(false);
   if (!draft) return <SkeletonCard />;
 
-  const values = draft.contact ?? emptyContact;
+  const values = draft.contact ?? member;
   const problems = checked ? contactProblems(values) : [];
   const change = (next: Partial<DraftContact>) => saveDraft({ contact: { ...values, ...next } });
   const error = (field: Field, text: string) => (problems.includes(field) ? text : undefined);

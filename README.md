@@ -2,7 +2,7 @@
 
 Baarn ve Utrecht merkezli, önceden rezervasyonla çalışan taksi işletmesi için web sitesi, rezervasyon ve yönetim uygulaması. Arayüz dilleri Hollandaca (varsayılan), İngilizce ve Türkçe.
 
-**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları), S04 (genel site, adres ve rota), S05 (misafir rezervasyonu ve teklif), S06 (talep kararları, takvim ve müsaitlik), S07 (ödeme, fatura ve ritbewijs) ve S08 (iptal, iade ve mutabakat) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Talepler panelden onaylanır, reddedilir veya başka saat önerilir; telefonla alınan yolculuk elle girilir. Aracın başlangıç noktası yer tutucudur (Station Baarn); gerçek nokta **Voertuigen** ekranından girilmelidir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
+**Durum:** S00 (yerel ortam ve bütün veri modeli), S01 (tema, üç dil, ortak bileşenler), S02 (giriş, kullanıcılar, araç, şoför ve müşteri kayıtları), S03 (fiyat motoru, tarife, iptal ve bölge ayarları), S04 (genel site, adres ve rota), S05 (misafir rezervasyonu ve teklif), S06 (talep kararları, takvim ve müsaitlik), S07 (ödeme, fatura ve ritbewijs), S08 (iptal, iade ve mutabakat) ve S09 (müşteri paneli ve telefona kurulan uygulama) tamamlandı. Genel site <http://localhost:47300>, rezervasyon formu <http://localhost:47300/reserveren> adresindedir. Müşteri girişi <http://localhost:47300/inloggen> adresindedir. Yönetim paneli <http://localhost:47300/admin> adresindedir. Talepler panelden onaylanır, reddedilir veya başka saat önerilir; telefonla alınan yolculuk elle girilir. Aracın başlangıç noktası yer tutucudur (Station Baarn); gerçek nokta **Voertuigen** ekranından girilmelidir. Bileşenler <http://localhost:47300/design-system> adresinde görülür.
 
 Yerel kurulum dış servise bağlanmaz, gerçek mesaj göndermez ve ödeme almaz.
 
@@ -128,6 +128,15 @@ Aynı komut `visual-report/index.html` raporunu üretir. Rapor, uygulamadaki ör
 - **Takside ödenen iade:** Banka havalesiyle elle yapılır ve kanıt notuyla kaydedilir.
 - **Mutabakat:** Worker her gün önceki günün çevrim içi tahsilatını sağlayıcıyla karşılaştırır. Fark ve ters ibraz yöneticinin incelemesine düşer.
 - **Deneme:** `fake` modunda iade hemen başarılı olur.
+
+## Müşteri hesabı ve telefon uygulaması
+
+- Hesap zorunlu değildir. `/account` ad ve e-posta ister; hesap, adrese giden tek kullanımlık bağlantı açılınca oluşur. Giriş `/inloggen` üzerinden e-posta bağlantısıyladır.
+- `/mijn` yalnız hesabın kendi yolculuklarını, belgelerini, takvimini ve bildirimlerini gösterir. Sahiplik her istekte sunucuda denetlenir. Yönetici hesabı bu paneli açamaz.
+- Aynı adresle hesapsız verilmiş talepler kendiliğinden bağlanmaz; müşteri panelde kendisi ekler.
+- Hesap silinince giriş bilgisi hemen silinir, rezervasyon ve faturalar kalır. Açılan veri ve silme istekleri Owner için **Klanten → Privacyverzoeken** ekranındadır ve 30 gün içinde sonuçlandırılmalıdır.
+- Site telefona kurulabilir. Çevrimdışıyken kişisel sayfalar gösterilmez; önbelleğe yalnız derleme dosyaları ve logo girer. Kurulum için HTTPS veya `localhost` gerekir.
+- Push bildirimi `PUSH_ENABLED=false` iken kapalıdır ve ekranda öyle yazar. Gönderim S10'da gelir; e-posta her durumda çalışır.
 
 ## Yedek ve geri yükleme
 

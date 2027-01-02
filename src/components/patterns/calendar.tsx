@@ -150,7 +150,7 @@ export function CalendarEvent({ item, compact }: { item: CalendarItem; compact?:
         <span className="numeric truncate">
           {compact ? time : item.kind === "buffer" ? item.title : `${time} · ${item.title}`}
           <span className="sr-only">
-            {compact && ` ${item.title}`} {t(`kind.${item.kind}`)}
+            {compact && ` ${item.title}`} {item.label ?? t(`kind.${item.kind}`)}
           </span>
         </span>
       </p>

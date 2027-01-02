@@ -13,7 +13,8 @@ import { confirmedMail, expiredMail, linkMail, proposedMail, quoteRequestMail, r
 import { contactMail } from "@/worker/contact-mail";
 import { paymentLinkMail, paymentOpenMail, paymentReceivedMail, rideCompletedMail } from "@/worker/payment-mail";
 import { cancelledMail, decidedMail, disputeMail, disputeResolvedMail, movedMail, refundedMail } from "@/worker/cancellation-mail";
-import { invitationMail, loginMail } from "@/worker/auth-mail";
+import { notifyMember } from "@/server/member";
+import { confirmAddressMail, emailChangedMail, invitationMail, loginMail, privacyMail } from "@/worker/auth-mail";
 
 export interface WorkerContext {
   db: Db;
@@ -36,6 +37,13 @@ async function handle(context: WorkerContext, event: ClaimedEvent): Promise<void
       });
     case "auth.login_link":
       return deliverEmail(context.db, context.mailer, event.id, await loginMail(context, event));
+    case "auth.register_link":
+    case "auth.email_link":
+      return deliverEmail(context.db, context.mailer, event.id, await confirmAddressMail(context, event, event.type === "auth.register_link" ? "register" : "newEmail"));
+    case "auth.email_changed":
+      return deliverEmail(context.db, context.mailer, event.id, emailChangedMail(context, event));
+    case "privacy.requested":
+      return deliverEmail(context.db, context.mailer, event.id, await privacyMail(context, event));
     case "staff.invitation":
       return deliverEmail(context.db, context.mailer, event.id, await invitationMail(context, event));
     case "contact.received":
@@ -103,6 +111,7 @@ export async function runOnce(context: WorkerContext, maxEvents = 100): Promise<
     if (!event) break;
     try {
       await handle(context, event);
+      await notifyMember(context.db, event);
       await finish(context.db, context.workerId, event.id);
     } catch (error) {
       await fail(context.db, context.workerId, event, error);

@@ -5,11 +5,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/components/patterns/preferences";
+import { PwaSetup } from "@/components/pwa/pwa";
 import { ToastProvider } from "@/components/ui/toast";
 import { parseTheme, THEME_COOKIE } from "@/i18n/config";
 
 export const metadata: Metadata = {
   title: { default: "EasyGo Vervoer", template: "%s · EasyGo Vervoer" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
   robots: { index: false, follow: false },
 };
 
@@ -34,6 +36,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         <NextIntlClientProvider>
           <ThemeProvider initial={theme}>
+            <PwaSetup />
             <ToastProvider>{children}</ToastProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

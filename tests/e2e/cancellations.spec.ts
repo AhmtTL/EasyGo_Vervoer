@@ -90,7 +90,9 @@ test("Flow 05 ve 06: geç iptalde yönetici kanıtla karar verir, müşteri itir
   expect(await inspect(page, widths)).toEqual([]);
   await page.getByRole("button", { name: "Besluit versturen" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Besluit versturen" }).click();
-  await expect(page.getByText(/^Terugbetaling van €\s[\d,]+ is aangevraagd/)).toBeVisible();
+  // İade birkaç saniyede tamamlanabilir; bekleme uyarısı değil, kalıcı sonuç denetlenir.
+  await expect(page.getByRole("heading", { name: "Stand van zaken" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("De brandstof was al gekocht.")).toBeVisible();
 
   await guest.goto("/");
   await guest.goto(link);

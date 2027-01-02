@@ -72,7 +72,8 @@
     "website": "Website",
     "toHome": "EasyGo Vervoer, to the home page",
     "workArea": "Service area",
-    "airport": "Schiphol"
+    "airport": "Schiphol",
+    "panel": "Admin"
   },
   "admin": {
     "navigation": "Administration",
@@ -247,7 +248,8 @@
       "cancelled": "Cancelled",
       "conflict": "Conflict",
       "blocked": "Blocked",
-      "buffer": "Buffer"
+      "buffer": "Buffer",
+      "proposed": "Another time suggested"
     },
     "exception": "Exception for this day",
     "overlaps": "Overlaps with {ref}",
@@ -493,7 +495,8 @@
       "netLossCents": "Enter an amount, or 0",
       "explanationCustomer": "Explain your decision to the customer",
       "evidenceNote": "Enter the transfer reference",
-      "receivedAt": "Choose a moment between the confirmation and now"
+      "receivedAt": "Choose a moment between the confirmation and now",
+      "note": "Briefly describe what you did"
     },
     "TWO_FACTOR_INACTIVE": "Two-step sign-in is already off.",
     "VERSION_PUBLISHED": "This version is already published and can no longer be changed.",
@@ -548,7 +551,8 @@
     "FILE_INVALID": "Choose a PDF, JPG or PNG of up to 5 MB.",
     "PICKUP_AHEAD": "The pickup time has not passed yet.",
     "REFUND_OPEN": "This refund is still in progress. Check the status first.",
-    "REFUND_DONE": "There is already a new refund for this amount."
+    "REFUND_DONE": "There is already a new refund for this amount.",
+    "PUSH_OFF": "Push notifications are not available right now."
   },
   "users": {
     "title": "Users and permissions",
@@ -854,6 +858,16 @@
       "refund": {
         "retried": "Refund requested again",
         "by_hand": "Refund recorded manually"
+      },
+      "account": {
+        "created": "Customer created an account",
+        "updated": "Customer changed their details",
+        "email_changed": "Customer changed the email address",
+        "bookings_linked": "Customer linked earlier requests",
+        "deleted": "Customer deleted the account"
+      },
+      "privacy": {
+        "completed": "Privacy request completed"
       }
     },
     "fields": {
@@ -1037,6 +1051,33 @@
       "subject": "New time for ride {ref}",
       "heading": "Your ride has a new time",
       "text": "As agreed, we will pick you up: {when}. The price stays the same."
+    },
+    "register": {
+      "subject": "Confirm your EasyGo Vervoer account",
+      "heading": "Confirm your account",
+      "text": "Use the button to open your account. The link works once and is valid for 1 hour.",
+      "button": "Open account",
+      "note": "Did you not request this? Then you do not need to do anything. No account was created."
+    },
+    "newEmail": {
+      "subject": "Confirm your new email address",
+      "heading": "Confirm your new email address",
+      "text": "Use the button to link this address to your account. The link works once and is valid for 1 hour.",
+      "button": "Confirm address",
+      "note": "Did you not request this? Then you do not need to do anything."
+    },
+    "emailChanged": {
+      "subject": "Your EasyGo Vervoer email address has changed",
+      "heading": "Your email address has changed",
+      "text": "From now on you sign in with a different address. Was this not you? Then contact us right away.",
+      "button": "Contact us",
+      "note": "You receive this email because this address belonged to your account."
+    },
+    "privacy": {
+      "subject": "New privacy request, due before {date}",
+      "heading": "New privacy request",
+      "text": "A customer made a request: {kind}. Complete it before {date}.",
+      "button": "View request"
     }
   },
   "versions": {
@@ -1402,7 +1443,8 @@
     "removeConfirm": "Remove trip",
     "removeText": "Your other trips stay as they are.",
     "removeWithReturn": "The return trip that belongs to it is removed too.",
-    "noFree": "There are no free times on this day. Choose another date."
+    "noFree": "There are no free times on this day. Choose another date.",
+    "extraShort": "Extra ride"
   },
   "cookies": {
     "title": "Cookies on this website",
@@ -2825,5 +2867,365 @@
     "receivedHint": "Empty means: now",
     "cancelled": "The ride is cancelled",
     "reported": "The incident has been recorded"
+  },
+  "signin": {
+    "title": "Sign in",
+    "text": "We send a sign-in link to your email address. You do not need a password.",
+    "submit": "Send sign-in link",
+    "submitNew": "Send a new sign-in link",
+    "noAccount": "No account?",
+    "noAccountText": "You do not need one. You can also find your ride through the link in your email.",
+    "request": "Request a ride",
+    "create": "Create account",
+    "createText": "Useful if you travel more often. It is optional.",
+    "benefit1": "All your rides in one place",
+    "benefit2": "Your invoices always within reach",
+    "benefit3": "Your details already filled in",
+    "without": "Continue without an account",
+    "sent": "If this is correct, the link will reach {email} in a few seconds.",
+    "expired": "This sign-in link has expired",
+    "expiredText": "Request a new link. Your rides have not changed.",
+    "linkExpired": "This link has expired",
+    "registerExpired": "Create your account again. You will then get a new link.",
+    "emailExpired": "Change your email address again in your profile. Your old address still applies.",
+    "confirm": {
+      "login": {
+        "title": "Almost signed in",
+        "text": "Click the button to continue. The link works once.",
+        "submit": "Continue signing in"
+      },
+      "register": {
+        "title": "Confirm your account",
+        "text": "Click the button to open your account. The link works once.",
+        "submit": "Open account"
+      },
+      "email": {
+        "title": "Confirm your new email address",
+        "text": "After this you sign in with this address.",
+        "submit": "Confirm address"
+      }
+    },
+    "emailDone": "Your email address has been changed",
+    "emailDoneText": "Sign in with your new address from now on. Rides that are already booked keep the old address.",
+    "toProfile": "To your profile",
+    "checkMail": "Check your email",
+    "emailSent": "Open the link we send to {email}. Until then your old address applies.",
+    "again": "Sign in again to continue.",
+    "cannotOpen": "We cannot open this page."
+  },
+  "member": {
+    "navigation": "Your account",
+    "tabs": {
+      "rides": "My rides",
+      "agenda": "My calendar",
+      "documents": "Documents",
+      "profile": "Profile"
+    },
+    "nav": {
+      "rides": "Rides",
+      "agenda": "Calendar"
+    },
+    "intro": "Your rides, payments and documents in one place.",
+    "newRide": "Request a new ride",
+    "offer": "Would {when} also work?",
+    "offerText": "You asked for {asked}. Let us know before {until}.",
+    "proposedNote": "You asked for {asked}. Choose before {until} whether {time} is also fine.",
+    "nextRide": "Your next ride",
+    "duration": "Estimated travel time",
+    "freeUntil": "Cancel free of charge until {when}",
+    "afterFree": "After that you pay at most {limit}, and only for a loss we can prove.",
+    "viewRide": "View ride",
+    "past": "Past rides",
+    "allPast": "All past rides",
+    "allDocuments": "All documents",
+    "dutchTime": "Your times are in Dutch time.",
+    "ridesTabs": {
+      "komend": "Upcoming",
+      "aanvragen": "Requests",
+      "eerder": "Past"
+    },
+    "searchRide": "Place or reference",
+    "notConfirmed": "These rides are not confirmed yet",
+    "notConfirmedText": "You only pay after we confirm.",
+    "allConfirmed": "These are all your confirmed rides.",
+    "reference": "Reference {ref}",
+    "cancelTitle": "Cancel or change",
+    "askTime": "Ask for another time",
+    "priceTitle": "Price and payment",
+    "againTitle": "Same ride again?",
+    "againText": "We copy your route. You only choose a new date.",
+    "again": "Book this ride again",
+    "helpTitle": "Need help?",
+    "helpText": "Mention your reference so we can help you faster.",
+    "helpCard": "A question about a ride, payment or invoice?",
+    "helpPage": "Help and contact",
+    "help": {
+      "text": "Choose what your question is about.",
+      "change": "Change or cancel a ride",
+      "payment": "Payment or refund",
+      "documents": "Invoice or ride receipt",
+      "complaint": "Make a complaint"
+    },
+    "claim": {
+      "title": "{count, plural, one {We found # request made without an account} other {We found # requests made without an account}}",
+      "text": "They were made with your email address. Would you like to see them here?",
+      "action": "Add to my account"
+    },
+    "agendaText": "You only see your own rides here.",
+    "noneToday": "You have no rides today",
+    "nextIs": "Your next ride is {when}.",
+    "noneNext": "You have no next ride planned either.",
+    "filter": "Filter",
+    "filterActive": "Filter ({count} of 5)",
+    "filterTitle": "Filter by status",
+    "filterShow": "{count, plural, one {Show # ride} other {Show # rides}}",
+    "legend": "Meaning of the symbols",
+    "profileText": "Changes do not affect your rides or prices.",
+    "profileTabs": {
+      "gegevens": "Details",
+      "voorkeuren": "Preferences",
+      "meldingen": "Notifications",
+      "privacy": "Privacy"
+    },
+    "details": "Your details",
+    "emailHint": "If you change this, you confirm the new address by email",
+    "saved": "Your details have been saved",
+    "nothingChanged": "Nothing has been changed yet.",
+    "languageText": "We also send our emails in this language.",
+    "themeText": "System follows the setting of your device.",
+    "toRides": "To my rides",
+    "notify": {
+      "title": "Notifications",
+      "email": "Email",
+      "always": "Confirmation, payment and cancellation",
+      "alwaysOn": "Always on",
+      "alwaysText": "You need these messages for your ride.",
+      "reminder": "Ride reminder",
+      "reminderText": "We email you before your ride.",
+      "device": "Notifications on this device",
+      "push": "Push notifications",
+      "pushText": "For example when we confirm your ride or suggest another time.",
+      "unavailable": "This does not work on this device right now. You still get our emails.",
+      "blocked": "Notifications are blocked in your browser",
+      "blockedText": "You still get our emails. You can turn them on in your browser settings."
+    },
+    "privacy": {
+      "export": "Request your data",
+      "exportText": "You get an overview of your rides, payments and personal details.",
+      "exportAction": "Request data",
+      "sent": "We have received your request",
+      "sentText": "You will get our answer at {email}.",
+      "pending": "Your request of {date} is being handled.",
+      "cookies": "Cookies and privacy",
+      "cookieSettings": "Cookie preferences",
+      "statement": "Privacy statement",
+      "delete": "Delete account",
+      "deleteText": "You can still request rides without an account afterwards. We have to keep invoices for longer.",
+      "deleteTitle": "Delete your account?",
+      "deleteOpen": "{count, plural, one {You still have # confirmed ride. It stays valid.} other {You still have # confirmed rides. They stay valid.}} You can manage this through the link in your email.",
+      "deleteNone": "You will no longer be able to sign in. This cannot be undone.",
+      "deleted": "Your account has been deleted",
+      "deletedText": "You are signed out. Confirmed rides stay valid and can be found through the link in your email."
+    },
+    "documents": {
+      "intro": "Invoices, ride receipts and corrections for your rides.",
+      "search": "For example: EG-1036",
+      "kind": "Type of document",
+      "kinds": {
+        "alles": "All",
+        "facturen": "Invoices",
+        "ritbewijzen": "Ride receipts"
+      },
+      "empty": "You have no documents yet",
+      "emptyText": "After you pay, you will find your invoice here.",
+      "later": "An invoice follows after your payment, a ride receipt after the ride.",
+      "download": "Download",
+      "failed": "The download failed",
+      "failedText": "{name} is still safe with us.",
+      "mail": "Send by email",
+      "mailed": "We are sending the document by email"
+    }
+  },
+  "inbox": {
+    "title": "Notifications",
+    "open": "Notifications{count, plural, =0 {} one {, # new} other {, # new}}",
+    "empty": "You have no new notifications",
+    "emptyText": "You will find messages about your rides here.",
+    "kinds": {
+      "booking_received": {
+        "title": "We have received your request {ref}",
+        "text": "You do not pay anything yet"
+      },
+      "booking_confirmed": {
+        "title": "Your ride {ref} is confirmed",
+        "text": "View your ride"
+      },
+      "booking_proposed": {
+        "title": "Would another time work for {ref}?",
+        "text": "View our suggestion"
+      },
+      "booking_rejected": {
+        "title": "Unfortunately we cannot drive ride {ref}",
+        "text": "You do not pay anything"
+      },
+      "booking_expired": {
+        "title": "Our suggestion for {ref} has expired",
+        "text": "You do not pay anything"
+      },
+      "booking_withdrawn": {
+        "title": "Your request {ref} has been withdrawn",
+        "text": "You do not pay anything"
+      },
+      "payment_received": {
+        "title": "We have received your payment for {ref}",
+        "text": "Your invoice is ready"
+      },
+      "payment_link": {
+        "title": "Your payment link for {ref}",
+        "text": "You can pay now"
+      },
+      "payment_open": {
+        "title": "Your payment for {ref} is still open",
+        "text": "You can try again"
+      },
+      "ride_completed": {
+        "title": "Your ride {ref} is complete",
+        "text": "Your ride receipt is ready"
+      },
+      "ride_cancelled": {
+        "title": "Your ride {ref} has been cancelled",
+        "text": "See what this means for you"
+      },
+      "ride_moved": {
+        "title": "The time of your ride {ref} has changed",
+        "text": "View the new time"
+      },
+      "cancellation_decided": {
+        "title": "Our decision about your cancellation of {ref}",
+        "text": "View the calculation"
+      },
+      "refund_completed": {
+        "title": "Your refund for {ref} has been made",
+        "text": "The correction to your invoice is ready"
+      },
+      "dispute_resolved": {
+        "title": "Our answer to your objection about {ref}",
+        "text": "View our answer"
+      }
+    }
+  },
+  "pwa": {
+    "title": "EasyGo on your phone",
+    "intro": "You can then open your rides with one tap.",
+    "noStore": "You do not need to download anything from an app store.",
+    "cardText": "Open your rides with one tap from your home screen.",
+    "cardAction": "Add to phone",
+    "benefit1": "No app store needed",
+    "benefit2": "Takes up almost no space",
+    "benefit3": "You can also keep using the website",
+    "install": "Install",
+    "notNow": "Not now",
+    "trouble": "Not working?",
+    "forAndroid": "Instructions for Android",
+    "forIphone": "Instructions for iPhone",
+    "with": {
+      "android": "Android with Chrome",
+      "iphone": "iPhone with Safari"
+    },
+    "guide": {
+      "android": {
+        "title": "Install on Android",
+        "text": "Use Chrome."
+      },
+      "iphone": {
+        "title": "Install on iPhone",
+        "text": "Use Safari."
+      }
+    },
+    "follow": "Follow these steps",
+    "done": "Done",
+    "steps": {
+      "android": {
+        "menu": "Open the Chrome menu",
+        "add": "Choose Add to Home screen",
+        "install": "Choose Install",
+        "open": "Open EasyGo from your home screen"
+      },
+      "iphone": {
+        "share": "Tap Share",
+        "home": "Choose Add to Home Screen",
+        "webapp": "Turn on Open as Web App",
+        "confirm": "Tap Add"
+      }
+    },
+    "unavailable": {
+      "title": "You cannot install here",
+      "text": "Your browser does not support this.",
+      "keep": "You can simply keep using EasyGo",
+      "keepText": "Everything also works on the website.",
+      "other": "Still want to install? Open this website in Chrome on Android or Safari on iPhone.",
+      "action": "Continue on the website"
+    },
+    "installed": {
+      "title": "EasyGo is already on your phone",
+      "nothing": "You do not need to do anything",
+      "text": "Open EasyGo from your home screen.",
+      "remove": "You remove it like any other app."
+    },
+    "push": {
+      "askTitle": "Would you like notifications on your phone?",
+      "askText": "You always get an email anyway.",
+      "when1": "When we confirm your ride",
+      "when2": "When we suggest another time",
+      "when3": "Shortly before your ride",
+      "yes": "Yes, please",
+      "no": "No, email only",
+      "onTitle": "Notifications are on",
+      "on": "You get notifications on this device",
+      "onText": "Our emails keep coming too.",
+      "turnOff": "Turn notifications off",
+      "offTitle": "Notifications are off",
+      "off": "You still get our emails",
+      "offText": "You can turn them on in your phone settings.",
+      "unavailable": "Notifications on this device are not available right now."
+    },
+    "online": "You are back online",
+    "onlineText": "Your rides have been updated.",
+    "update": {
+      "title": "There is a new version",
+      "text": "Updating takes a few seconds.",
+      "now": "Update now",
+      "later": "Later",
+      "busy": "We are updating EasyGo",
+      "busyText": "This takes a few seconds."
+    },
+    "offline": {
+      "title": "You have no internet",
+      "text": "Check your connection. Then you can continue.",
+      "ride": "Your confirmed ride still goes ahead",
+      "rideText": "Even if you have no internet now.",
+      "privateTitle": "We cannot show this right now",
+      "privateText": "For your safety we do not store rides and payments on your phone.",
+      "privateAction": "Connect to the internet to see your ride.",
+      "retry": "Try again"
+    }
+  },
+  "privacyAdmin": {
+    "title": "Privacy requests",
+    "text": "Complete each request before its due date.",
+    "open": "{count, plural, one {# privacy request is open} other {# privacy requests are open}}",
+    "none": "There are no open requests",
+    "kinds": {
+      "EXPORT": "Data requested",
+      "ERASURE": "Account deleted"
+    },
+    "hints": {
+      "EXPORT": "Send the customer an overview of rides, payments and details.",
+      "ERASURE": "Check which data you still have to keep, such as invoices."
+    },
+    "due": "Due before",
+    "note": "What did you do?",
+    "done": "Mark as done",
+    "view": "View requests"
   }
 }

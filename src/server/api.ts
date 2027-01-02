@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { ApiError } from "@/server/api-error";
 import type { StaffActor } from "@/server/audit";
 import { getAuth } from "@/server/auth/login";
+import { authorizeMember, findMember, type Member } from "@/server/auth/member";
 import { actorOf, authorize, findStaff, type Access, type Staff } from "@/server/auth/staff";
 import { getDb, type Db } from "@/server/db";
 import { getEnv } from "@/server/env";
@@ -133,6 +134,56 @@ export const writeRoute = <T>(access: Access, action: string, schema: z.ZodType<
     );
     return json({ id: result.id }, status);
   });
+
+/** Müşteri hesabının uçları. Yönetici oturumu burada geçerli değildir. */
+export const memberRoute =
+  (run: (call: Call & { member: Member }) => Promise<Response>) =>
+  async (request: Request, context: RouteContext) => {
+    const requestId = randomUUID();
+    try {
+      checkOrigin(request);
+      const member = authorizeMember(await findMember(getAuth(), request.headers));
+      const params = (await context.params) ?? {};
+      checkId(params);
+      return await run({ request, db: getDb(), params, requestId, member });
+    } catch (error) {
+      return failure(error, requestId);
+    }
+  };
+
+interface MemberWriteCall<T> {
+  tx: Prisma.TransactionClient;
+  member: Member;
+  requestId: string;
+  body: T;
+  id: string;
+}
+
+/** Müşteri yazmaları; yinelenen istek aynı kaydı döndürür. */
+export const memberWrite = <T>(action: string, schema: z.ZodType<T> | null, run: (call: MemberWriteCall<T>) => Promise<string>, status = 200) =>
+  memberRoute(async ({ request, db, params, requestId, member }) => {
+    const key = request.headers.get("idempotency-key");
+    if (!key || key.length > 200) throw new ApiError(400, "IDEMPOTENCY_KEY_REQUIRED");
+    const body = schema ? await readBody(request, schema) : (undefined as T);
+    const id = params.id ?? "";
+    const result = await writeOnce(db, { actorKey: member.id, action, key, body: { id, body } }, (tx) => run({ tx, member, requestId, body, id }));
+    return json({ id: result.id }, status);
+  });
+
+/** Yönetici ve müşterinin ortak kullandığı uçlar. */
+export const accountRoute =
+  (run: (call: Call & { account: { id: string; kind: "staff" | "member" } }) => Promise<Response>) =>
+  async (request: Request, context: RouteContext) => {
+    const requestId = randomUUID();
+    try {
+      checkOrigin(request);
+      const member = await findMember(getAuth(), request.headers);
+      const { id } = member ?? authorize(await findStaff(getAuth(), request.headers), "staff");
+      return await run({ request, db: getDb(), params: (await context.params) ?? {}, requestId, account: { id, kind: member ? "member" : "staff" } });
+    } catch (error) {
+      return failure(error, requestId);
+    }
+  };
 
 /** Güncellemeler kullanıcının gördüğü sürümü bildirir; araya başka değişiklik girdiyse 412 döner. */
 export function revisionOf(request: Request): number {

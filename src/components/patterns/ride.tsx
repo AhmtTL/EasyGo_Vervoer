@@ -35,14 +35,16 @@ interface RideCardProps {
   grossCents: number;
   note?: ReactNode;
   action?: ReactNode;
+  /** Kartın üstünde bölüm başlığı yoksa h2 */
+  heading?: "h2" | "h3";
 }
 
-export function RideCard({ route, pickupAt, status, payment, refund, grossCents, note, action }: RideCardProps) {
+export function RideCard({ route, pickupAt, status, payment, refund, grossCents, note, action, heading: Heading = "h3" }: RideCardProps) {
   const t = useTranslations("ride");
   const format = useFormat();
   return (
     <Card className="grid gap-3">
-      <h3 className="text-section">{format.dateTime(pickupAt)}</h3>
+      <Heading className="text-section">{format.dateTime(pickupAt)}</Heading>
       <p>
         <RouteLabel {...route} />
       </p>

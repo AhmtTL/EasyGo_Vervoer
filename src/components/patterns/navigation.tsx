@@ -30,11 +30,12 @@ export interface NavItem {
 interface SiteHeaderProps {
   items: NavItem[];
   current: string;
-  signInHref: string;
+  /** Giriş veya açık hesabın bağlantısı */
+  account: NavItem;
   requestHref: string;
 }
 
-export function SiteHeader({ items, current, signInHref, requestHref }: SiteHeaderProps) {
+export function SiteHeader({ items, current, account, requestHref }: SiteHeaderProps) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   return (
@@ -59,8 +60,8 @@ export function SiteHeader({ items, current, signInHref, requestHref }: SiteHead
           <span className="hidden xl:block">
             <ThemeMenu />
           </span>
-          <ButtonLink href={signInHref} variant="quiet" className="max-xl:hidden">
-            {t("nav.signIn")}
+          <ButtonLink href={account.href} variant="quiet" className="max-xl:hidden">
+            {account.label}
           </ButtonLink>
           <ButtonLink href={requestHref} className="max-md:hidden">
             {t("actions.request")}
@@ -71,7 +72,7 @@ export function SiteHeader({ items, current, signInHref, requestHref }: SiteHead
       <Drawer open={open} onOpenChange={setOpen} title={t("nav.menu")}>
         <nav aria-label={t("nav.main")}>
           <ul>
-            {[...items, { href: signInHref, label: t("nav.signIn") }].map((item) => (
+            {[...items, account].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => setOpen(false)} aria-current={item.href === current ? "page" : undefined} className="flex min-h-14 items-center justify-between border-b border-hairline font-semibold aria-[current=page]:text-primary">
                   {item.label}
@@ -165,7 +166,7 @@ export function BottomNav({ label, items, current }: { label: string; items: Nav
       <ul className="flex">
         {items.map(({ href, label: text, icon: Icon }) => (
           <li key={href} className="min-w-0 flex-1">
-            <Link href={href} aria-current={href === current ? "page" : undefined} className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-field px-1 text-center text-label font-semibold text-muted aria-[current=page]:bg-selected aria-[current=page]:text-primary">
+            <Link href={href} aria-current={href === current ? "page" : undefined} className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-field text-center text-label font-semibold text-muted max-[22.5rem]:text-[0.75rem] aria-[current=page]:bg-selected aria-[current=page]:text-primary">
               {Icon && <Icon aria-hidden className="size-5" />}
               <span className="max-w-full truncate">{text}</span>
             </Link>

@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (/^\/admin\/(login|invitation)(\/|$)/.test(pathname) || getSessionCookie(request)) return NextResponse.next();
-  return NextResponse.redirect(new URL("/admin/login", request.url));
+  return NextResponse.redirect(new URL(pathname.startsWith("/mijn") ? "/inloggen/uitgelogd" : "/admin/login", request.url));
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*"] };
+export const config = { matcher: ["/admin", "/admin/:path*", "/mijn", "/mijn/:path*"] };
