@@ -8,13 +8,13 @@ import { AirportExample, AreaChips, CallToAction, CheckList, HowItWorks, InfoCar
 import { ButtonLink } from "@/components/ui/button";
 import type { Locale } from "@/generated/prisma/client";
 import { getDb } from "@/server/db";
-import { visiblePlaces } from "@/server/locations";
+import { airportId, visiblePlaces } from "@/server/locations";
 import { tripLimits } from "@/server/trips";
 
 export default async function HomePage() {
   const db = getDb();
   const locale = (await getLocale()).toUpperCase() as Locale;
-  const [{ t, free, policy }, limits, popular, faq] = await Promise.all([siteFacts(), tripLimits(db), visiblePlaces(db, locale), questions(["final", "pay", "cost", "ahead"])]);
+  const [{ t, free, policy }, limits, popular, airport, faq] = await Promise.all([siteFacts(), tripLimits(db), visiblePlaces(db, locale), airportId(db), questions(["final", "pay", "cost", "ahead"])]);
   const link = "inline-flex min-h-11 items-center font-semibold text-primary hover:underline";
   return (
     <>
@@ -24,7 +24,7 @@ export default async function HomePage() {
           <p className="mt-4 max-w-xl text-section font-normal! text-muted">{t("home.intro")}</p>
           <CheckList className="mt-6" items={[t("home.check1"), t("home.check2"), policy.enabled ? t("home.check3", { free }) : t("cancelAlways")]} />
         </div>
-        <HomeTripForm limits={limits} popular={popular} />
+        <HomeTripForm limits={limits} popular={popular} airportId={airport} />
       </div>
       <PriceSection linked />
       <HowItWorks />

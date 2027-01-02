@@ -8,6 +8,8 @@ export interface MailMessage {
   html?: string;
   /** Verilmezse işletmenin yanıt adresi kullanılır. */
   replyTo?: string;
+  /** cid verilen dosya iletinin içinde gösterilir. */
+  attachments?: { filename: string; content: Buffer; contentType: string; cid?: string }[];
 }
 
 export interface Mailer {

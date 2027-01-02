@@ -37,6 +37,12 @@ export async function visiblePlaces(db: Db, locale: Locale): Promise<PlaceSugges
   });
 }
 
+/** Varışı bu yer olan yolculukta alış yerine istenen varış saati sorulur. */
+export async function airportId(db: Db): Promise<string | undefined> {
+  const place = await db.popularPlace.findFirst({ where: { code: "schiphol", active: true }, select: { id: true } });
+  return place ? `place:${place.id}` : undefined;
+}
+
 /** Popüler yerler her dildeki adıyla ve adresiyle bulunur, sonra sağlayıcının adresleri gelir. */
 export async function suggestLocations(db: Db, provider: LocationProvider, query: string, locale: Locale): Promise<PlaceSuggestion[]> {
   const wanted = query.toLowerCase().split(/\s+/);

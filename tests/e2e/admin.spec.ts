@@ -29,7 +29,8 @@ test("KU-01: kullanıcı listesi masaüstü ve mobil menüden açılır", async 
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/admin/customers");
-    await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Instellingen" }).click();
+    if (width === 390) await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Meer" }).click();
+    await (width === 390 ? page.locator("main") : page.getByRole("navigation", { name: "Beheer" })).getByRole("link", { name: "Instellingen" }).click();
     await page.getByRole("link", { name: /Gebruikers en rechten/ }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gebruikers en rechten");
     await expect(page.getByText("Beheerder 1").locator("visible=true").first()).toBeVisible();
@@ -57,9 +58,9 @@ test("EC-32: tek aracın bakımı bağlı işi gösterir ve kaydetmez", async ({
   await page.goto(await firstHref(page, "/admin/vehicles"));
   await page.getByRole("combobox", { name: "Status" }).click();
   await page.getByRole("option", { name: "In onderhoud" }).click();
-  await page.getByRole("button", { name: "Opslaan" }).click();
+  await page.getByRole("button", { name: "Opslaan", exact: true }).click();
   await expect(page.getByText("1 rit staat nog gepland")).toBeVisible();
-  await expect(page.getByRole("cell", { name: "EG-TEST-1" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "EG-TEST-1", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("combobox", { name: "Status" })).toHaveText("In gebruik");
 });

@@ -6,14 +6,14 @@ import { Card } from "@/components/ui/surface";
 
 export const generateMetadata = titled("contact.title");
 
-export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
-  const [t, { onderwerp }] = await Promise.all([getTranslations("contact"), searchParams]);
+export default async function ContactPage() {
+  const t = await getTranslations("contact");
   return (
     <>
       <PageIntro title={t("title")} text={t("intro")} />
       <Section>
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <ContactForm kind="QUESTION" quote={onderwerp === "quote"} />
+          <ContactForm kind="QUESTION" />
           <div className="grid gap-4">
             <Card>
               <h2 className="text-section">{t("direct")}</h2>

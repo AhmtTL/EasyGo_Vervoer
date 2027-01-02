@@ -25,10 +25,10 @@ export class PermanentError extends Error {
 /** İş kararıyla aynı işlemde çağrılır. Aynı eventKey ikinci olay üretmez. */
 export async function enqueue(
   tx: Prisma.TransactionClient,
-  event: { eventKey: string; type: string; payload?: Prisma.InputJsonObject },
+  event: { eventKey: string; type: string; payload?: Prisma.InputJsonObject; /** Bu andan önce işlenmez. */ at?: Date },
 ): Promise<boolean> {
   const { count } = await tx.outboxEvent.createMany({
-    data: [{ eventKey: event.eventKey, type: event.type, payload: event.payload ?? {} }],
+    data: [{ eventKey: event.eventKey, type: event.type, payload: event.payload ?? {}, nextAttemptAt: event.at }],
     skipDuplicates: true,
   });
   return count === 1;

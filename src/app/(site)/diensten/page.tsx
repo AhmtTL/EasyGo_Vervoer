@@ -25,7 +25,7 @@ export default async function ServicesPage() {
             { icon: MapPinPlus, title: t("options.stops.title"), text: t("options.stops.text"), ...plan },
             { icon: Layers, title: t("options.multiple.title"), text: t("options.multiple.text"), ...plan },
             { icon: Plane, title: t("options.airport.title"), text: t("options.airport.text"), href: "/schiphol", link: t("airport.pageTitle") },
-            { icon: MessageSquare, title: t("options.quote.title"), text: t("options.quote.text"), href: "/contact?onderwerp=quote", link: t("services.ask") },
+            { icon: MessageSquare, title: t("options.quote.title"), text: t("options.quote.text"), href: "/reserveren/offerte", link: t("services.ask") },
           ]}
         />
       </Section>

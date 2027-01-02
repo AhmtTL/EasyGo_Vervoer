@@ -4,10 +4,10 @@ import { Mail } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { encode } from "uqr";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { TextField } from "@/components/ui/field";
+import { QrCode } from "@/components/ui/qr-code";
 import { Spinner } from "@/components/ui/spinner";
 import { go, type NextStep } from "./go";
 import { useSubmit } from "./use-submit";
@@ -127,18 +127,6 @@ export function CodeForm() {
         </>
       )}
     </form>
-  );
-}
-
-/** QR tarayıcıda çizilir; sır başka servise gönderilmez. Koyu temada da açık zemin gerekir. */
-function QrCode({ value, label }: { value: string; label: string }) {
-  const { data, size } = encode(value, { border: 4 });
-  const path = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ""))).join("");
-  return (
-    <svg role="img" aria-label={label} viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" className="mx-auto size-52 rounded-field border border-hairline">
-      <path fill="#fff" d={`M0 0h${size}v${size}H0z`} />
-      <path fill="#0b1020" d={path} />
-    </svg>
   );
 }
 

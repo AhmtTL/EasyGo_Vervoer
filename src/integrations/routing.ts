@@ -8,7 +8,8 @@ export interface RouteResult {
 }
 
 /** Yol bulunamazsa undefined, sağlayıcıya ulaşılamazsa hata. Kuş uçuşu mesafe hiçbir durumda kullanılmaz. */
-export type Router = (points: VerifiedLocation[]) => Promise<RouteResult | undefined>;
+export type RoutePoint = Pick<VerifiedLocation, "latitude" | "longitude" | "settlementCode">;
+export type Router = (points: RoutePoint[]) => Promise<RouteResult | undefined>;
 
 /** Kurgu yol verisi: yerleşim çifti → km ve dakika, iki yönde aynı. Listede olmayan çift "rota yok" sonucunu verir. */
 const roads: Record<string, [km: number, minutes: number]> = {

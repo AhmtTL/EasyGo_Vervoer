@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { RideStatus, type RideStatusKey } from "@/components/ui/badge";
+import { RideStatus } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/controls";
 import { Alert } from "@/components/ui/feedback";
@@ -15,6 +15,7 @@ import { toLocal } from "@/domain/local-time";
 import { localeNames, locales } from "@/i18n/config";
 import { useFormat } from "@/i18n/use-format";
 import type { CustomerDetail, CustomerRow } from "@/server/customers";
+import { rideStatusKey as statusKey } from "./planning";
 import { OpenLink, RecordCard, TableFrame } from "./record-card";
 import { useSubmit } from "./use-submit";
 
@@ -53,14 +54,6 @@ export function CustomerTable({ rows }: { rows: CustomerRow[] }) {
   );
 }
 
-const statusKey: Record<CustomerDetail["rides"][number]["status"], RideStatusKey> = {
-  PENDING: "pending",
-  CONFIRMED: "confirmed",
-  IN_PROGRESS: "inProgress",
-  COMPLETED: "completed",
-  CANCELLED: "cancelled",
-  NOT_ACCEPTED: "rejected",
-};
 
 export function CustomerRides({ rides }: { rides: CustomerDetail["rides"] }) {
   const t = useTranslations("ride");

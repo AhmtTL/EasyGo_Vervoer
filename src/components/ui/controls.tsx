@@ -102,7 +102,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, card, sort, onS
               const direction = sort?.key === column.key ? sort.direction : undefined;
               const Icon = direction === "asc" ? ArrowUp : direction === "desc" ? ArrowDown : ChevronsUpDown;
               return (
-                <th key={column.key} scope="col" aria-sort={direction ? (direction === "asc" ? "ascending" : "descending") : undefined} className={cx("border-b border-hairline px-3 font-semibold xl:px-4", column.align === "right" ? "text-right" : "text-left")}>
+                <th key={column.key} scope="col" aria-sort={direction ? (direction === "asc" ? "ascending" : "descending") : undefined} className={cx("border-b border-hairline px-2 font-semibold lg:px-3 xl:px-4", column.align === "right" ? "text-right" : "text-left")}>
                   {column.sortable && onSort ? (
                     <button type="button" aria-label={t("sortBy", { column: column.header })} onClick={() => onSort({ key: column.key, direction: direction === "asc" ? "desc" : "asc" })} className="inline-flex min-h-12 items-center gap-1.5">
                       {column.header}
@@ -120,7 +120,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, card, sort, onS
           {rows.map((row) => (
             <tr key={rowKey(row)} className={cx("border-b border-hairline", rowKey(row) === selected ? "bg-selected" : "bg-surface hover:bg-subtle")}>
               {columns.map((column) => (
-                <td key={column.key} className={cx("numeric h-16 px-3 py-2 xl:px-4", column.align === "right" && "text-right font-semibold")}>
+                <td key={column.key} className={cx("numeric h-16 px-2 py-2 lg:px-3 xl:px-4", column.align === "right" && "text-right font-semibold")}>
                   {column.cell(row)}
                 </td>
               ))}

@@ -198,6 +198,15 @@ const STEPS: Step[] = [
       }
     },
   ],
+  [
+    "010-vehicle-base",
+    async (tx) => {
+      // Boş sürüş için geçici standplaats: doğrulanmış Station Baarn. Gerçek adres araç sayfasından girilir.
+      const [place, area] = await Promise.all([tx.popularPlace.findUnique({ where: { code: "station-baarn" } }), tx.serviceArea.findUnique({ where: { code: "baarn" }, select: { id: true } })]);
+      if (!place?.latitude || !place.longitude) return;
+      await tx.vehicle.updateMany({ where: { baseLatitude: null }, data: { baseLabel: "Station Baarn", baseLatitude: place.latitude, baseLongitude: place.longitude, baseAreaId: area?.id } });
+    },
+  ],
 ];
 
 export const seedBaseData = (db: Db) => runSteps(db, STEPS);

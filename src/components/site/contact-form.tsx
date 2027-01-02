@@ -3,13 +3,11 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSubmit } from "@/components/admin/use-submit";
-import { useDraft, type DraftRide } from "@/components/booking/draft";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { TextArea, TextField } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/surface";
-import { useFormat } from "@/i18n/use-format";
 
 const subjects = {
   QUESTION: ["ride", "payment", "cancellation", "quote", "other"],
@@ -17,35 +15,11 @@ const subjects = {
 } as const;
 type Subject = (typeof subjects)[keyof typeof subjects][number];
 
-/** Teklif isteğinde formdaki rota mesaja yazılır; müşteri göndermeden önce görür ve değiştirebilir. */
-function useTripText() {
-  const t = useTranslations();
-  const format = useFormat();
-  return (rides: DraftRide[]) => {
-    const unknown = t("trip.unknown");
-    const lines = rides.map((ride) => {
-      const name = ride.kind === "RETURN" ? t("trip.return") : ride.kind === "EXTRA" ? t("trip.addRide") : t("trip.out");
-      const route = ride.points.map(({ place, text }) => (place ? [place.label, place.detail].filter(Boolean).join(", ") : text || unknown)).join(" → ");
-      const when = [ride.date && format.dateFull(ride.date), ride.time].filter(Boolean).join(" ") || unknown;
-      return t("trip.summary", { name, route, when, passengers: ride.passengers });
-    });
-    return [t("trip.quoteIntro"), ...lines].join("\n");
-  };
-}
-
-export function ContactForm({ kind, quote }: { kind: "QUESTION" | "COMPLAINT"; quote?: boolean }) {
-  const draft = useDraft();
-  const text = useTripText();
-  const used = quote && draft?.rides.some((ride) => ride.points.some((point) => point.place || point.text));
-  // Taslak tarayıcıda okunur; okununca form bir kez dolu hâliyle kurulur.
-  return <Form key={used ? "trip" : "empty"} kind={kind} subject={quote ? "quote" : subjects[kind][0]} message={draft && used ? text(draft.rides) : ""} />;
-}
-
-function Form({ kind, subject, message: initial }: { kind: "QUESTION" | "COMPLAINT"; subject: Subject; message: string }) {
+export function ContactForm({ kind }: { kind: "QUESTION" | "COMPLAINT" }) {
   const t = useTranslations();
   const locale = useLocale();
   const { submit, pending, error, message, fieldError } = useSubmit();
-  const empty = { name: "", email: "", subject, reference: "", message: initial };
+  const empty = { name: "", email: "", subject: subjects[kind][0] as Subject, reference: "", message: "" };
   const [values, setValues] = useState(empty);
   const [sentTo, setSentTo] = useState<string>();
   const change = (next: Partial<typeof values>) => setValues({ ...values, ...next });

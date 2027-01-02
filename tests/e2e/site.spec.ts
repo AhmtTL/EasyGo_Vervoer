@@ -1,23 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
-import { addDays, today } from "@/domain/local-time";
-import { collectErrors, inspect, locales, prefer, themes } from "./support";
+import { expect, test } from "@playwright/test";
+import { choose, collectErrors, consent, inspect, locales, pickMoment, prefer, themes } from "./support";
 
-const pages = ["/", "/diensten", "/tarieven", "/over-ons", "/contact", "/werkgebied", "/schiphol", "/veelgestelde-vragen", "/klachten", "/annuleren", "/voorwaarden", "/privacy", "/cookies", "/reserveren"];
+const pages = ["/", "/diensten", "/tarieven", "/over-ons", "/contact", "/werkgebied", "/schiphol", "/veelgestelde-vragen", "/klachten", "/annuleren", "/voorwaarden", "/privacy", "/cookies", "/reserveren", "/reserveren/offerte", "/aanvraag", "/aanvraag/link", "/bestaat-niet"];
 
-const consent = (page: Page) => page.context().addCookies([{ name: "easygo_consent", value: "p0s0", domain: "127.0.0.1", path: "/" }]);
-
-async function choose(page: Page, label: string, query: string, option: RegExp) {
-  await page.getByRole("combobox", { name: label }).fill(query);
-  await page.getByRole("option", { name: option }).click();
-}
-async function pickMoment(page: Page, scope = page.locator("main")) {
-  const date = addDays(today(), 7);
-  await scope.getByRole("button", { name: /^Datum/ }).click();
-  // Ay değiştiyse ileri gidilir.
-  if (date.slice(0, 7) !== today().slice(0, 7)) await scope.getByRole("button", { name: "Volgende maand" }).click();
-  await scope.getByRole("gridcell").locator("button:not([disabled])").getByText(String(Number(date.slice(8))), { exact: true }).click();
-  await scope.getByRole("radio", { name: "14:00" }).locator("xpath=..").click();
-}
 
 for (const theme of themes) {
   for (const locale of locales) {
@@ -34,7 +19,8 @@ for (const theme of themes) {
         problems.push(...(await inspect(page, [320, 390, 768, 1440])).map((problem) => ({ path, problem })));
       }
       expect.soft(problems).toEqual([]);
-      expect(errors).toEqual([]);
+      // 404 adresi ve bilinmeyen bağlantı bilerek 404 döner.
+      expect(errors.filter((error) => !/status of 404/.test(error))).toEqual([]);
     });
   }
 }
@@ -92,7 +78,7 @@ test("EC-01: ana sayfadaki rota rezervasyon sayfasında hesaplanır, adreste bil
   await expect(page.getByRole("combobox", { name: "Bestemming" })).toHaveValue("Utrecht Centraal");
 });
 
-test("EC-02, EC-26: rota yoksa fiyat yerine teklif yolu açılır ve rota mesaja taşınır", async ({ page }) => {
+test("EC-02, EC-26: rota yoksa fiyat yerine teklif yolu açılır ve rota teklif isteğine taşınır", async ({ page }) => {
   await consent(page);
   await page.goto("/reserveren");
   await choose(page, "Ophaallocatie", "brink", /Brink/);
@@ -106,8 +92,15 @@ test("EC-02, EC-26: rota yoksa fiyat yerine teklif yolu açılır ve rota mesaja
   await expect(page.getByText("€")).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Bestemming" })).toHaveValue("Parkstraat");
   await page.getByRole("link", { name: "Offerte aanvragen" }).click();
-  await expect(page.getByLabel("Uw bericht")).toHaveValue(/Brink, Baarn → Parkstraat, Den Burg/);
-  await expect(page.getByRole("combobox", { name: "Onderwerp" })).toHaveText("Offerte op maat");
+  await expect(page.getByRole("form", { name: "Offerte aanvragen" })).toContainText(/Brink.*Parkstraat/);
+  await page.getByRole("button", { name: "Offerte aanvragen" }).click();
+  await expect(page.getByText("Controleer 3 velden")).toBeVisible();
+  await page.getByLabel("Naam").fill("Sara de Vries");
+  await page.getByLabel("E-mailadres").fill("offerte-e2e@example.test");
+  await page.getByLabel("Telefoonnummer").fill("06 12 34 56 78");
+  await page.getByRole("button", { name: "Offerte aanvragen" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("We hebben uw offerteaanvraag ontvangen");
+  await expect(page.getByText(/^OF-\d+$/)).toBeVisible();
 });
 
 test("adres hizmeti yanıt vermezse giriş kalır ve teklif yolu görünür", async ({ page }) => {
@@ -117,7 +110,8 @@ test("adres hizmeti yanıt vermezse giriş kalır ve teklif yolu görünür", as
   await page.getByRole("combobox", { name: "Bestemming" }).fill("Dorpsweg 3");
   await expect(page.getByText("Adressen zoeken lukt nu niet")).toBeVisible();
   await page.getByRole("button", { name: "Vraag een offerte aan" }).click();
-  await expect(page.getByLabel("Uw bericht")).toHaveValue(/Dorpsweg 3/);
+  await expect(page.getByRole("form", { name: "Offerte aanvragen" })).toContainText("Dorpsweg 3");
+  await expect(page.getByRole("button", { name: "Offerte aanvragen" })).toBeDisabled();
 });
 
 test("iletişim mesajı yerelde teslim edilir", async ({ page }) => {

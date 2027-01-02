@@ -26,9 +26,12 @@ const [vehicle, driver] = [await db.vehicle.findFirstOrThrow(), await db.driver.
 await confirmTestRide(db, vehicle.resourceId, driver.resourceId);
 await db.$transaction((tx) => createInvitation(tx, secret, { id: null, label: "EasyGo Vervoer" }, { email: `owner-${process.env.E2E_RUN}@example.test`, role: "OWNER", locale: "NL" }));
 
+const settings = { ...mail, APP_ENV: "test", APP_URL: appUrl, DATABASE_URL: url, BETTER_AUTH_SECRET: secret, ROUTING_MODE: "fixture", PAYMENT_MODE: "fake", PUSH_ENABLED: "false", DOCUMENT_ROOT: "storage/e2e" };
+// Worker bu süreçte çalışır; web ile aynı belge klasörünü ve sahte sağlayıcıyı kullanır.
+Object.assign(process.env, settings);
 const web = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "47302"], {
   stdio: "inherit",
-  env: { ...process.env, ...mail, APP_ENV: "test", APP_URL: appUrl, DATABASE_URL: url, BETTER_AUTH_SECRET: secret, ROUTING_MODE: "fixture", PAYMENT_MODE: "fake", PUSH_ENABLED: "false", DOCUMENT_ROOT: "storage/e2e" },
+  env: process.env,
 });
 web.once("exit", (code) => process.exit(code ?? 1));
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => web.kill());

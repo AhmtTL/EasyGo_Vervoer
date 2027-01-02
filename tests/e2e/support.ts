@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { addDays, today } from "@/domain/local-time";
 
 export const themes = ["light", "dark"] as const;
 export const locales = ["nl", "en", "tr"] as const;
@@ -62,3 +63,55 @@ export async function mailLink(page: Page, to: string): Promise<string> {
   }
   throw new Error(`${to} için ileti gelmedi`);
 }
+
+export const consent = (page: Page) => page.context().addCookies([{ name: "easygo_consent", value: "p0s0", domain: "127.0.0.1", path: "/" }]);
+
+export async function choose(page: Page, label: string, query: string, option: RegExp, scope = page.locator("main")) {
+  await scope.getByRole("combobox", { name: label }).fill(query);
+  await page.getByRole("option", { name: option }).click();
+}
+
+export async function pickDate(page: Page, scope = page.locator("main"), days = 7) {
+  const date = addDays(today(), days);
+  await scope.getByRole("button", { name: /^Datum/ }).click();
+  // Ay değiştiyse ileri gidilir.
+  if (date.slice(0, 7) !== today().slice(0, 7)) await scope.getByRole("button", { name: "Volgende maand" }).click();
+  await scope.getByRole("gridcell").locator("button:not([disabled])").getByText(String(Number(date.slice(8))), { exact: true }).click();
+  return date;
+}
+export async function pickMoment(page: Page, scope = page.locator("main"), time = "14:00", days = 7) {
+  await pickDate(page, scope, days);
+  await scope.getByRole("radio", { name: time }).locator("xpath=..").click();
+}
+
+export const heading = (page: Page) => page.getByRole("heading", { level: 1 });
+
+/** Müşterinin talebi, panel oturumu olmayan ayrı bir tarayıcıdan gelir. */
+export async function customer(page: Page, email: string, time: string, days: number, payment: "online" | "pin" = "online") {
+  const context = await page.context().browser()!.newContext({ storageState: { cookies: [], origins: [] }, baseURL: "http://127.0.0.1:47302" });
+  const guest = await context.newPage();
+  await consent(guest);
+  await guest.goto("/reserveren");
+  await choose(guest, "Ophaallocatie", "station b", /Station Baarn/);
+  await choose(guest, "Bestemming", "utrecht c", /Utrecht Centraal/);
+  await pickMoment(guest, undefined, time, days);
+  await guest.getByRole("button", { name: "Bereken ritprijs" }).click();
+  await guest.getByRole("button", { name: "Verder met aanvraag" }).click();
+  await guest.getByLabel("Naam").fill("Sara de Vries");
+  await guest.getByLabel("E-mailadres").fill(email);
+  await guest.getByLabel("Telefoonnummer").fill("06 12 34 56 78");
+  await guest.getByText(payment === "online" ? "Online na bevestiging" : "In de taxi betalen").click();
+  if (payment === "pin") await guest.getByText("Pin", { exact: true }).click();
+  await guest.getByRole("button", { name: "Verder naar controleren" }).click();
+  await guest.getByRole("checkbox", { name: /akkoord/ }).check();
+  await guest.getByRole("button", { name: "Rit aanvragen" }).click();
+  // Yük altında veritabanı kaydı birkaç saniye sürebilir; bekleme penceresi bu sırada açık kalır.
+  await expect(heading(guest)).toHaveText("We hebben uw aanvraag ontvangen", { timeout: 20_000 });
+  const ref = /EG-\d+/.exec((await guest.locator("main").textContent())!)![0];
+  return { guest, ref, link: guest.url().replace("/reserveren/ontvangen", "/aanvraag") };
+}
+export const openRequest = async (page: Page, ref: string) => {
+  await page.goto("/admin/requests");
+  await page.getByRole("row", { name: new RegExp(ref) }).getByRole("link").click();
+  await expect(heading(page)).toHaveText(new RegExp(ref));
+};

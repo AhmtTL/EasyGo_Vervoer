@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { runOnce } from "@/worker/runner";
 import { seedBaseData } from "../../prisma/seed-data.ts";
 import { seedTestData } from "../../prisma/test-data.ts";
@@ -38,7 +41,7 @@ export async function openPanel() {
     MAIL_FROM: "EasyGo <test@example.test>",
     MAIL_REPLY_TO: "info@example.test",
     PUSH_ENABLED: "false",
-    DOCUMENT_ROOT: "unused",
+    DOCUMENT_ROOT: mkdtempSync(path.join(tmpdir(), "easygo-belge-")),
   });
   const { db } = test;
   await seedBaseData(db);
@@ -59,7 +62,7 @@ export async function openPanel() {
         else as.cookies.set(name!, value);
       }
     }
-    return { status: response.status, headers: response.headers, body: (await response.json()) as T & { error?: { code: string; field?: string; rides?: { ref: string }[] } } };
+    return { status: response.status, headers: response.headers, body: (await response.json().catch(() => ({}))) as T & { error?: { code: string; field?: string; rides?: { ref: string }[] } } };
   }
 
   /** Kuyruğu işler ve alıcıya giden son iletideki bağlantının anahtarını döndürür. */

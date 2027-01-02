@@ -11,7 +11,7 @@ import { useQuery } from "./search-field";
 export function AuditFilters() {
   const t = useTranslations("audit.groups");
   const { get, set } = useQuery();
-  const groups: (AuditGroup | "all")[] = ["all", "rights", "resources", "customers", "fares", "region"];
+  const groups: (AuditGroup | "all")[] = ["all", "rides", "rights", "resources", "customers", "fares", "region"];
   return (
     <div className="flex flex-wrap gap-2">
       {groups.map((group) => (
@@ -31,6 +31,12 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
     if (value === null) return "";
     if (Array.isArray(value)) return value.map((field) => t(`audit.fields.${field}` as "audit.fields.name")).join(", ");
     if (typeof value === "boolean") return t(value ? "forms.on" : "forms.off");
+    if (t.has(`availability.settings.${key}` as "availability.title")) return `${t(`availability.settings.${key}` as "availability.title")}: ${value}`;
+    if (key === "weekday") return format.weekday(`2027-01-0${3 + Number(value)}`);
+    if (key === "pickupAt") return String(value).split(", ").map(format.dateTimeNumeric).join(", ");
+    if (key === "reason") return t(`requests.reasons.${value}` as "requests.reasons.OTHER");
+    if (key === "kind") return t(`availability.kinds.${value}` as "availability.kinds.CLOSED");
+    if (/^(from|to|validFrom|date)$/.test(key) && /^\d{4}-\d\d-\d\d$/.test(String(value))) return format.dateNumeric(String(value));
     if (typeof value === "number") {
       if (key.endsWith("Cents")) return format.money(value);
       if (key.endsWith("MultiplierBps")) return `× ${format.number(value / 10_000, 2)}`;

@@ -2,6 +2,11 @@ import type { MailMessage, Mailer } from "@/integrations/mail";
 import type { Db } from "@/server/db";
 import { PermanentError } from "@/server/outbox";
 
+/** Gönderilmeyen ileti nedeniyle kayıtta kalır (EC-20). */
+export async function skipEmail(db: Db, outboxId: string, target: string, reason: string): Promise<void> {
+  await db.delivery.createMany({ data: [{ outboxId, channel: "EMAIL", target, status: "SKIPPED", skipReason: reason }], skipDuplicates: true });
+}
+
 /** Olay + kanal + hedef başına tek teslimat. Sonucu belirsiz gönderim körlemesine yinelenmez. */
 export async function deliverEmail(db: Db, mailer: Mailer, outboxId: string, message: MailMessage): Promise<void> {
   const key = { outboxId, channel: "EMAIL" as const, target: message.to };

@@ -1,4 +1,5 @@
 import type { Locale, Prisma } from "@/generated/prisma/client";
+import { normalizePhone } from "@/domain/contact";
 import { ApiError } from "@/server/api-error";
 import { audit, type Actor } from "@/server/audit";
 import type { Db } from "@/server/db";
@@ -8,7 +9,7 @@ const counted = ["CONFIRMED", "IN_PROGRESS", "COMPLETED"];
 
 export async function listCustomers(db: Db, { search = "", page = 1 }: { search?: string; page?: number }) {
   const contains = { contains: search, mode: "insensitive" as const };
-  const where: Prisma.CustomerWhereInput = { anonymizedAt: null, ...(search && { OR: [{ name: contains }, { email: contains }, { phone: contains }] }) };
+  const where: Prisma.CustomerWhereInput = { anonymizedAt: null, ...(search && { OR: [{ name: contains }, { email: contains }, { phone: contains }, ...(/^[\d+(]/.test(search) ? [{ phone: { contains: normalizePhone(search) } }] : [])] }) };
   const [total, customers] = await Promise.all([
     db.customer.count({ where }),
     db.customer.findMany({
@@ -22,10 +23,10 @@ export async function listCustomers(db: Db, { search = "", page = 1 }: { search?
   const now = new Date();
   return {
     total,
-    rows: customers.map(({ id, name, phone, bookings }) => {
+    rows: customers.map(({ id, name, phone, email, locale, bookings }) => {
       const rides = bookings.flatMap((booking) => booking.rides).filter((ride) => counted.includes(ride.status));
       const past = rides.map((ride) => ride.pickupAt).filter((at) => at <= now).sort((a, b) => b.getTime() - a.getTime());
-      return { id, name, phone, rides: rides.length, lastRideAt: past[0]?.toISOString() ?? null };
+      return { id, name, phone, email, locale, rides: rides.length, lastRideAt: past[0]?.toISOString() ?? null };
     }),
   };
 }
